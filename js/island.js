@@ -102,15 +102,15 @@ function tapGuest(me,host,p,el){
  floatAt(el,'안녕! 놀러 왔어 💛');
  el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump');buzz();
 }
-function shopView(k){return shopBanner(k)+shopViewBody(k);}
+function shopView(k){return harborStyle()+shopViewBody(k);}
 function shopBanner(k){
  const lv=shopLvNow(k),inf=shopUpInfo(k);
  const bs=(k.shopBuilders||[]).map(id=>charById(id)).filter(Boolean).map(ch=>cname(k,ch));
- return `<div class="shopup ${lv>=3?'max':''}"><div class="su-l"><span class="su-em">🏪</span><div><b>우리 섬 상점 Lv.${lv}${lv>=3?' <span style="font-size:13px">(최고급 백화점 ✨)</span>':''}</b>
+ return `<div class="shopup ${lv>=3?'max':''}"><div class="su-l"><span class="su-em">${bldSVG(VILL_BLD.find(b=>b.f===V.st&&!b.boat)||VILL_BLD[0])}</span><div><b>우리 섬 상점 Lv.${lv}${lv>=3?' <span style="font-size:13px">(최고급 백화점 ✨)</span>':''}</b>
   <small>${lv>=3?'하이퍼·마스터볼과 희귀 아이템, 멋진 건물까지 다 있어요!':lv===2?'슈퍼볼·중급 아이템·건물까지 팔아요':'몬스터볼·기본 아이템을 팔아요'}</small></div></div>
   ${inf?`<button class="su-b" data-act="shopUp">🪙 ${inf.cost}코인으로 Lv.${inf.to} ${inf.to===2?'넓히기':'백화점 만들기'}!</button>`:''}
   ${bs.length?`<div class="su-build">🔨 ${esc(bs.join('·'))}${josa(bs[bs.length-1],'이','가')} 지어 줬어요</div>`:''}
-  <div class="su-note">🛍️ 우리 섬 상점은 볼·아이템·섬 꾸미기를 파는 가게예요. 친구는 팔지 않아요 — 포켓몬은 야생에서 볼로 잡고, 또봇은 🤖 또봇센터에서 영입해요!</div></div>`;
+  <details><summary>가게 이용 안내</summary><div class="su-note">🛍️ 우리 섬 상점은 볼·아이템·섬 꾸미기를 파는 가게예요. 친구는 팔지 않아요 — 포켓몬은 야생에서 볼로 잡고, 또봇은 🤖 또봇센터에서 영입해요!</div></details></div>`;
 }
 function shopViewBody(k){
  let st=V.st||'toy';
@@ -119,16 +119,18 @@ function shopViewBody(k){
  const tabs=CATS.concat([['theme','🏝️ 섬 바꾸기'],['mom','🎁 엄마상점'],['dad','👨 아빠']]);
  const dc=dexCount(k);
  const chipsHTML=`<button class="dexbtn" data-act="dex">📖 도감 (${dc.got}/${dc.total})</button><div class="chips">${tabs.map(a=>{const g=tabGate(a[0]),lk=g&&!unlockDef(k,g);return `<button class="chip ${st===a[0]?'on':''}${lk?' locked':''}" data-act="shopTab" data-st="${a[0]}">${lk?'🔒 ':''}${a[1]}</button>`;}).join('')}</div>`;
+ const title=tabs.find(a=>a[0]===st)?.[1]||'우리 섬 상점';
+ const show=body=>`<div class="market"><aside class="marketSide">${shopBanner(k)}${chipsHTML}</aside><div class="marketMain"><h2>${esc(title)}</h2>${body}<details><summary>섬 발전 단계 보기</summary>${roadHTML(k)}</details></div></div>`;
  const gate=tabGate(st);
- if(gate&&!unlockDef(k,gate))return chipsHTML+roadHTML(k)+lockCardHTML(k,UNLOCK_BY_ID[gate]);
+ if(gate&&!unlockDef(k,gate))return show(lockCardHTML(k,UNLOCK_BY_ID[gate]));
  let html='';
  if(st==='theme') html=themeTabHTML(k,isGoal);
  else if(st==='mom') html=null;
  else html=(st==='house'?'<div class="jobhint">🏪 가게·건물을 섬에 놓으면 포켓몬이 그 건물에서 일하고 코인을 더 벌어와요!</div>':'')+ITEMS.filter(i=>i.cat===st).map(it=>{const c=ownedCount(k,it.id),tr=tierOf(it.price),needLv=shopLvOfItem(it),lvLock=needLv>shopLvNow(k);
   return `<button class="item${lvLock?' lvlock':''}" data-act="${lvLock?'shopLock':'buy'}" data-kind="item" data-id="${it.id}"${lvLock?` data-lv="${needLv}"`:''}><span class="tier ${tr[0]}">${tr[1]}</span>${it.shop?'<span class="shopbadge">일자리</span>':''}${c?`<span class="cnt">${c}개</span>`:isGoal('item',it.id)?'<span class="goalmark">🎯</span>':''}<div class="art">${img(itemURL(it,22),'',it.name)}</div><div class="nm">${it.name}</div>${lvLock?`<span class="price lvreq">🔒 상점 Lv.${needLv} 필요</span>`:priceTag(k,it.price)}</button>`;}).join('');
- if(st==='mom')return chipsHTML+roadHTML(k)+momShopView(k);
- if(st==='dad')return chipsHTML+roadHTML(k)+dadView(k);
- return chipsHTML+roadHTML(k)+`<div class="grid">${html}</div>`;
+ if(st==='mom')return show(momShopView(k));
+ if(st==='dad')return show(dadView(k));
+ return show(`<div class="grid">${html}</div>`);
 }
 function themeTabHTML(k,isGoal){
  return THEMES.map(th=>{
@@ -422,37 +424,51 @@ const VILL_BLD=[
  {f:'theme',nm:'지방여행',full:'지방 여행',em:'⛵',un:'theme',boat:1,pos:[91,97]}
 ];
 function bldSVG(b){
- const p=b.pal,o=[];
- const R=(x,y,w,h,c)=>o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
- const dk=shade(p.r,-.3);
- if(b.roof==='awning'){
-  R(0,3,26,4,p.r);for(let x=0;x<26;x+=4)R(x,3,2,4,'#fffdf3');
-  R(0,7,26,1,dk);for(let x=0;x<26;x+=4)R(x,7,2,1,p.r);
- }else if(b.roof==='dome'){
-  R(12,0,2,1,'#ffd94a');R(6,1,14,1,p.r);R(3,2,20,1,p.r);R(1,3,24,1,p.r);R(0,4,26,2,p.r);R(0,6,26,1,shade(p.r,.22));R(0,7,26,1,dk);
- }else if(b.roof==='flat'){
-  R(11,0,4,1,'#ff5f5f');R(12,1,2,3,p.t);R(0,3,26,1,shade(p.r,.28));R(0,4,26,3,p.r);R(0,7,26,1,dk);
- }else if(b.roof==='slab'){
-  R(3,0,4,4,p.r2);R(19,0,4,4,p.r2);R(0,3,26,1,shade(p.r,.3));R(0,4,26,3,p.r);R(0,7,26,1,dk);
- }else if(b.roof==='stripe'){
-  const rb=['#ff5f5f','#ffb21e','#ffe14a','#5fbf6b','#4f9df0','#a46be8'];
-  for(let i=0;i<5;i++){const w=8+i*4;R(13-w/2,i+1,w,1,rb[i]);}
-  R(0,6,26,1,rb[5]);R(0,7,26,1,dk);
- }else if(b.roof==='stadium'){
-  R(2,0,3,7,p.r2);R(21,0,3,7,p.r2);R(12,0,2,2,'#ffe14a');
-  R(5,1,16,1,p.r);R(5,2,16,1,p.r);R(0,3,26,2,p.r);R(0,5,26,1,shade(p.r,.2));R(0,6,26,1,p.r2);R(0,7,26,1,dk);
- }else{
-  for(let i=0;i<5;i++){const w=8+i*4;R(13-w/2,i+1,w,1,p.r);}
-  R(0,6,26,1,p.r);R(0,7,26,1,dk);
-  if(b.chimney){R(18,0,4,4,'#c9744f');R(18,0,4,1,'#a4573a');}
- }
- R(1,7,24,15,p.w);R(1,7,24,1,p.w2);
- for(let y=11;y<=19;y+=4)R(1,y,24,1,p.w2);
- R(1,21,24,1,p.t);R(0,22,26,1,p.t);
- [[2,9],[20,9]].forEach(([x,y])=>{R(x,y,4,5,p.g);R(x,y,4,1,'#ffffff');R(x+1,y,1,5,p.t);R(x,y+2,4,1,p.t);});
- R(9,16,8,7,p.t);R(10,17,6,6,p.d);R(14,19,1,1,'#ffd94a');
- R(6,7,14,9,p.t);R(7,8,12,7,'#fffdf3');R(7,14,12,1,'#eee2c6');
- return `<svg viewBox="0 0 26 24" shape-rendering="crispEdges" aria-hidden="true">${o.join('')}</svg>`;
+ const id=b.f,p=b.pal, ink='#34263f', cream='#fff1bb';
+ const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+ const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+ const color={shop:'#ec5943',dad:'#27877c',mom:'#e15d97',center:'#ee475c',tobot:'#3989e2',custom:'#ee9a30',battle:'#7c56c4',dex:'#986043'}[id]||p.r;
+ const dark={shop:'#a82f3e',dad:'#185a65',mom:'#a63871',center:'#a42650',tobot:'#264e9c',custom:'#bd552e',battle:'#442d87',dex:'#60354a'}[id]||p.r2;
+ const flat=['tobot','battle','dex'].includes(id),tent=['shop','custom'].includes(id);
+ let s=rect(3,36,50,4,'#315043')+rect(6,16,44,22,ink)+rect(8,17,40,19,p.w)+rect(8,34,40,2,'#c48658')+rect(8,20,40,4,p.w2);
+ if(flat)s+=many(2,i=>rect(5+i*36,6,10,30,ink)+rect(7+i*36,8,6,27,color)+rect(7+i*36,10,6,3,cream));
+ if(!flat&&!tent)s+=rect(36,3,7,12,ink)+rect(38,4,3,9,'#bd6046');
+ s+=many(8,i=>{const x=flat?4:tent?9-Math.floor(i*.8):id==='center'?4+Math.floor((7-i)**2/4):21-i*2.5;return rect(x,4+i*2,56-2*x,2,ink)+rect(x+2,4+i*2,52-2*x,2,i===0?ink:i===1?p.r:(i%3?color:dark))});
+ s+=rect(3,19,50,3,ink)+rect(5,19,46,1,dark);
+ if(tent)s+=many(8,i=>rect(4+i*6,13,6,8,id==='custom'?['#ef665a','#ffd964','#69c98a','#5ba8db'][i%4]:i%2?cream:color)+rect(5+i*6,21,4,2,i%2?'#efbd72':dark));
+ s+=many(2,i=>{let x=10+26*i;return rect(x,24,10,9,ink)+rect(x+1,25,8,6,'#78c4e5')+rect(x+1,25,3,3,'#fffbd1')+rect(x+4,25,2,7,ink)+rect(x-1,32,12,2,color)});
+ s+=rect(22,23,12,15,ink)+rect(24,25,8,11,dark)+rect(25,26,6,5,cream)+rect(29,33,2,2,'#ffd46b')+rect(20,37,16,2,'#f9c477');
+ s+=rect(20,2,16,16,ink)+rect(22,4,12,12,cream);
+ const sign={shop:['01110','01010','11111','10101','11111'],mom:['01010','11111','11111','01110','00100'],dad:['10001','11111','11111','01110','00100'],center:['00100','00100','11111','00100','00100'],dex:['11011','11111','11011','11011','00100'],battle:['10001','01010','00100','01010','10001'],custom:['00011','00111','01110','11000','11000'],tobot:['00100','11111','10101','11111','01110']}[id];
+ s+=many(5,y=>many(5,x=>sign[y][x]==='1'?rect(23+x*2,5+y*2,2,2,dark):''));
+ s+=many(2,i=>rect(2+i*45,32,7,5,'#974c42')+rect(1+i*45,30,9,4,'#298569')+rect(3+i*45,29,3,3,'#ffcf48'));
+ return '<svg viewBox="0 0 56 40" shape-rendering="crispEdges" aria-hidden="true">'+s+'</svg>';
+}
+function harbor(k){
+ const night=new Date().getHours()>=18||new Date().getHours()<6;
+ const sky=night?['#151e4a','#685584','#ed9d89']:['#55b4ef','#91e0fa','#ffebbd'];
+ const snow=k.room.theme==='winter',grass=snow?'#cdf0fc':night?'#37896e':'#9cd665',path=night?'#cc986f':'#ffe2a0';
+ let seed=104;const rng=n=>(seed=seed*16807%2147483647)%n;
+ const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+ const R=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+ const tree=(x,y,z)=>'<g transform="translate('+x+' '+y+') scale('+z+')">'+R(-3,-13,6,13,'#603c46')+seq(3,i=>seq(6,j=>{const w=13-j*2-i;return R(-w,-7-i*8-j*2,2*w,2,'#20384c')+R(1-w,-7-i*8-j*2,w*2-2,2,night?'#205567':'#32755b')+R(1-w,-7-i*8-j*2,w-1,2,snow?'#eefcff':night?'#368677':'#65af58')}))+'</g>';
+ const light=(x,y)=>R(x-1,y-15,3,16,'#3a3343')+R(x-4,y-21,9,9,'#382940')+R(x-2,y-19,5,5,'#ffe58d')+(night?'<circle cx="'+x+'" cy="'+(y-17)+'" r="14" fill="url(#halo)"/>':'');
+ let s='<defs><linearGradient id="baySky" x2="0" y2="1">'+sky.map((c,i)=>'<stop offset="'+i*.5+'" stop-color="'+c+'"/>').join('')+'</linearGradient><radialGradient id="halo"><stop stop-color="#fff1a0" stop-opacity=".7"/><stop offset="1" stop-color="#ffb455" stop-opacity="0"/></radialGradient></defs>';
+ s+=R(0,0,480,70,'url(#baySky)')+R(0,64,480,256,night?'#305b8f':'#55c7dc');
+ s+=seq(90,i=>night?R(rng(480),rng(60),i%5?1:2,1,'#fff6cf'):'')+'<circle cx="392" cy="28" r="23" fill="url(#halo)"/><circle cx="392" cy="28" r="12" fill="#fff3b3"/>'+(night?'<circle cx="397" cy="25" r="10" fill="#49416e"/>':'');
+ s+=seq(12,i=>{let x=rng(480),y=32+rng(25);return seq(3,j=>R(x-j*6,y+j*3,13+j*12,3,night?'#997296':'#fff9e6'))});
+ s+=seq(120,i=>{let h=Math.round(10+7*Math.sin(i*.24))+rng(7);return R(i*4,66-h,4,h,night?'#393962':'#5998ad')});
+ s+=seq(340,i=>R(rng(480),68+rng(250),2+rng(9),1,night?'#5685ac':'#b5f6f3'));
+ const shore=(y,c)=>'<path fill="'+c+'" transform="translate(0 '+y+')" d="M0 110H15V95H40V78H122V84H180V72H300V84H352V78H446V94H468V108H480V250H457V262H403V269H341V274H284V267H192V275H112V268H37V256H0Z"/>';
+ s+=shore(15,night?'#619bb3':'#d3faff')+shore(11,'#704352')+shore(9,'#c97f59')+shore(5,'#ffd58a')+shore(0,'#277363')+shore(-3,grass);
+ s+=seq(480,i=>R(9+rng(460),110+rng(133),1+rng(4),1,night?'#59a478':'#7fc35e'));
+ s+='<path d="M79 87V150H402V87M79 101H402M240 85V188M151 183H320M151 183V150M320 183V150M240 188Q250 233 412 257" fill="none" stroke="'+path+'" stroke-width="11" stroke-linejoin="round"/>';
+ s+=seq(23,i=>tree(9+i*21,93+rng(13),.65+rng(6)/10))+seq(10,i=>tree(i%2?465:14,137+Math.floor(i/2)*29,.8+rng(6)/10));
+ s+=seq(26,i=>{let x=30+rng(420),y=202+rng(50);return R(x,y,2,4,'#287052')+R(x-1,y-2,4,3,['#fff0ad','#ff8190','#fff7e9'][i%3])});
+ s+=seq(7,i=>R(407,260+i*7,33,7,'#694352')+R(408,260+i*7,31,5,'#cf855e')+R(410,260+i*7,26,1,'#ffc583'));
+ s+='<ellipse cx="240" cy="180" rx="29" ry="13" fill="#755164"/><ellipse cx="240" cy="177" rx="28" ry="12" fill="#ffdda0"/><ellipse cx="240" cy="176" rx="23" ry="9" fill="#58bfda"/>'+R(236,158,8,19,'#ece2bc')+R(228,157,24,5,'#ffda93')+R(230,156,20,3,'#73dced')+R(238,148,4,9,'#bdfdff');
+ s+=[[138,106],[338,106],[138,151],[338,151],[207,183],[273,183],[403,275],[442,275]].map(a=>light(...a)).join('');
+ return '<svg class="bay" viewBox="0 0 480 320" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">'+s+'</svg>';
 }
 function boatSVG(){
  const o=[];
@@ -828,8 +844,9 @@ function islandVillageHTML(k){
   const cls=`bld ${on?'on':'lock'}${b.big?' big':''}${b.boat?' boat':''}`;
   const art=b.boat?boatSVG():bldSVG(b);
   const badge=(!on&&u)?`<span class="block">🔒 ${u.need}</span>`:'';
-  return `<button class="${cls}" data-act="village" data-f="${b.f}" data-vill="${b.f}" data-un="${b.un||''}" aria-label="${esc(b.full||b.nm)}${on?'':' 잠김'}" style="left:${b.pos[0]}%;top:${b.pos[1]}%"><span class="bart">${art}${b.boat?'':`<span class="bem">${b.em}</span>`}${badge}</span><span class="btag">${esc(b.nm)}</span></button>`;
+  return `<button class="${cls}" data-act="village" data-f="${b.f}" data-vill="${b.f}" data-un="${b.un||''}" aria-label="${esc(b.full||b.nm)}${on?'':' 잠김'}" style="left:${b.pos[0]}%;top:${b.pos[1]}%"><span class="bart">${art}${badge}</span><span class="btag">${esc(b.nm)}</span></button>`;
  }).join('');
+ if(k.room.theme==='spring'&&matchMedia('(orientation:landscape)').matches)return harbor(k)+'<div class="villlayer">'+items+'</div>';
  return `<svg class="vground" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${vgroundSVG(k)}</svg><div class="vdeclayer">${villDecorHTML(k)}</div><div class="villlayer">${items}</div><div class="vdeclayer fg">${villForegroundHTML(k)}</div>`;
 }
 function roomView(k){
@@ -859,10 +876,10 @@ function roomView(k){
    :(empty?'상점에서 물건을 사면 내 섬에 생겨요! (친구는 야생·또봇센터에서)':'끌어서 옮겨 보세요. 아래 가방 칸으로 끌어 놓으면 가방에 넣어요.'+(hasPoke?'<br>포켓몬을 톡 누르면 섬일을 마치고 코인을 가져와요! (1분마다, 하루 15번)':'')+(hasRobot?'<br>로봇을 톡 누르면 탈것으로 변신해요!':''));
  ROOMSIG=(V.visit||'')+'|'+rk.room.placed.filter(p=>p.t==='char').map(p=>p.u+(canWork(rk,p)?'1':'0')).join(',');
  const kw=wildOf(k),wildHTML=(!host&&kw)?`<div class="placed wild ${kw.legend?'legend':''}" data-wild="1" style="left:${kw.x}%;top:${kw.y}%;z-index:900"><span class="cw">${img(charURL(charById(kw.id)))}</span><span class="wildbadge">${kw.legend?'🌟 전설 출현!':'❗ 야생!'}</span></div>`:'';
- return `${banner}<div class="scene${ro?'':' vv'}" id="scene" style="${bg?`background-image:url(${bg})`:''}">${ro?'':islandVillageHTML(k)}${placed}${wildHTML}${ro?'':'<div class="bin" id="bin">🎒 여기에 놓으면 가방에 넣어요</div>'}</div>
-  ${visitChips(k)}
+ return `${harborStyle()}<div class="bayLayout"><div class="scene${ro?'':' vv'}" id="scene" style="${bg?`background-image:url(${bg})`:''}">${ro?'':islandVillageHTML(k)}${placed}${wildHTML}${ro?'':'<div class="bin" id="bin">🎒 여기에 놓으면 가방에 넣어요</div>'}</div>
+  <aside class="baySide">${banner}${visitChips(k)}
   <p class="roomhint">${hint}</p>${gift}
-  ${bag.length?`<div class="sectitle">🎒 가방 (눌러서 섬에 꺼내기)</div><div class="bag">${bag.join('')}</div>`:''}`;
+  ${bag.length?`<div class="sectitle">🎒 가방 (눌러서 섬에 꺼내기)</div><div class="bag">${bag.join('')}</div>`:''}</aside></div>`;
 }
 
 function bindRoom(){
@@ -936,3 +953,56 @@ function shopState(k,id){
  if(!st.lv)st.lv=1;
  return st;
 }
+
+function harborStyle(){return `<style>
+.kidWorld .bld:not(.boat) .bart{aspect-ratio:56/40;filter:drop-shadow(0 3px 0 #22304c44)}
+.kidWorld .bld.lock .bart{filter:saturate(.7)}
+.kidWorld .bld .btag{background:#fff2cb;color:#392543;border:2px solid #402847;border-radius:7px;font-size:11px;padding:1px 6px;box-shadow:0 2px #402847}
+.kidWorld .bld .block{background:#342848;color:#ffe795;top:76%;font-size:11px;opacity:1}
+.bay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.market .su-em svg{width:76px;display:block}
+.market .shopup{background:#ffedc6;border:2px solid #543754;box-shadow:0 4px #dbb882;overflow:hidden;padding:12px}
+.market .shopup:before{content:"";display:block;margin:-12px -12px 12px;height:20px;background:repeating-linear-gradient(90deg,#eb645d 0 24px,#fff9da 24px 48px);border-bottom:4px solid #ad4a49}
+.market .su-b{background:#86dfb6;color:#263e47;border:2px solid #352642;font-size:14px}
+.market .chips{display:flex;flex-wrap:wrap;overflow:visible;gap:7px}
+.market .chip{font-size:14px;min-height:42px;padding:6px 9px;white-space:normal}
+.market .chip.on{background:#353257;color:#fff5c5}
+.market .grid{grid-template-columns:repeat(auto-fill,minmax(min(120px,46%),1fr));gap:10px}
+.market .item{min-width:0;border-radius:16px;border:2px solid #d2b688;box-shadow:0 4px #dfc598;background:#fffdf1;padding-top:23px}
+.market .item .art{width:100%;background:linear-gradient(#e1f4ed,#f3f6d9);border-bottom:5px solid #be885e}
+.market .item .nm{font-size:14px;overflow-wrap:anywhere}
+.market .price{background:#ffe292;border-radius:20px;padding:4px 8px}
+.market .item.lvlock{opacity:.82}
+.market details{padding:10px 0;font-size:14px;line-height:1.6}
+.market summary{cursor:pointer;font-weight:bold}
+.market h2{font-size:20px;margin:8px 0 16px}
+.baySide .visitrow{flex-wrap:wrap;overflow:visible}
+@media(min-width:740px) and (orientation:landscape){
+ #app:has(.bayLayout),#app:has(.market),#app:has(.atHome){max-width:1450px;padding:10px 12px 16px}
+ .kidWorld:has(.bayLayout),.kidWorld:has(.market),.kidWorld.atHome{position:relative;border-radius:20px;background:#fff4d7;padding:7px}
+ .kidWorld:is(:has(.market),:has(.bayLayout),.atHome) .kidhead{margin:0 0 9px;border-radius:15px}
+ .kidWorld:is(:has(.market),:has(.bayLayout),.atHome) .tabs{position:absolute;left:32%;right:32%;width:auto;top:13px;bottom:auto;border:0;padding:0;background:transparent}
+ .kidWorld:is(:has(.market),:has(.bayLayout),.atHome) .tabs button{font-size:15px}
+ .bayLayout,.market{display:grid;gap:12px;align-items:start;grid-template-columns:minmax(0,1fr) clamp(192px,22vw,310px)}
+ .bayLayout #scene{aspect-ratio:auto;height:calc(100dvh - 110px);min-height:410px;max-height:850px;border:3px solid #36264b;border-radius:16px}
+ .bayLayout #scene .bld:not(.boat){width:min(12%,11.2dvh);min-width:49px}
+ .bayLayout #scene .boat{width:9%;left:88%!important}
+ .bayLayout #scene .btag{font-size:clamp(10px,1.2vw,15px)}
+ .baySide,.marketSide{padding:8px;max-height:calc(100dvh - 110px);overflow:auto}
+ .baySide .regionbar{background:#373050;border:0;color:#fff1bd;padding:12px 5px}
+ .baySide .vlab{width:100%;font-size:16px}
+ .baySide .roomhint{font-size:13px;line-height:1.7;text-align:left}
+ .baySide .bag{flex-wrap:wrap}
+ .market{grid-template-columns:clamp(230px,26vw,335px) minmax(0,1fr)}
+ .marketSide{position:sticky;top:6px}
+ .marketMain{min-width:0;padding:6px 12px 20px}
+ .market .grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+ .market .item .art{height:105px}
+ .market .chips{display:grid;grid-template-columns:1fr 1fr}
+ .market .chip{width:100%;font-size:13px}
+ .atHome{display:grid;grid-template-columns:1.15fr 1fr;align-items:center}
+ .atHome .kidhead{grid-column:1/-1}
+ .atHome .cabinArt{border-radius:16px;overflow:hidden}
+ .atHome .journal{border:0}
+}
+</style>`}
