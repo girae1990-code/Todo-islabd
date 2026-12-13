@@ -875,7 +875,7 @@ function roomView(k){
  const hint=ro?('놀러 온 섬에서는 물건을 옮길 수 없어요. 친구를 톡 누르면 인사해요!'+(hasRobot?'<br>로봇을 톡 누르면 변신하는 걸 구경할 수 있어요!':''))
    :(empty?'상점에서 물건을 사면 내 섬에 생겨요! (친구는 야생·또봇센터에서)':'끌어서 옮겨 보세요. 아래 가방 칸으로 끌어 놓으면 가방에 넣어요.'+(hasPoke?'<br>포켓몬을 톡 누르면 섬일을 마치고 코인을 가져와요! (1분마다, 하루 15번)':'')+(hasRobot?'<br>로봇을 톡 누르면 탈것으로 변신해요!':''));
  ROOMSIG=(V.visit||'')+'|'+rk.room.placed.filter(p=>p.t==='char').map(p=>p.u+(canWork(rk,p)?'1':'0')).join(',');
- const kw=wildOf(k),wildHTML=(!host&&kw)?`<div class="placed wild ${kw.legend?'legend':''}" data-wild="1" style="left:${kw.x}%;top:${kw.y}%;z-index:900"><span class="cw">${img(charURL(charById(kw.id)))}</span><span class="wildbadge">${kw.legend?'🌟 전설 출현!':'❗ 야생!'}</span></div>`:'';
+ const kw=wildOf(k),wildHTML=(!host&&kw)?`<button class="findStar" data-wild="1" aria-label="반짝이는 곳을 눌러 친구 만나기" style="left:${kw.x}%;top:${kw.y}%"><svg viewBox="0 0 80 80" aria-hidden="true"><defs><path id="glint" d="M0-22 Q3-4 17 0 Q3 4 0 22 Q-3 4-17 0 Q-3-4 0-22Z"/></defs><g fill="#fff9ad" stroke="#f69718" stroke-width="2"><use href="#glint" x="40" y="40"/><use href="#glint" transform="translate(62 19) scale(.52)"/><use href="#glint" transform="translate(15 51) scale(.44)"/><use href="#glint" transform="translate(56 62) scale(.32)"/></g><use href="#glint" transform="translate(40 40) scale(.65)" fill="white"/></svg></button>`:'';
  return `${harborStyle()}<div class="bayLayout"><div class="scene${ro?'':' vv'}" id="scene" style="${bg?`background-image:url(${bg})`:''}">${ro?'':islandVillageHTML(k)}${placed}${wildHTML}${ro?'':'<div class="bin" id="bin">🎒 여기에 놓으면 가방에 넣어요</div>'}</div>
   <aside class="baySide">${banner}${visitChips(k)}
   <p class="roomhint">${hint}</p>${gift}
@@ -886,7 +886,7 @@ function bindRoom(){
  const host=(V.visit&&V.visit!==V.k)?kid(V.visit):null;
  const k=host||kid(V.k);if(!k)return;
  const scene=$('#scene'),bin=$('#bin');if(!scene)return;
- scene.querySelectorAll('[data-wild]').forEach(el=>{el.addEventListener('pointerdown',ev=>{ev.preventDefault();islandWild(k);});});
+ scene.querySelectorAll('[data-wild]').forEach(el=>{el.addEventListener('click',ev=>{ev.stopPropagation();islandWild(k);});});
  if(!host){maybeWild(k,0.7);wildClear();WILD_T=setInterval(()=>{if(V.s==='kid'&&V.t==='room'&&!V.visit){const kk=kid(V.k);if(!kk||kk.wild)return;maybeWild(kk,0.55);}},32000);}
  scene.querySelectorAll('.placed').forEach(el=>{
   el.addEventListener('pointerdown',ev=>{
@@ -955,6 +955,9 @@ function shopState(k,id){
 }
 
 function harborStyle(){return `<style>
+#scene .findStar{position:absolute;transform:translate(-50%,-60%);width:clamp(58px,8vw,90px);aspect-ratio:1;z-index:1250;touch-action:manipulation;border-radius:50%;background:radial-gradient(#fffdbdce,#ffcc4855 45%,transparent 70%)}
+.findStar svg{display:block;width:100%;filter:drop-shadow(0 0 5px #fff69a)}
+@media(prefers-reduced-motion:no-preference){.findStar svg{animation:starBeat 1.65s ease-in-out infinite}.findStar g use:nth-child(even){animation:starWink 1.1s ease-in-out infinite alternate}@keyframes starBeat{0%,100%{transform:scale(.78) rotate(-8deg)}50%{transform:scale(1.12) rotate(7deg);filter:drop-shadow(0 0 10px #ffe45e)}}@keyframes starWink{to{opacity:.18}}}
 .kidWorld .bld:not(.boat) .bart{aspect-ratio:56/40;filter:drop-shadow(0 3px 0 #22304c44)}
 .kidWorld .bld.lock .bart{filter:saturate(.7)}
 .kidWorld .bld .btag{background:#fff2cb;color:#392543;border:2px solid #402847;border-radius:7px;font-size:11px;padding:1px 6px;box-shadow:0 2px #402847}
