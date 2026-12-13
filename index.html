@@ -2077,7 +2077,7 @@ function gameMenu(k){
 function battleView(k){
  if(V.study)return studyView(k);
  if(V.pk)return pkView(k);
- if(!k.chars.length){B=newB(k.id);return `<div class="empty"><div class="e">⚔️</div>아직 배틀할 친구가 없어요<div class="s">상점에서 포켓몬이나 또봇을 먼저 데려오면 배틀할 수 있어요!</div><div class="btns"><button class="btn pri" data-act="tab" data-t="shop">🛍️ 상점 가기</button></div></div>`+gameMenu(k)+studySection(k);}
+ if(!k.chars.length){B=newB(k.id);return badgeBarHTML(k)+`<div class="empty"><div class="e">⚔️</div>아직 배틀할 친구가 없어요<div class="s">상점에서 포켓몬이나 또봇을 먼저 데려오면 배틀할 수 있어요!</div><div class="btns"><button class="btn pri" data-act="tab" data-t="shop">🛍️ 상점 가기</button></div></div>`+gameMenu(k)+studySection(k);}
  if(B.k!==k.id){bClear();B=newB(k.id);}
  if(B.stage==='fight'&&B.me&&B.foe)return battleArena(k);
  return battleSetup(k);
