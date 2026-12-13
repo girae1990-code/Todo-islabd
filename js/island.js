@@ -884,15 +884,46 @@ function roomView(k){
  return `${harborStyle()}<div class="bayLayout"><div class="scene${ro?'':' vv'}" id="scene" style="${bg?`background-image:url(${bg})`:''}">${ro?'':islandVillageHTML(k)}${placed}${wildHTML}${ro?'':'<div class="bin" id="bin">🎒 여기에 놓으면 가방에 넣어요</div>'}</div>
   <aside class="baySide">${banner}<div class="harborSign"><small>✦ ${niceDate()} ✦</small><b>${esc(rk.name)}의 섬</b><div class="isleStats"><span>친구 <strong>${rk.chars.length}</strong></span><span>미션 <strong>${doneCount(rk)}/${rk.tasks.length}</strong></span></div></div>
  ${!ro&&kw?'<div class="secretHint">✦ 풀숲이 반짝여요!</div>':''}
- <details class="islandHelp"><summary>섬에서 놀기</summary><p class="roomhint">${hint}</p></details>${visitChips(k)}
+ ${cheerPanel(k,host)}<details class="islandHelp"><summary>섬에서 놀기</summary><p class="roomhint">${hint}</p></details>${visitChips(k)}
   ${gift}
   ${bag.length?`<div class="sectitle">🎒 가방 (눌러서 섬에 꺼내기)</div><div class="bag">${bag.join('')}</div>`:''}</aside></div>`;
 }
 
+const ISLE_CHEERS=[['❤️','사랑해!'],['👏','잘했어!'],['💪','힘내!'],['👍','최고야!'],['🥳','축하해!'],['🌟','멋져!']];
+function cheerLog(k){return Array.isArray(k.cheers)?k.cheers.filter(c=>c&&Number.isInteger(c.i)&&ISLE_CHEERS[c.i]):[]}
+function cheerPanel(me,host){
+ const logs=cheerLog(host||me);
+ if(host)return `<section class="waveBox"><b>${esc(host.name)} 응원하기</b><div class="waveGrid">${ISLE_CHEERS.map(([em,msg],i)=>`<button data-wave="${i}" aria-label="${em} ${msg}"><span>${em}</span>${msg}</button>`).join('')}</div><div role="status" id="waveStatus">하나를 눌러 마음을 전해요</div></section>`;
+ if(!logs.length)return '';
+ const row=c=>`<div class="waveRow"><span>${ISLE_CHEERS[c.i][0]}</span><div><b>${esc(c.name)}</b> · ${c.day===today()?'오늘':esc(String(c.day).slice(5))}<br>${ISLE_CHEERS[c.i][1]}</div></div>`;
+ return `<section class="waveBox"><b>받은 응원 💌</b>${row(logs[0])}${logs.length>1?'<details><summary>이전 응원 '+(logs.length-1)+'개</summary>'+logs.slice(1).map(row).join('')+'</details>':''}</section>`;
+}
+function leaveCheer(me,host,i){
+ if(!me||!host||host.id===me.id||!ISLE_CHEERS[i])return false;
+ const old=host.cheers;
+ host.cheers=[{name:me.name,from:me.id,day:today(),i},...cheerLog(host)].slice(0,20);
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){host.cheers=old;return false}
+ pushSnapshot('응원',false);return true;
+}
+function bindCheers(scene,host){
+ if(!host)return;
+ document.querySelectorAll('.waveGrid button').forEach(b=>b.addEventListener('click',()=>{
+ if(!scene.isConnected||V.visit!==host.id)return;
+ const i=Number(b.dataset.wave),me=kid(V.k);
+ if(!leaveCheer(me,host,i))return toast('응원을 저장하지 못했어요');
+ const [em,msg]=ISLE_CHEERS[i];
+ document.getElementById('waveStatus').textContent=em+' 응원을 보냈어요!';
+ scene.querySelector('.waveBurst')?.remove();
+ const burst=document.createElement('div');burst.className='waveBurst';
+ burst.innerHTML='<span>'+em+'</span>'+esc(me.name)+' · '+msg;
+ scene.appendChild(burst);setTimeout(()=>burst.remove(),2000);
+ }));
+}
 function bindRoom(){
  const host=(V.visit&&V.visit!==V.k)?kid(V.visit):null;
  const k=host||kid(V.k);if(!k)return;
  const scene=$('#scene'),bin=$('#bin');if(!scene)return;
+ bindCheers(scene,host);
  scene.querySelectorAll('[data-wild]').forEach(el=>{el.addEventListener('click',ev=>{ev.stopPropagation();if(el.disabled)return;el.disabled=true;el.classList.add("found");const w=k.wild;setTimeout(()=>{if(el.isConnected&&w===k.wild&&V.k===k.id){islandWild(k);el.disabled=false;el.classList.remove("found");}},matchMedia("(prefers-reduced-motion:reduce)").matches?0:420);});});
  if(!host){maybeWild(k,0.7);wildClear();WILD_T=setInterval(()=>{if(V.s==='kid'&&V.t==='room'&&!V.visit){const kk=kid(V.k);if(!kk||kk.wild)return;maybeWild(kk,0.55);}},32000);}
  scene.querySelectorAll('.placed').forEach(el=>{
@@ -962,6 +993,18 @@ function shopState(k,id){
 }
 
 function harborStyle(){return `<style>
+.waveBox{background:#fff9e8;border:2px solid #ddbb82;border-radius:15px;box-shadow:0 3px #d5ae73;padding:10px 7px;text-align:center;font-size:14px;margin:12px 0}
+.waveGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.waveGrid button{font-size:11px;font-weight:bold;background:#ffe6af;border-radius:11px;box-shadow:0 3px #bf884b;padding:5px 0;min-height:59px}
+.waveGrid button:nth-child(even){background:#c9eee1;box-shadow:0 3px #629885}
+.waveGrid button:active{transform:translateY(2px)}
+.waveGrid span,.waveRow span{font-size:24px;display:block}
+#waveStatus,.waveBox summary{font-size:12px;color:#694764;padding:5px 0;cursor:pointer}
+.waveRow{display:flex;gap:9px;text-align:left;align-items:center;padding:8px 4px;border-top:1px dashed #daba8c;margin-top:6px;line-height:1.5;font-size:13px;overflow-wrap:anywhere}
+.waveBurst{position:absolute;pointer-events:none;z-index:1800;top:38%;left:50%;transform:translate(-50%,-50%);background:#fff4cf;border:3px solid #352747;box-shadow:0 5px #34244466;border-radius:22px;font-size:18px;font-weight:bold;text-align:center;padding:12px 22px;white-space:nowrap}
+.waveBurst span{display:block;font-size:52px}
+@media(prefers-reduced-motion:no-preference){.waveBurst{animation:waveRise 2s both}@keyframes waveRise{0%{opacity:0;translate:0 32px;scale:.8}15%,75%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -45px}}}
+
 #scene .placed.char:after{content:"";position:absolute;bottom:-2%;left:16%;width:68%;height:16%;background:#14274b55;border-radius:50%;z-index:-1;pointer-events:none}
 #scene .placed.char .lvmini{border:1.5px solid #ffda81;background:#292645;color:#fff0ac;box-shadow:0 2px #221d37;bottom:-7px;font-size:11px;padding:1px 6px;right:0}
 .baySide .harborSign{padding:15px 9px;background:radial-gradient(circle at 12% 16%,#fff7c9 1px,transparent 2px),radial-gradient(circle at 87% 35%,#ffdfa6 1px,transparent 2px),linear-gradient(#272450,#525084);border:2px solid #292448;box-shadow:0 4px #c9ac87}
