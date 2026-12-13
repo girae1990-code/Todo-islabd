@@ -882,8 +882,10 @@ function roomView(k){
  ROOMSIG=(V.visit||'')+'|'+rk.room.placed.filter(p=>p.t==='char').map(p=>p.u+(canWork(rk,p)?'1':'0')).join(',');
  const kw=wildOf(k),wildHTML=(!host&&kw)?`<button class="findStar" data-wild="1" aria-label="반짝이는 곳을 눌러 친구 만나기" style="left:${Math.max(13,Math.min(85,kw.x))}%;top:${Math.max(71,Math.min(79,kw.y))}%"><svg class="wildGrass" viewBox="0 0 80 80" aria-hidden="true"><ellipse cx="40" cy="69" rx="37" ry="7" fill="#214337" opacity=".6"/><g class="leaf0" transform="translate(0,0) scale(1,1)"><path d="M40 71H12V65H7V56H3V49H12L18 55V39L30 51L33 43L42 61Z" fill="#1c594c" stroke="#193e3c" stroke-width="2"/><path d="M38 66L22 48V58L9 54L18 66Z" fill="#68b848"/><path d="M30 68L15 57L24 69Z" fill="#bce85c"/></g><g class="leaf1" transform="translate(80,0) scale(-1,1)"><path d="M40 71H12V65H7V56H3V49H12L18 55V39L30 51L33 43L42 61Z" fill="#1c594c" stroke="#193e3c" stroke-width="2"/><path d="M38 66L22 48V58L9 54L18 66Z" fill="#68b848"/><path d="M30 68L15 57L24 69Z" fill="#bce85c"/></g></svg><svg class="wildLight" viewBox="0 0 80 80" aria-hidden="true"><defs><path id="glint" d="M0-22 Q3-4 17 0 Q3 4 0 22 Q-3 4-17 0 Q-3-4 0-22Z"/></defs><g fill="#fff9ad" stroke="#f69718" stroke-width="2"><use href="#glint" x="40" y="40"/><use href="#glint" transform="translate(62 19) scale(.52)"/><use href="#glint" transform="translate(15 51) scale(.44)"/><use href="#glint" transform="translate(56 62) scale(.32)"/></g><use href="#glint" transform="translate(40 40) scale(.65)" fill="white"/></svg></button>`:'';
  return `${harborStyle()}<div class="bayLayout"><div class="scene${ro?'':' vv'}" id="scene" style="${bg?`background-image:url(${bg})`:''}">${ro?'':islandVillageHTML(k)}${placed}${wildHTML}${ro?'':'<div class="bin" id="bin">🎒 여기에 놓으면 가방에 넣어요</div>'}</div>
-  <aside class="baySide">${banner}<div class="harborSign"><b>${esc(rk.name)}의 섬</b><small>✦ 반짝이는 풀숲을 찾아봐요</small></div>${visitChips(k)}
-  <p class="roomhint">${hint}</p>${gift}
+  <aside class="baySide">${banner}<div class="harborSign"><small>✦ ${niceDate()} ✦</small><b>${esc(rk.name)}의 섬</b><div class="isleStats"><span>친구 <strong>${rk.chars.length}</strong></span><span>미션 <strong>${doneCount(rk)}/${rk.tasks.length}</strong></span></div></div>
+ ${!ro&&kw?'<div class="secretHint">✦ 풀숲이 반짝여요!</div>':''}
+ <details class="islandHelp"><summary>섬에서 놀기</summary><p class="roomhint">${hint}</p></details>${visitChips(k)}
+  ${gift}
   ${bag.length?`<div class="sectitle">🎒 가방 (눌러서 섬에 꺼내기)</div><div class="bag">${bag.join('')}</div>`:''}</aside></div>`;
 }
 
@@ -960,6 +962,23 @@ function shopState(k,id){
 }
 
 function harborStyle(){return `<style>
+#scene .placed.char:after{content:"";position:absolute;bottom:-2%;left:16%;width:68%;height:16%;background:#14274b55;border-radius:50%;z-index:-1;pointer-events:none}
+#scene .placed.char .lvmini{border:1.5px solid #ffda81;background:#292645;color:#fff0ac;box-shadow:0 2px #221d37;bottom:-7px;font-size:11px;padding:1px 6px;right:0}
+.baySide .harborSign{padding:15px 9px;background:radial-gradient(circle at 12% 16%,#fff7c9 1px,transparent 2px),radial-gradient(circle at 87% 35%,#ffdfa6 1px,transparent 2px),linear-gradient(#272450,#525084);border:2px solid #292448;box-shadow:0 4px #c9ac87}
+.harborSign b{font-size:21px;color:#fff2c1}
+.isleStats{display:flex;justify-content:space-evenly;color:white;border-top:1px solid #ffffff45;padding-top:10px;font-size:13px}
+.isleStats strong{color:#ffe491}
+.islandHelp,.secretHint{font-size:14px;font-weight:bold;background:#ffdea0;margin:12px 0;border-radius:10px;padding:11px;text-align:center}
+.islandHelp{background:#fffdf3;border:2px solid #e2c89c;cursor:pointer}
+.baySide .visitrow .chip{background:#def3dc;border:2px solid #58957b;box-shadow:0 2px #387259;color:#29494a}
+.baySide .visitrow .chip.on{background:#92dfc5}
+.baySide .bag button{background:#fffaf0;border:2px solid #c99b6c;box-shadow:0 3px #ab795b}
+.sheet:has(.meetGlade){padding-top:0;overflow-x:hidden}
+.meetGlade{position:relative;isolation:isolate;margin:0 -20px 18px;height:170px;display:grid;place-items:end center;padding-bottom:25px;background:radial-gradient(ellipse at 50% 83%,#a7d878 0 20%,#589a6d 21% 42%,transparent 43%),radial-gradient(ellipse at 50% 88%,#ffecac,#8cb3ce 45%,#373461 95%);border-bottom:4px solid #423359}
+.meetGlade:after{content:"";position:absolute;z-index:-1;width:100px;height:17px;background:#224b5655;border-radius:50%;bottom:18px}
+.meetGlade:before{content:"✦　 ✧　　　✦　　 ✧";color:#ffeda8;font-size:23px;position:absolute;top:20px;left:0;right:0}
+.meetGlade img{max-width:125px;max-height:122px;object-fit:contain}
+
 #scene .findStar{position:absolute;transform:translate(-50%,-60%);width:clamp(58px,8vw,90px);aspect-ratio:1;z-index:1250;touch-action:manipulation;border-radius:50%;background:radial-gradient(#fffdbdce,#ffcc4855 45%,transparent 70%)}
 .findStar .wildGrass{position:absolute;inset:0;width:100%;overflow:visible}
 .findStar .wildLight{position:relative;top:-12%;display:block;width:100%;filter:drop-shadow(0 0 5px #fff69a)}
