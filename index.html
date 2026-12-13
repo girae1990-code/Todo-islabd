@@ -154,9 +154,9 @@ img.pix{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .pkframe{position:absolute;left:12%;right:12%;top:14%;height:52%;border:6px solid #fff;border-bottom:0;border-radius:6px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 12px,rgba(255,255,255,0) 12px 24px)}
 .pkkeeper,.pkball{position:absolute;transform:translate(-50%,-50%);transition:left .55s cubic-bezier(.3,.9,.4,1),top .55s cubic-bezier(.3,.9,.4,1),transform .55s;z-index:3}
 .pkkeeper img{width:min(20vw,62px);height:auto}
-.pkball img{width:min(11vw,34px);height:auto}
-.pkkick{position:absolute;left:50%;top:96%;transform:translate(-50%,-50%);z-index:4}
-.pkkick img{width:min(22vw,74px);height:auto}
+.pkball img{width:min(9vw,28px);height:auto}
+.pkkick{position:absolute;left:50%;top:94%;transform:translate(-50%,-50%);z-index:4}
+.pkkick img{width:min(17vw,54px);height:auto}
 .pkscore{text-align:center;font-size:16px;font-weight:800;margin:2px 0 8px}
 .pkmsg{background:#fffdf3;border:4px solid var(--ink);border-radius:12px;padding:10px 14px;margin-top:8px;text-align:center;font-size:15px;font-weight:800;min-height:54px;display:flex;align-items:center;justify-content:center}
 .pkdirs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
@@ -1062,7 +1062,7 @@ function pkView(k){
  const kicker=(k.partner&&charById(k.partner))||k.chars.map(charById).filter(Boolean)[0]||null;
  const keeper=charById(PK.keeper)||POKES[0];
  const ksrc=kicker?charURL(kicker):eggURL(k.color);
- const bs=PK.ballZone>=0?PK_ZONES[PK.ballZone]:[50,92];
+ const bs=PK.ballZone>=0?PK_ZONES[PK.ballZone]:[50,78];
  const ks=PK.keeperZone>=0?PK_ZONES[PK.keeperZone]:[50,58];
  const score=`⚽ ${PK.goals}골 · ${PK.shots}/5번 ${PK.over?(PK.win?'승리! 🎉':'아쉬워요'):''}<br><small>🎟️ 남은 게임권 ${battleLeft(k)}장</small>`;
  const msg=PK.over?(PK.win?`🎉 ${PK.goals}골! 승리했어요! ${PK.prize||''}`:`아쉬워요! ${PK.goals}골이에요. 3골 이상이면 이겨요`):(PK.phase==='fly'?'⚽ 슈웃!':PK.msg);
@@ -1072,7 +1072,7 @@ function pkView(k){
   <div class="pkgoal">
    <div class="pkframe"></div>
    <div class="pkkeeper" style="left:${ks[0]}%;top:${ks[1]}%">${img(charURL(keeper),'',keeper.name)}</div>
-   <div class="pkball" style="left:${bs[0]}%;top:${bs[1]}%">${img(charURL(kicker),'','공 차는 친구')}</div>
+   <div class="pkball" style="left:${bs[0]}%;top:${bs[1]}%">${img(emojiURL('⚽',22),'','축구공')}</div>
    <div class="pkkick">${img(ksrc,'','키커')}</div>
   </div>
   <div class="pkmsg">${esc(msg)}</div>${btns}
