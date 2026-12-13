@@ -30,7 +30,7 @@ function homeView(){
    </div></button>`;}).join('');
  return `<div><div class="top"><div class="title">할일 코인 섬<small>${niceDate()}</small></div>
   <button class="icon-btn" data-act="openParent" aria-label="부모 설정">⚙️</button></div>
-  <p class="hello">${hi}</p><div class="kids">${cards}</div></div>`;
+  ${familyHome()}<p class="hello">${hi}</p><div class="kids">${cards}</div></div>`;
 }
 
 function kidView(){
@@ -256,7 +256,85 @@ function studyView(k){
   <div class="sghint">${SG.idx+1}번째 문제 · ${SG_N}문제 중</div>
  </div>`;
 }
+
+// Family garden — today's flowers derive from completed tasks, never spend coins.
+function gardenArt(count,complete){
+ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+ return `<svg viewBox="0 0 360 176" width="100%" style="display:block;max-height:265px" aria-hidden="true">
+ <defs>
+ <g id="pine" stroke="#356650" stroke-width="2" stroke-linejoin="round"><path fill="#bb7844" d="M-3 0v-20h6V0z"/><path fill="#43a578" d="M0-46l-12 19h5l-10 16q17 7 34 0L7-27h5z"/><path fill="#99d97a" stroke="none" d="M0-43l-9 14h5l-7 11L0-24z"/></g>
+ <g id="bloom"><path stroke="#358452" stroke-width="2" d="M0 0v-8m0 7l-4-3"/><path fill="currentColor" d="M-2-14h4v3h3v5H2v3h-4v-3h-3v-5h3z"/><circle cy="-9" r="2" fill="#ffbe39"/></g>
+ <g id="cloud" fill="#fffcdf"><path d="M0 0v-5h7v-5h8v-6h16v6h7v5h10v5z"/></g>
+ </defs>
+ <circle cx="297" cy="28" r="19" fill="#fff4af" stroke="#fffbdc" stroke-width="4"/>
+ <use href="#cloud" x="18" y="32"/><use href="#cloud" x="302" y="47"/><use href="#cloud" x="97" y="19"/>
+ <path d="M0 74L42 49l23 12 36-20 51 30 93-20 32 14 35-11 48 18v28H0" fill="#74c5bb"/>
+ <path fill="#5bc9d6" d="M0 73h360v103H0z"/>
+ <g stroke="#c9fff1" stroke-width="2" stroke-linecap="round">${repeat(32,i=>`<path d="M${i*71%358} ${78+i*37%96}h${5+i%10}"/>`)}</g>
+ <ellipse cx="181" cy="125" rx="143" ry="43" fill="#38aab9" stroke="#bffff4" stroke-width="4"/>
+ <ellipse cx="181" cy="118" rx="140" ry="44" fill="#ffdb8b" stroke="#ae7547" stroke-width="2"/>
+ <ellipse cx="181" cy="109" rx="136" ry="42" fill="#77b650" stroke="#467d50" stroke-width="2"/>
+ <ellipse cx="181" cy="104" rx="133" ry="40" fill="#b5e47b"/>
+ <path d="M181 94Q142 123 204 151" fill="none" stroke="#ffe3a2" stroke-width="20"/>
+ ${[[84,104],[110,89],[70,119],[264,92],[284,111],[246,100]].map(([x,y])=>`<use href="#pine" x="${x}" y="${y}"/>`).join('')}
+ <g stroke="#754736" stroke-width="2.6" stroke-linejoin="round">
+ <path fill="#bc6343" d="M200 53V26h12v31z"/><path fill="#fff1c6" d="M139 99V58l41-31 41 31v41z"/>
+ <path fill="#ff7458" d="M127 65l53-46 53 46-7 6-46-38-46 38z"/><path stroke="#ffb06c" d="M136 61l44-38 44 38" fill="none"/>
+ <path fill="#50b5a5" d="M170 99V79a10 10 0 0120 0v20z"/><circle cx="185" cy="88" r="1"/>
+ ${[146,198].map(x=>`<path fill="#ffcc57" d="M${x} 72h16v16h-16zM${x+8} 72v16m-8-8h16"/>`).join('')}
+ <path fill="#ff7570" stroke="none" d="M180 63l-9-9q-2-10 9-5 11-5 9 5z"/>
+ <path d="M228 119V97" stroke-width="5"/><rect x="216" y="89" width="25" height="17" rx="5" fill="#f96750"/><path d="M222 96h12"/>
+ <path fill="#bd824f" d="M194 146h24l8 29h-34zM194 154h26m-27 8h29m-29 7h31"/>
+ </g>
+ ${repeat(Math.min(count,18),i=>`<use href="#bloom" color="${['#ff7690','#fff','#ff983f'][i%3]}" x="${i%2?212+(i*13%67):95+i*13%59}" y="${115+i*7%23}"/>`)}
+ <g class="famBoat" transform="translate(22 129)"><path fill="#fff8df" d="M14-24V-3H0z"/><path fill="#ff8062" d="M16-19L27-4H16z"/><path fill="#985537" d="M-4 0h36l-6 7H2z"/></g>
+ ${complete?'<text x="180" y="22" text-anchor="middle" font-size="22">👑</text>':''}</svg>`;
+}
+function letters(){return Array.isArray(S.familyMail)?S.familyMail.filter(m=>m&&typeof m.body==='string'):[];}
+function familyHome(){
+ const n=S.kids.reduce((a,k)=>a+k.tasks.length,0), d=S.kids.reduce((a,k)=>a+doneCount(k),0);
+ const goal=Math.min(n,10), full=goal>0&&d>=goal;
+ return `<style>
+ .fam{border:3px solid #40716a;background:#fffbed;border-radius:24px;overflow:hidden;box-shadow:0 5px #c9c2a1;margin:12px 0 22px;color:#265550}
+ .famSky{background:linear-gradient(#8cdeff,#e7f9e7 65%,#5bc9d6 66%);text-align:center;padding-top:13px}
+ .famSky strong{font-size:23px;letter-spacing:-1px;text-shadow:0 2px #fff}
+ .famFoot{padding:14px;max-width:620px;margin:auto;font-size:14px}
+ .famRow{display:flex;align-items:center;justify-content:space-between;gap:7px}
+ .famRow button{flex:1;background:#ffdfa0;border:2px solid #8c6038;box-shadow:0 3px #b58149;color:#654128;border-radius:13px;font-weight:bold;min-height:46px;font-size:14px}
+ .famRow button+button{background:#d3f2e6;color:#215650;border-color:#427869;box-shadow:0 3px #629580}
+ .famRow button:active{transform:translateY(2px)}
+ .famTrack{margin:9px 0 14px;height:11px;border-radius:12px;background:#e4e7d6;overflow:hidden}
+ .famTrack i{display:block;background:repeating-linear-gradient(115deg,#55bd88 0 10px,#76d79c 10px 17px);height:100%}
+ @media(prefers-reduced-motion:no-preference){.famBoat{animation:famFloat 3s ease-in-out infinite alternate}@keyframes famFloat{to{transform:translate(27px,126px)}}}
+ </style><section class="fam"><div class="famSky"><strong>우리 가족섬</strong>${gardenArt(d,full)}</div>
+ <div class="famFoot"><div class="famRow"><b>${full?'👑 오늘의 꽃밭 완성!':goal?'🌷 함께 꽃을 피워요':'🌱 할 일을 등록해 주세요'}</b><span>${goal?Math.min(d,goal)+' / '+goal+'송이':''}</span></div>
+ <div class="famTrack"><i style="width:${goal?Math.min(100,d*100/goal):0}%"></i></div>
+ <div class="famRow"><button data-act="familyInbox">💌 우체통 ${letters().length}</button><button data-act="familyWrite">✎ 편지 쓰기</button></div>
+ <p style="text-align:center;font-size:12px;margin:12px 0 0">할 일 하나에 꽃 한 송이 · 매일 새로 피어요</p></div></section>`;
+}
+
+function familyCompose(){
+ modal(`<h2>💌 가족 편지</h2>
+ <label>보내는 사람 <select id="famFrom"><option>엄마</option><option>아빠</option></select></label>
+ <label>받는 사람 <select id="famTo"><option>우리 가족</option>${S.kids.map(k=>'<option>'+esc(k.name)+'</option>').join('')}</select></label>
+ <textarea id="famBody" maxlength="240" rows="5" placeholder="오늘 네가 스스로 해낸 일, 엄마가 봤어!" aria-label="편지 내용" style="width:100%;padding:13px;border:2px solid #dfc69d;border-radius:14px;margin-top:16px"></textarea>
+ <p class="help">이 브라우저에서 가족 모두가 읽을 수 있어요. 최근 50통까지 보관해요.</p>
+ <div class="btns"><button class="btn" data-m="x">취소</button><button class="btn pri" data-m="send">우체통에 넣기</button></div>`,(m,b,ov)=>{
+ if(m!=='send')return closeModal();
+ const body=ov.querySelector('#famBody').value.trim();
+ if(!body)return toast('편지를 먼저 써 주세요');
+ const mail={from:ov.querySelector('#famFrom').value,to:ov.querySelector('#famTo').value,date:today(),body};
+ const next=[mail,...letters()].slice(0,50);
+ try{localStorage.setItem(KEY,JSON.stringify({...S,familyMail:next}));}catch(e){return toast('저장 공간이 부족해요');}
+ S.familyMail=next;pushSnapshot('편지',true);closeModal();render();familyInbox();
+ });
+}
+function familyInbox(){
+ modal(`<h2>우리 집 우체통</h2>${letters().map(m=>`<article style="text-align:left;padding:16px;margin:12px 0;border:2px solid #e7d2a8;border-radius:14px;background:#fffef6;overflow-wrap:anywhere"><small>${esc(m.date)}</small><h3>💌 ${esc(m.to)}에게</h3><p style="white-space:pre-wrap;line-height:1.7">${esc(m.body)}</p><div style="text-align:right">${esc(m.from)}가 ♥</div></article>`).join('')||'<p>아직 편지가 없어요.<br>엄마 아빠에게 첫 편지를 부탁해 보세요!</p>'}<button class="btn pri" data-m="x">닫기</button>`,()=>closeModal());
+}
 const ACT={
+ familyInbox,
+ familyWrite:()=>S.set.pin?parentConfirm(familyCompose):setPin(familyCompose),
  home:()=>{V.study=false;V.pk=false;sgcEnd();SG=null;go({s:'home'});},
  openKid:el=>go({s:'kid',k:el.dataset.id,t:'todo'}),
  openParent:()=>enterParent(),
