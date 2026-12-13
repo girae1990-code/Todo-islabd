@@ -524,6 +524,8 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:#ffb86b}
 @keyframes sparkpop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.2);opacity:1}100%{transform:scale(1);opacity:1}}
 
 /* dex */
+.roombtns{display:flex;gap:8px;margin-bottom:8px}
+.roombtns .dexbtn{flex:1;margin:0;width:auto;padding:9px 6px}
 .dexbtn{width:100%;background:#fffdf3;border:3px solid #d9c9a8;border-radius:14px;box-shadow:var(--sh);padding:9px 12px;margin-bottom:8px;font-size:14px;font-weight:800;color:#8a5a00}
 .dexbtn:active{transform:translateY(2px)}
 .dexbar{margin:2px 0 10px}
@@ -1882,7 +1884,7 @@ function roomView(k){
  const wildHTML=(!host&&WILD&&WILD.k===k.id&&charById(WILD.id))?`<div class="placed wild ${WILD.legend?'legend':''}" data-wild="1" style="left:${WILD.x}%;top:${WILD.y}%;z-index:900"><span class="cw">${img(charURL(charById(WILD.id)))}</span><span class="wildbadge">${WILD.legend?'🌟 전설 출현!':'❗ 야생!'}</span></div>`:'';
  return `${banner}<div class="scene" id="scene" style="${bg?`background-image:url(${bg})`:''}">${placed}${wildHTML}${ro?'':'<div class="bin" id="bin">🎒 여기에 놓으면 가방에 넣어요</div>'}</div>
   ${visitChips(k)}
-  ${ro?'':`<button class="dexbtn" data-act="dex">📖 도감 (${dexCount(k).got}/${dexCount(k).total})</button>`}
+  ${ro?'':`<div class="roombtns"><button class="dexbtn" data-act="dex">📖 도감 (${dexCount(k).got}/${dexCount(k).total})</button><button class="dexbtn" data-act="center">${isRobotKid(k)?'🔧 또봇 센터':'🏥 포켓몬 센터'}</button></div>`}
   <p class="roomhint">${hint}</p>${gift}
   ${bag.length?`<div class="sectitle">🎒 가방 (눌러서 섬에 꺼내기)</div><div class="bag">${bag.join('')}</div>`:''}`;
 }
@@ -2077,7 +2079,7 @@ function gameMenu(k){
 function battleView(k){
  if(V.study)return studyView(k);
  if(V.pk)return pkView(k);
- if(!k.chars.length){B=newB(k.id);return badgeBarHTML(k)+`<div class="empty"><div class="e">⚔️</div>아직 배틀할 친구가 없어요<div class="s">상점에서 포켓몬이나 또봇을 먼저 데려오면 배틀할 수 있어요!</div><div class="btns"><button class="btn pri" data-act="tab" data-t="shop">🛍️ 상점 가기</button></div></div>`+gameMenu(k)+studySection(k);}
+ if(!k.chars.length){B=newB(k.id);return badgeBarHTML(k)+centerBarHTML(k)+`<div class="empty"><div class="e">⚔️</div>아직 배틀할 친구가 없어요<div class="s">상점에서 포켓몬이나 또봇을 먼저 데려오면 배틀할 수 있어요!</div><div class="btns"><button class="btn pri" data-act="tab" data-t="shop">🛍️ 상점 가기</button></div></div>`+gameMenu(k)+studySection(k);}
  if(B.k!==k.id){bClear();B=newB(k.id);}
  if(B.stage==='fight'&&B.me&&B.foe)return battleArena(k);
  return battleSetup(k);
