@@ -154,7 +154,7 @@ function lostPin(){
 /* ---------- 백업 / 복구 (PIN 없이도 접근: 분실 대비) ---------- */
 function backupModal(){
  modal(`<h2>백업 글</h2><p>아래 글을 전부 복사해 메모나 메일에 붙여 두세요.</p><textarea id="bk" style="min-height:150px" readonly>${esc(stateText())}</textarea><div class="btns"><button class="btn" data-m="copy">복사</button><button class="btn" data-m="x">닫기</button></div>`,
-  m=>{if(m==='x')closeModal();if(m==='copy'){const t=$('#bk');if(t){t.select();try{document.execCommand('copy');toast('복사했어요. 메모에 붙여 두세요');}catch(e){}}}});
+  m=>{if(m==='x')closeModal();if(m==='copy'){const t=$('#bk');if(t){t.focus();t.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){ok=false;}toast(ok?'복사했어요. 메모에 붙여 두세요':'글을 길게 눌러 직접 복사해 주세요');}}});
 }
 function restoreModal(noPin){
  const rows=snapRows();
