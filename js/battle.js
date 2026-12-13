@@ -39,7 +39,7 @@ function maybeWild(k,chance){
  if(Math.random()>(chance||0.7))return;
  const ch=pickWild(k);if(!ch)return;
  putWild(k,ch);
- toast('❗ 야생의 '+ch.name+'이(가) 섬에 나타났다!');ding('gacha');
+ toast('✨ 어딘가 반짝여요! 빛을 눌러 봐요.');ding('gacha');
  setTimeout(()=>{try{render();}catch(e){}},30);
 }
 function spawnLegend(k){
@@ -54,7 +54,7 @@ function spawnLegend(k){
  setTimeout(()=>{
   try{render();}catch(e){}
   ding('win');confetti(['🌟','✨','⭐','💛']);
-  modal(`<div class="bigart">${img(charURL(ch),'pokeart')}</div><h2>🌟 전설의 ${isBot?'최강 또봇':'포켓몬'}이 나타났어요!</h2><p>오늘 할일을 다 해서 내 섬에 <b>${esc(isBot?'전설의 로봇 '+ch.name:'전설의 '+ch.name)}</b>${josa(isBot?'전설의 로봇 '+ch.name:ch.name,'이','가')} 나타났어요!<br>야생 친구는 3번의 볼 기회가 있어요. 보물찾기처럼 잡아 보세요!</p><div class="btns"><button class="btn pri" data-m="x">좋아요</button></div>`,m=>{if(m==='x')closeModal();});
+  modal(`<div class="bigart">✨</div><h2>오늘의 미션 완성!</h2><p>섬에 특별한 빛이 나타났어요. 누가 숨어 있을까요?</p><div class="btns"><button class="btn pri" data-m="x">좋아요</button></div>`,m=>{if(m==='x')closeModal();});
  },1400);
 }
 function dittoCheck(k,ch){
