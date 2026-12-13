@@ -17,7 +17,7 @@ function doneCount(k){return k.day.done.filter(id=>k.tasks.some(t=>t.id===id)).l
 
 
 // Integer-grid scenery. All coordinates use the same map as the HTML controls.
-function villageMap(night,done,rows){
+function villageMap(night,done,rows,owner){
  let seed=317;
  const rand=n=>{seed=seed*16807%2147483647;return seed%n};
  const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
@@ -51,6 +51,17 @@ function villageMap(night,done,rows){
  s+=many(7,i=>{let x=rand(365),y=42+rand(30);return at(x,y,'<g opacity=".48">'+many(4,j=>box(-j*6,j*3,12+j*13,3,night?'#cc8fa9':'#fff'))+'</g>')});
  s+=many(90,i=>{let h=4+Math.floor(11+9*Math.sin(i/4))+rand(5);return box(i*4,80-h,4,h,night?'#383565':'#60999b')});
  s+=many(230,i=>box(rand(360),82+rand(H-82),3+rand(14),1,night?['#5274ab','#293f7a','#608dc2'][i%3]:['#9eeae9','#4ac1d8','#ccf8fc'][i%3]));
+ if(owner){
+ const idx=S.kids.indexOf(owner);
+ s+=oval(174,160,206,66,night?'#307265':'#72bb61')+oval(178,168,198,68,night?'#43936c':'#aae573');
+ s+=many(17,i=>pine(3+i*23,113+rand(10),.7+rand(6)/10));
+ s+=many(115,i=>box(rand(360),123+rand(45),3,2,night?'#66ab77':'#ceec84'));
+ s+=many(20,i=>box(104-i*2,128+i*2,29+i*2,2,'#eab77e'));
+ s+=house(120,130,idx,1.58)+lamp(61,144)+lamp(171,138)+pine(12,148,1.8)+pine(335,152,1.7);
+ s+=many(2,i=>at(i?276:6,157,box(0,-9,73,4,'#ad704c')+many(7,j=>box(j*11,-14,6,16,'#ffe5a5'))));
+ s+=many(Math.min(done,14),i=>at(154+i*9,155+i%2*6,box(0,-7,2,7,'#296456')+box(-3,-9,8,5,i%2?'#ff8795':'#fff')+box(0,-8,2,2,gold)));
+ return '<svg viewBox="0 0 360 170" width="100%" style="display:block" shape-rendering="crispEdges" aria-hidden="true">'+s+'</svg>';
+ }
  // Rounded grass terrace, sandstone cliffs and foam.
  const land=(dx,dy,col)=>many((Y-86)/2+4,i=>{const y=88+i*2;if(y>Y+7)return '';let edge=Math.max(0,35-Math.min(y-88,Y+7-y));let x=22+dx+Math.round(edge*edge/20)+Math.round(3*Math.sin(y*.2));return box(x,y+dy,360-2*x,2,col)});
  s+=land(-8,19,night?'#578cb2':'#c5ffff')+land(-5,16,ink)+land(-3,14,'#945453')+land(-2,9,'#e79a68')+land(-3,5,'#72474c')+land(-2,2,night?'#286058':'#529451')+land(0,0,night?'#43936c':'#9cda64');
@@ -133,10 +144,54 @@ function homeView(){
  <div class="vHeading">오늘의 할 일<button data-act="openParent">할 일 등록</button></div>${list}
  <div style="text-align:center;font-size:12px;margin-top:18px">할 일 하나에 꽃 한 송이 · 매일 새로 피어요</div></div></div>`;
 }
+
+function cabin(k){
+ const hour=new Date().getHours(),n=k.tasks.length,d=doneCount(k);
+ return `<div class="cabinArt">${villageMap(hour<6||hour>=18,d,1,k)}
+ <button class="explore" data-act="tab" data-t="room" aria-label="내 섬으로 이동">${img(avatarURL(k),'','')}<span>내 섬 가기 ›</span></button></div>
+ <div class="journal"><div class="journalTitle">오늘의 모험 <small>${niceDate()}</small></div>
+ ${n?todoView(k):`<div class="ready"><b>오늘의 첫 미션을 정해요!</b><p>엄마 아빠와 할 일을 정하고<br>하나씩 끝낼 때마다 코인을 모아요.</p><button data-act="openParent">＋ 할 일 등록하기</button></div>${goalBox(k)}`}
+ <button class="postKid" data-act="familyInbox">💌 가족 우체통 <b>${letters().length}통  ›</b></button></div>`;
+}
 function kidView(){
  const k=kid(V.k),t=V.t||'todo';
- const body=t==='todo'?todoView(k):(t==='shop'||t==='battle'||t==='tobotcenter')?`<div class="backbar"><button class="backisland" data-act="backIsland">← 내 섬으로</button></div>`+(t==='shop'?shopView(k):t==='tobotcenter'?tobotCenterView(k):battleView(k)):roomView(k);
- return `<div style="${kstyle(k)}"><div class="kidhead"><button class="icon-btn" data-act="home" aria-label="처음으로">🏠</button>
+ const body=t==='todo'?cabin(k):(t==='shop'||t==='battle'||t==='tobotcenter')?`<div class="backbar"><button class="backisland" data-act="backIsland">← 내 섬으로</button></div>`+(t==='shop'?shopView(k):t==='tobotcenter'?tobotCenterView(k):battleView(k)):roomView(k);
+ return `<div class="kidWorld ${t==='todo'?'atHome':''}" style="${kstyle(k)};--roof:${['#ff9978','#91bdff','#dfabfa','#ffce65','#78d8bd'][S.kids.indexOf(k)%5]}">
+ <style>
+ body:has(.kidWorld){background:#1b2045;color:#46334c}
+ #app:has(.atHome){max-width:680px;padding:env(safe-area-inset-top) 0 110px}
+ .kidWorld{--line:#e6d3ac;--sh:0 4px #c4aa83;--card:#fff9e9;--ink:#41334c;--soft:#776075}
+ .kidWorld .kidhead{padding:10px;gap:7px;background:#262747;border-radius:16px}
+ .atHome .kidhead{margin:0;border-radius:0}
+ .kidWorld .kidhead .av{display:none}
+ .kidWorld .kidhead .nm{color:var(--roof);font-size:20px;text-shadow:0 2px #14162e}
+ .kidWorld .kidhead .nm:after{content:'의 집';color:#fff2cf;font-size:16px}
+ .kidWorld .icon-btn,.kidWorld .coinpill{background:#ffedb9;border:2px solid #171632;box-shadow:0 3px #11132e;font-size:16px;height:41px}
+ .kidWorld .coinpill{padding:4px 9px}
+ .cabinArt{position:relative}
+ .explore{position:absolute;bottom:10%;right:15%;width:26%;display:grid;justify-items:center}
+ .explore img{width:72%;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 4px 0 #22224455)}
+ .explore span{color:#312445;font-weight:bold;font-size:clamp(12px,3vw,17px);border-radius:9px;background:#ffdb85;border:2px solid #342643;box-shadow:0 3px #342643;padding:5px 7px;white-space:nowrap}
+ @media(prefers-reduced-motion:no-preference){.explore img{animation:friendJump 2s steps(5) infinite}@keyframes friendJump{50%{transform:translateY(-5px)}}}
+ .journal{background:#fff5d9;padding:17px 14px 22px;border-radius:0 0 23px 23px;border-top:5px solid var(--roof)}
+ .journalTitle,.postKid{display:flex;align-items:center;justify-content:space-between;font-weight:bold}
+ .journalTitle{font-size:20px;margin-bottom:13px}
+ .journalTitle small{font-size:12px;color:#74586b}
+ .ready,.journal .daycard,.journal .task{border:2px solid #dac49a;border-radius:15px;box-shadow:0 3px #e5cea2;background:#fffdf4}
+ .ready{text-align:center;padding:20px 6px;font-size:17px}
+ .ready p{font-size:13px;line-height:1.7;color:#705968}
+ .ready button,.postKid{background:var(--roof);border:2px solid #382541;box-shadow:0 3px #382541;border-radius:12px;min-height:45px;font-weight:bold;padding:8px 16px;font-size:15px}
+ .postKid{width:100%;margin-top:16px;background:#ffe29b}
+ .journal .task{padding:10px;gap:7px}
+ .journal .task.done{background:#ddf6dc;border-color:#8fc790}
+ .journal .task .tx{font-size:16px;overflow-wrap:anywhere}
+ .journal .task .em,.journal .task .ck{width:38px;height:38px}
+ .journal .daycard .row .sub{display:none}
+ .kidWorld .tabs{background:#252647;border-top:2px solid #49486a}
+ .kidWorld .tabs button{flex-direction:row;justify-content:center;gap:8px;color:#fff5d9;min-height:47px}
+ .kidWorld .tabs button.on{background:var(--roof);color:#322444;box-shadow:0 4px #12132b}
+ .kidWorld:not(.atHome){background:#fff5db;border-radius:16px;padding:5px}
+ </style><div class="kidhead"><button class="icon-btn" data-act="home" aria-label="처음으로">🏠</button>
   <div class="av">${img(avatarURL(k),'',k.name)}</div><div class="nm">${esc(k.name)}</div>${coinPill(k)}</div>
   ${body}
   <nav class="tabs">${[['todo','✅','할일'],['room','🏝️','내 섬']].map(a=>`<button class="${(a[0]==='room'?t!=='todo':t==='todo')?'on':''}" data-act="tab" data-t="${a[0]}"><b>${a[1]}</b>${a[2]}</button>`).join('')}</nav></div>`;
