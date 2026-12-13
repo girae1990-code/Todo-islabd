@@ -669,7 +669,20 @@ function tierOf(p){return p>=500?['t4','전설']:p>=200?['t3','희귀']:p>=60?['
 function tierIdx(p){return p>=500?3:p>=200?2:p>=60?1:0;}
 function lvOf(k,id){const v=((k&&k.lv)||{})[id]||1;return Math.max(1,Math.min(10,v));}
 function upCost(lv){return 10+(lv-1)*5;}
-function statsFor(ch,lv){const ti=tierIdx((ch&&ch.price)||0);return {hp:22+lv*5+ti*4,atk:3+Math.round(lv*1.4)+ti*2};}
+const TIER_BASE=[[24,4],[34,6],[48,9],[64,12]];
+const TIER1_IDS=['p1','p4','p7','p25','p133','p39','p54','p906','p909','p912','p152','p37'];
+const TIER2_IDS=['p2','p5','p8','p26','p55','p907','p910','p913','p153','p132','p143','p94','p778'];
+const TIER3_IDS=['p3','p6','p9','p700','p908','p911','p914','p154','p38','p149','p448','p658'];
+const TIER4_IDS=['p151','p150','p384'];
+function charTier(ch){
+ if(!ch)return 1;
+ if(TIER4_IDS.indexOf(ch.id)>=0)return 4;
+ if(TIER3_IDS.indexOf(ch.id)>=0)return 3;
+ if(TIER2_IDS.indexOf(ch.id)>=0)return 2;
+ if(TIER1_IDS.indexOf(ch.id)>=0)return 1;
+ const p=ch.price||0;return p>=500?4:p>=200?3:p>=60?2:1;
+}
+function statsFor(ch,lv){const b=TIER_BASE[charTier(ch)-1],L=Math.max(1,Math.min(10,lv||1))-1;return {hp:b[0]+L*5,atk:b[1]+L};}
 
 /* ---------- island themes ---------- */
 const THEMES=[
@@ -960,9 +973,9 @@ function battleAct(act){
  if(act!=='attack'&&act!=='skill'&&act!=='guard')return;
  if(act==='skill'&&A.gauge<2)return;
  let dmg=0,log='';
- if(act==='guard'){A.guard=true;const heal=3+A.lv;A.hp=Math.min(A.max,A.hp+heal);log=`🛡️ ${A.name} 방어! ${heal} 회복`;}
- else if(act==='skill'){A.gauge=0;dmg=Math.max(1,Math.round(A.atk*2.1)+Math.floor(Math.random()*3));if(D.guard){dmg=Math.max(1,Math.round(dmg*.5));D.guard=false;}D.hp=Math.max(0,D.hp-dmg);log=`💥 ${A.name}의 필살기! ${dmg} 데미지`;}
- else {A.gauge=Math.min(3,A.gauge+1);dmg=Math.max(1,A.atk+Math.floor(Math.random()*3));if(D.guard){dmg=Math.max(1,Math.round(dmg*.5));D.guard=false;}D.hp=Math.max(0,D.hp-dmg);log=`⚡ ${A.name}의 공격! ${dmg} 데미지`;}
+ if(act==='guard'){A.guard=true;const heal=Math.max(2,Math.round(A.max*.12));A.hp=Math.min(A.max,A.hp+heal);log=`🛡️ ${A.name} 방어! ${heal} 회복`;}
+ else if(act==='skill'){A.gauge=0;dmg=Math.max(1,Math.round(A.atk*(1.9+Math.random()*.2)));if(D.guard){dmg=Math.max(1,Math.round(dmg*.4));D.guard=false;}D.hp=Math.max(0,D.hp-dmg);log=`💥 ${A.name}의 필살기! ${dmg} 데미지`;}
+ else {A.gauge=Math.min(3,A.gauge+1);dmg=Math.max(1,A.atk+Math.floor(Math.random()*3)-1);if(D.guard){dmg=Math.max(1,Math.round(dmg*.4));D.guard=false;}D.hp=Math.max(0,D.hp-dmg);log=`⚡ ${A.name}의 공격! ${dmg} 데미지`;}
  B.log=log;render();
  const dEl=document.querySelector('.fighter.'+(meTurn?'foe':'me'));
  if(dmg>0&&dEl){floatAt(dEl,'-'+dmg);dEl.classList.add('hit');setTimeout(()=>{dEl.classList.remove('hit');},420);}
@@ -1257,8 +1270,8 @@ const ACT={
   B.log=mode==='pvp'?foeKid.name+'의 도전! '+cname(k,my)+'부터 시작!':'야생 '+cname({nick:{}},foeCh)+'가 나타났다!';
   B.me=fighterFor(k,my,myLv);
   B.foe=fighterFor(foeKid||{nick:{}},foeCh,foeLv);
-  if(mode==='wild'){const hpr=.72+Math.random()*.2,atkr=.7+Math.random()*.2;
-   B.foe.max=Math.max(14,Math.round(B.me.max*hpr));B.foe.hp=B.foe.max;B.foe.atk=Math.max(2,Math.round(B.me.atk*atkr));}
+  if(mode==='wild'){const hpr=.80+Math.random()*.15,atkr=.80+Math.random()*.15;
+   B.foe.max=Math.max(12,Math.round(B.me.max*hpr));B.foe.hp=B.foe.max;B.foe.atk=Math.max(2,Math.round(B.me.atk*atkr));}
   k.day.battles=(k.day.battles||0)+1;save();render();},
  battleAct:el=>battleAct(el.dataset.a),
  battleQuit:()=>{B=newB(V.k);render();},
