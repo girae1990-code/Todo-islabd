@@ -95,7 +95,7 @@ function wildEncounterModal(k){
  const ch=charById(w.id);if(!ch)return;
  const robot=isRobotKid(k),nm=ch.name,balls=ballTotal(k),opened=unlockDef(k,'ball');
  if(balls<=0){
-  modal(`<div class="bigart" style="font-size:52px">${robot?'🧊':'🔴'}</div><h2>${robot?'큐브':'몬스터볼'}이 하나도 없어요!</h2>
+  modal(`<div class="meetGlade">${img(charURL(ch),'pokeart')}</div><h2>${robot?'큐브':'몬스터볼'}이 하나도 없어요!</h2>
    <p>⚡ 앗! 야생의 <b>${esc(nm)}</b>${josa(nm,'이','가')} 나타났지만, ${robot?'큐브':'몬스터볼'}이 없어서 잡을 수 없어요.<br>${opened?`잡으려면 먼저 🛍️ 우리 섬 상점에서 ${robot?'큐브':'볼'}을 사 와야 해요!`:'잡으려면 먼저 🛍️ 우리 섬 상점(볼·도구)에서 볼을 사 와요!'}</p>
    <button class="btn pri" data-m="shop" style="width:100%">🛍️ ${robot?'큐브':'몬스터볼'} 사러 가기</button>
    <div class="btns"><button class="btn" data-m="x">그냥 두기</button></div>`,
@@ -103,7 +103,7 @@ function wildEncounterModal(k){
     if(m==='shop'){closeModal();go({s:'kid',k:k.id,t:'shop',st:'toy'});}});
   return;
  }
- modal(`<div class="bigart">${img(charURL(ch),'pokeart')}</div><h2>⚡ 앗! 야생의 ${esc(nm)}${josa(nm,'이','가')} 나타났다!</h2>
+ modal(`<div class="meetGlade">${img(charURL(ch),'pokeart')}</div><h2>✨ 야생의 ${esc(nm)}${josa(nm,'이','가')} 나타났다!</h2>
   <p>배틀로 약하게 만든 뒤 ${robot?'큐브':'볼'}을 던지자!<br>HP를 많이 깎을수록 잘 잡혀요.<br><small>야생 배틀은 게임권 없이 무료!</small></p>
   <button class="btn pri" data-m="fight" style="width:100%">⚔️ 야생 배틀 시작!</button>
   <div class="btns"><button class="btn" data-m="x">그냥 두기</button></div>`,
