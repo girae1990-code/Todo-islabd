@@ -1291,7 +1291,7 @@ const ACT={
     if(m!=='ok'||k.coins<obj.price)return;
     addCoins(k,-obj.price,'샀어요: '+obj.name);
     if(kind==='char'){k.chars.push(id);if(!k.partner)k.partner=id;const pp=Object.assign({u:uid(),t:'char',id},randSpot());k.room.placed.push(pp);const ch2=charById(id);if(ch2)startJob(k,pp,ch2,true);}
-    else if(kind==='item'){k.items[id]=(k.items[id]||0)+1;k.room.placed.push(Object.assign({u:uid(),t:'item',id},randSpot()));}
+    else if(kind==='item'){k.items[id]=(k.items[id]||0)+1;k.room.placed.push(Object.assign({u:uid(),t:'item',id},randSpot()));if(obj.shop)k.room.placed.forEach(pp=>{if(pp.t==='char'){const cc=charById(pp.id);if(cc)assignJob(k,pp,cc);}});}
     else{k.themes.push(id);k.room.theme=id;}
     if(isGoal)k.goal=null;
     save();ding('buy');confetti(kind==='char'?['💛','⭐','✨']:['✨','⭐','🎁']);
