@@ -221,12 +221,14 @@ img.pix{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 
 .scene{position:relative;width:100%;aspect-ratio:4/5;max-height:66vh;border-radius:20px;overflow:hidden;border:4px solid #fff;box-shadow:0 5px 0 rgba(0,0,0,.1);touch-action:none;margin:0 auto;background-size:100% 100%;image-rendering:pixelated;image-rendering:crisp-edges;background-color:#86d26f}
 @media (min-aspect-ratio:1/1){.scene{aspect-ratio:16/10}}
+.scene.vv{aspect-ratio:2/3;max-height:none}
+@media (min-aspect-ratio:1/1){.scene.vv{aspect-ratio:16/10;max-height:none}}
 .placed{position:absolute;transform:translate(-50%,-85%);touch-action:none;cursor:grab}
 .placed img{width:calc(var(--sz,1) * min(13vw,64px));height:auto}
 .placed.char img{width:min(20vw,100px)}
 .placed::after{content:"";position:absolute;left:18%;right:18%;bottom:-3px;height:8px;border-radius:50%;background:rgba(0,0,0,.16);z-index:-1}
 .placed{transition:left 1.8s linear,top 1.8s linear}
-.placed.drag{transition:none;transform:translate(-50%,-85%) scale(1.15);z-index:999!important;cursor:grabbing}
+.placed.drag{transition:none;transform:translate(-50%,-85%) scale(1.15);z-index:1500!important;cursor:grabbing}
 .placed .cw{display:block;transition:transform .35s}
 .placed.flip .cw{transform:scaleX(-1)}
 .placed.char img{animation:bob 2.4s steps(4) infinite}
@@ -575,34 +577,26 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:#ffb86b}
 .lockcard p{color:#8a6a48;font-size:14px;line-height:1.6;margin:0 0 12px}
 .lockcard .btn{max-width:290px;margin:0 auto}
 .lockcard .need{margin-top:8px;color:#d64545;font-weight:800;font-size:14px}
-/* ---------- 내 섬 마을 거리 ---------- */
-.village{margin:4px 0 8px}
-.villhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 7px;font-size:16px;font-weight:800;color:#7a5a2e}
-.villhead span{font-size:12.5px;font-weight:700;color:var(--soft)}
-.villgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-bottom:12px}
-.vill{position:relative;background:var(--card);border:3px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:10px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;overflow:hidden;transition:filter .3s,opacity .3s}
-.vill .vem{font-size:30px;line-height:1.1}
-.vill .vnm{font-size:13px;font-weight:800;color:var(--ink);line-height:1.25;word-break:keep-all}
-.vill .vsub{font-size:11px;font-weight:700;color:var(--soft);line-height:1.3}
-.vill.on{background:linear-gradient(180deg,#fffdf5,#fff6e2);border-color:#ffd79a;animation:villglow 2.8s ease-in-out infinite}
-.vill.on:active{transform:translateY(2px)}
-.vill.lock{filter:grayscale(1) opacity(.62);border-style:dashed;border-color:#c9b99b;background:#f7f2e6;box-shadow:none}
-.vill.lock .vnm{color:#6f6252}
-.vill.lock .vsub{color:#8a7a62}
-.vill .vspark{position:absolute;right:5px;top:4px;font-size:12px;animation:twinkle 2.2s ease-in-out infinite}
-.vill .vlock{position:absolute;right:5px;top:4px;font-size:12px}
-@keyframes villglow{0%,100%{box-shadow:0 4px 0 rgba(0,0,0,.09),0 0 0 3px #ffe9bf inset}50%{box-shadow:0 4px 0 rgba(0,0,0,.09),0 0 0 3px #ffd98f inset,0 0 16px rgba(255,196,92,.55)}}
-@keyframes twinkle{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
-/* ---------- 내 섬 마을 핵심 시설 카드 (상점·포켓몬센터·또봇센터) ---------- */
-.facilgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
-.facil{position:relative;min-width:0;background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:12px 5px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;overflow:hidden;transition:transform .12s}
-.facil:active{transform:translateY(2px)}
-.facil .fem{font-size:33px;line-height:1.05;filter:drop-shadow(0 2px 2px rgba(0,0,0,.16))}
-.facil .fnm{font-size:12.5px;font-weight:900;color:var(--ink);line-height:1.2;word-break:keep-all;text-align:center}
-.facil .fsub{font-size:10.5px;font-weight:700;color:var(--soft);line-height:1.3;text-align:center;word-break:keep-all}
-.facil.f-shop{background:linear-gradient(180deg,#fffdf2,#ffeec8);border-color:#ffcf7d}
-.facil.f-center{background:linear-gradient(180deg,#fff5f7,#ffdfe6);border-color:#ffb3c1}
-.facil.f-tobot{background:linear-gradient(180deg,#f2f9ff,#dceeff);border-color:#9ccdf3}
+/* ---------- 섬 안 마을 건물 ---------- */
+.vground{position:absolute;inset:0;width:100%;height:100%;z-index:1100;pointer-events:none}
+.villlayer{position:absolute;inset:0;z-index:1200;pointer-events:none}
+.bld{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:1px;border:none;background:none;padding:0;cursor:pointer;width:15%;-webkit-tap-highlight-color:transparent;font:inherit}
+.bld .bart{position:relative;width:100%;aspect-ratio:26/24;transition:transform .12s,filter .3s;filter:drop-shadow(0 3px 1px rgba(24,52,16,.24))}
+.bld .bart svg{width:100%;height:100%;display:block}
+.bld .bem{position:absolute;left:50%;top:47.9%;transform:translate(-50%,-50%);font-size:clamp(11px,min(3.9vw,3.4vh),17px);line-height:1;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.14))}
+.bld .btag{margin-top:1px;background:rgba(255,253,246,.97);border:2px solid #e2cba2;border-radius:8px;padding:0 5px;font-size:clamp(8px,min(2.45vw,2.3vh),10.5px);font-weight:900;color:#6b4a2f;line-height:1.28;white-space:nowrap;box-shadow:0 1px 0 rgba(0,0,0,.1);letter-spacing:-.3px}
+.bld .block{position:absolute;left:50%;top:66%;transform:translateX(-50%);background:#fffdf4;border:2px solid #d79b5a;border-radius:8px;padding:0 3px;font-size:clamp(7.5px,min(2.25vw,2.1vh),10px);font-weight:900;color:#a4642a;line-height:1.35;box-shadow:0 1px 0 rgba(0,0,0,.14);white-space:nowrap}
+.bld.on .btag{background:linear-gradient(180deg,#fffdf3,#fff1cf);border-color:#f0c377;color:#8a5a00}
+.bld.lock .bart{filter:grayscale(1) opacity(.62) drop-shadow(0 2px 1px rgba(0,0,0,.16))}
+.bld.lock .btag{background:#efe9dd;border-color:#c9b99b;color:#7d6f5c}
+.bld:active .bart{transform:translateY(2px) scale(.97)}
+.bld.big{width:19%}
+.bld.big .btag{font-size:clamp(8px,min(2.55vw,2.4vh),11px)}
+.bld.boat{width:16%;flex-direction:column-reverse;animation:boatbob 3.6s ease-in-out infinite}
+.bld.boat .btag{margin-top:0;margin-bottom:0}
+.bld.boat .bart{filter:drop-shadow(0 3px 2px rgba(0,40,80,.28))}
+@keyframes boatbob{0%,100%{transform:translate(-50%,-100%) translateY(0) rotate(-.6deg)}50%{transform:translate(-50%,-100%) translateY(-3px) rotate(.6deg)}}
+@media (min-aspect-ratio:1/1){.scene.vv .bld{width:7.6%}.scene.vv .bld.big{width:9.6%}.scene.vv .bld.boat{width:8.6%}}
 /* ---------- 🤖 또봇센터 ---------- */
 .tbc{margin:2px 0 6px}
 .tbchead{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#eaf5ff,#d6ebff);border:3px solid #9ccdf3;border-radius:18px;padding:10px 11px;margin-bottom:10px;box-shadow:var(--sh)}
@@ -1083,7 +1077,7 @@ function walkTick(){
   const p=(k.room.placed||[]).find(x=>x.u===el.dataset.u);
   const cx=parseFloat(el.style.left||'50'),cy=parseFloat(el.style.top||'60');
   const dx=Math.random()*20-10,dy=Math.random()*12-6;
-  const nx=Math.max(10,Math.min(90,cx+dx)),ny=Math.max(44,Math.min(86,cy+dy));
+  const nx=Math.max(10,Math.min(90,cx+dx)),ny=Math.max(77,Math.min(84,cy+dy));
   el.style.left=nx.toFixed(1)+'%';el.style.top=ny.toFixed(1)+'%';el.style.zIndex=Math.round(ny*10);
   el.classList.toggle('flip',dx<0);
   if(p&&!host){p.x=+nx.toFixed(1);p.y=+ny.toFixed(1);p.dir=dx<0?-1:1;}
@@ -1168,9 +1162,9 @@ const THEMES=[
  {id:'night',name:'별빛 밤섬',region:'팔데아 지방',rem:'🌌',price:100,sky:['#1d2150','#262b63','#30367a'],grass:['#3b7350','#346a48'],tree:'#1f4d34',flow:['#ffe866','#c9f0ff','#ffe866'],sand:'#b9a98a',sea:'#1f3f73',stars:1}
 ];
 function themeById(id){return THEMES.find(t=>t.id===id);}
-function islandURL(th,W,H){return canvasURL('i'+th.id+W+'x'+H,W,H,(x)=>{
+function islandURL(th,W,H,hzf){return canvasURL('i'+th.id+W+'x'+H+(hzf||1),W,H,(x)=>{
  const r=rng(7+th.id.length*13);const f=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
- const hz=Math.round(H*.3),shore=Math.round(H*(th.bigsea?.8:.86));
+ const hz=Math.round(H*.3*(hzf||1)),shore=Math.round(H*(th.bigsea?.8:.86));
  for(let i=0;i<3;i++)f(th.sky[i],0,Math.round(hz*i/3),W,Math.ceil(hz/3)+1);
  if(th.stars){for(let i=0;i<W*.6;i++)f(r()<.7?'#ffffff':'#ffe866',Math.floor(r()*W),Math.floor(r()*hz*.9),1,1);f('#fff7c2',W-12,3,5,5);f(th.sky[0],W-10,3,3,3);}
  else{for(let k=0;k<3;k++){const cx=Math.floor(r()*(W-14)),cy=2+Math.floor(r()*(hz*.5));f('#ffffff',cx,cy+1,12,3);f('#ffffff',cx+3,cy,6,1);f('#eef7ff',cx,cy+3,12,1);}}
@@ -1396,7 +1390,7 @@ function starterGift(k){
 function fix(s){s.set=Object.assign({pin:null,def:1,bonus:3,sound:true},s.set||{});if(s.set.def===10)s.set.def=1;if(s.set.bonus===20)s.set.bonus=3;s.log=s.log||[];s.momShop=(Array.isArray(s.momShop)&&s.momShop.length)?s.momShop:MOM_DEFAULT.map(x=>Object.assign({},x));
  s.kids.forEach(k=>{if(k.shopLv===undefined){let lv=1;Object.keys(k.items||{}).forEach(id=>{const it=itemById(id);if(it)lv=Math.max(lv,shopLvOfItem(it));});(k.chars||[]).forEach(id=>{const ch=charById(id);if(ch)lv=Math.max(lv,shopLvOfChar(ch));});k.shopLv=Math.min(SHOP_LV_MAX,Math.max(1,lv));}
   k.shopLv=Math.max(1,Math.min(SHOP_LV_MAX,parseInt(k.shopLv,10)||1));if(!Array.isArray(k.shopBuilders))k.shopBuilders=[];});s.kids.forEach(k=>{const f=freshKid(k.name||'아이',k.color||COLORS[0],k.col);for(const key in f) if(k[key]===undefined) k[key]=f[key];});rebuildCust(s);s.kids.forEach(k=>{const f=freshKid('x',COLORS[0],'mon');
-  k.room=k.room&&k.room.placed?k.room:f.room;k.room.placed=k.room.placed.filter(p=>p.t==='char'?charById(p.id):itemById(p.id));if(!themeById(k.room.theme))k.room.theme='spring';
+  k.room=k.room&&k.room.placed?k.room:f.room;k.room.placed=k.room.placed.filter(p=>p.t==='char'?charById(p.id):itemById(p.id));if(!themeById(k.room.theme))k.room.theme='spring';if(!k.villVer){k.villVer=1;k.room.placed.forEach(pp=>{if(pp.y===undefined||pp.y<70)pp.y=70;});}
   k.chars=(k.chars||[]).filter(id=>charById(id));if(k.partner&&!charById(k.partner))k.partner=null;if(!k.themes.includes('spring'))k.themes.unshift('spring');
   k.lv=(k.lv&&typeof k.lv==='object')?k.lv:{};k.party=(k.party||[]).filter(id=>k.chars.includes(id)).slice(0,6);k.allDoneDates=k.allDoneDates||[];k.evoDone=k.evoDone||{};k.gotAt=k.gotAt||{};k.form=(k.form&&typeof k.form==='object')?k.form:{};k.bank=(k.bank&&typeof k.bank==='object')?k.bank:{coins:0,lastInterestDate:today()};k.shops=(k.shops&&typeof k.shops==='object')?k.shops:{};k.coupons=Array.isArray(k.coupons)?k.coupons:[];k.caughtBall=(k.caughtBall&&typeof k.caughtBall==='object')?k.caughtBall:{};k.balled=(k.balled&&typeof k.balled==='object')?k.balled:{};k.unlocks=Object.assign({ball:false,battle:false,biz:false,theme:false,dad:false,mom:false},k.unlocks||{});if(!k.unlocks.ball&&['toy_몬스터볼','toy_슈퍼볼','toy_하이퍼볼','toy_마스터볼'].some(id=>(k.items||{})[id]))k.unlocks.ball=true;if(!k.unlocks.biz&&(((k.shops&&Object.keys(k.shops).length)>0)||((k.bank||{}).coins||0)>0))k.unlocks.biz=true;if(!k.unlocks.theme&&(k.themes||[]).length>1)k.unlocks.theme=true;if(!k.unlocks.dad&&((k.day&&k.day.dadDone)||k.dadClear))k.unlocks.dad=true;if(!k.unlocks.mom&&(k.coupons||[]).length)k.unlocks.mom=true;k.badges=Array.isArray(k.badges)?k.badges.filter(b=>GYMS.some(g=>g.badge===b)):[];k.hpMap=(k.hpMap&&typeof k.hpMap==='object')?k.hpMap:{};k.licenses=Object.assign({mid:false,high:false,master:false},(k.licenses&&typeof k.licenses==='object')?k.licenses:{});k.chars.forEach(id=>{if(!k.gotAt[id])k.gotAt[id]=today();});if(k.day){k.day.battleWins=k.day.battleWins||0;k.day.studyWins=k.day.studyWins||0;}
   starterGift(k);
@@ -1935,19 +1929,38 @@ function momShopView(k){
 }
 let WILD=null,WILD_T=null;
 function wildClear(){if(WILD_T){clearInterval(WILD_T);WILD_T=null;}}
+function wildPool(k){
+ const th=themeById(k.room.theme)||THEMES[0];
+ return k.col==='robot'?ROBOTS.concat(TOBOTS.filter(t=>!t.need)):(THEME_SPAWNS[th.id]||THEME_SPAWNS.spring).map(id=>charById(id)).filter(Boolean).concat((th.tobotSpawns||[]).map(id=>charById(id)).filter(Boolean));
+}
+function pickWild(k){
+ const pool=wildPool(k);
+ const r=Math.random();
+ const tier=r<0.02?4:r<0.08?3:r<0.30?2:1;
+ let cand=pool.filter(p=>charTier(p)===tier);if(!cand.length)cand=pool;
+ if(!cand.length)cand=POKES.filter(p=>!p.evoOnly);
+ return cand[Math.floor(Math.random()*cand.length)];
+}
+function putWild(k,ch,legend){
+ WILD={k:k.id,id:ch.id,fails:0,legend:!!legend,x:+(12+Math.random()*76).toFixed(1),y:+(77+Math.random()*6).toFixed(1)};
+ save();
+ return WILD;
+}
+function taskWild(k){
+ if(!k)return null;
+ roll(k);
+ const ch=pickWild(k);
+ if(!ch)return null;
+ putWild(k,ch);
+ return ch;
+}
 function maybeWild(k,chance){
  if(WILD&&WILD.k===k.id)return;
  roll(k);
  if(k.day.wildDone)return;
  if(Math.random()>(chance||0.7))return;
- const th=themeById(k.room.theme)||THEMES[0];
- const pool=k.col==='robot'?ROBOTS.concat(TOBOTS.filter(t=>!t.need)):(THEME_SPAWNS[th.id]||THEME_SPAWNS.spring).map(id=>charById(id)).filter(Boolean).concat((th.tobotSpawns||[]).map(id=>charById(id)).filter(Boolean));
- const r=Math.random();
- const tier=r<0.02?4:r<0.08?3:r<0.30?2:1;
- let cand=pool.filter(p=>charTier(p)===tier);if(!cand.length)cand=pool;
- if(!cand.length)cand=POKES.filter(p=>!p.evoOnly);
- const ch=cand[Math.floor(Math.random()*cand.length)];
- WILD={k:k.id,id:ch.id,fails:0,x:+(12+Math.random()*76).toFixed(1),y:+(50+Math.random()*32).toFixed(1)};
+ const ch=pickWild(k);if(!ch)return;
+ putWild(k,ch);
  toast('❗ 야생의 '+ch.name+'이(가) 섬에 나타났다!');ding('gacha');
  setTimeout(()=>{try{render();}catch(e){}},30);
 }
@@ -1958,7 +1971,7 @@ function spawnLegend(k){
   const id=isBot?['r_gold','r_rocket'][Math.floor(Math.random()*2)]:['p151','p150','p384'][Math.floor(Math.random()*3)];
  const ch=charById(id);if(!ch)return;
  k.day.legendDone=true;
- WILD={k:k.id,id,fails:0,legend:true,x:50,y:64};
+ WILD={k:k.id,id,fails:0,legend:true,x:50,y:80};
  save();
  setTimeout(()=>{
   try{render();}catch(e){}
@@ -2031,37 +2044,87 @@ function startWildBattle(k){
  go({s:'kid',k:k.id,t:'battle'});
 }
 function islandWild(k){wildEncounterModal(k);}
-function villageHTML(k){
- const robot=isRobotKid(k),dc=dexCount(k);
- const facil=[
-  {f:'shop',em:'🛍️',nm:'우리 섬 상점',sub:'볼·아이템·꾸미기',cls:'f-shop'},
-  {f:'center',em:'🏥',nm:'포켓몬 센터',sub:'1코인 전원 치료',cls:'f-center'},
-  {f:'tobot',em:'🤖',nm:'또봇센터',sub:'정비·영입·합체',cls:'f-tobot'}
- ];
- const shops=[
-  {f:'theme',em:'🏝️',nm:'지방 여행',sub:'새 섬으로',un:'theme'},
-  {f:'dad',em:'👨',nm:'아빠 상점',sub:'친구 소환',un:'dad'},
-  {f:'mom',em:'🎁',nm:'엄마상점',sub:'진짜 보상',un:'mom'},
-  {f:'dex',em:'📖',nm:'도감',sub:`${dc.got}/${dc.total} 모음`},
-  {f:'custom',em:'🎨',nm:'그림 친구',sub:'사진으로 만들기'}
- ];
- const plays=[
-  {f:'battle',em:'⚔️',nm:'체육관·배틀',sub:'관장·로켓단·형제',un:'battle'},
-  {f:'study',em:'📚',nm:'공부 학원',sub:'한자·시계·영어·수학'}
- ];
- const card=a=>{const u=a.un?UNLOCK_BY_ID[a.un]:null;const on=!u||unlockDef(k,a.un);
-  return `<button class="vill ${on?'on':'lock'}" data-act="village" data-f="${a.f}" aria-label="${esc(a.nm)}">
-   <span class="vem">${a.em}</span><span class="vnm">${esc(a.nm)}</span>
-   <span class="vsub">${on?esc(a.sub):`🔒 ${u.need}코인`}</span>${on?'<span class="vspark">✨</span>':'<span class="vlock">🔒</span>'}</button>`;};
- const fcard=a=>`<button class="facil ${a.cls}" data-act="village" data-f="${a.f}" aria-label="${esc(a.nm)}">
-   <span class="fem">${a.em}</span><span class="fnm">${esc(a.nm)}</span><span class="fsub">${esc(a.sub)}</span></button>`;
- return `<div class="village">
-  <div class="villhead">🏘️ 우리 섬 마을 거리 <span>${unlockedCount(k)}/${UNLOCKS.length} 열림</span></div>
-  <div class="facilgrid">${facil.map(fcard).join('')}</div>
-  <div class="villgrid">${shops.map(card).join('')}</div>
-  <div class="villhead">🎮 놀이·공부 거리 <span>게임권은 할일로!</span></div>
-  <div class="villgrid">${plays.map(card).join('')}</div>
- </div>`;
+/* ---------- 섬 안 마을: 픽셀 건물 ---------- */
+const VILL_BLD=[
+ {f:'shop',nm:'상점',full:'우리 섬 상점',em:'🛍️',roof:'awning',pos:[17,32.6],pal:{w:'#ffe6ac',w2:'#f6d492',r:'#ff5f5f',r2:'#d94040',t:'#a9702f',d:'#8a5a2f',g:'#8ed2f0'}},
+ {f:'center',nm:'포켓몬센터',full:'포켓몬 센터',em:'🏥',roof:'dome',pos:[50,31.8],pal:{w:'#fffdf9',w2:'#eef2f7',r:'#ff5f6d',r2:'#d9414f',t:'#c07a86',d:'#bfe9ff',g:'#8ed2f0'}},
+ {f:'tobot',nm:'또봇센터',full:'또봇센터',em:'🤖',roof:'flat',pos:[83,32.6],pal:{w:'#dceeff',w2:'#c2ddf7',r:'#4f9df0',r2:'#2f7bd0',t:'#285f9c',d:'#7fc8ff',g:'#8ed2f0'}},
+ {f:'dad',nm:'아빠',full:'아빠 상점',em:'👨',un:'dad',roof:'gable',chimney:1,pos:[18,45.6],pal:{w:'#fff0d6',w2:'#ffe2b5',r:'#5fbf6b',r2:'#429a4e',t:'#8a6a48',d:'#a06a3a',g:'#8ed2f0'}},
+ {f:'mom',nm:'엄마',full:'엄마 상점',em:'🎁',un:'mom',roof:'gable',pos:[50,44.8],pal:{w:'#ffe9f2',w2:'#ffd4e4',r:'#ff8fb8',r2:'#e0688f',t:'#b5708f',d:'#a06a3a',g:'#ffb9d8'}},
+ {f:'dex',nm:'도감',full:'포켓몬 도감',em:'📖',roof:'slab',pos:[84,45.6],pal:{w:'#fff6d8',w2:'#ffe9b8',r:'#c98a3c',r2:'#a86e28',t:'#8a6a48',d:'#8a5a2f',g:'#8ed2f0'}},
+ {f:'custom',nm:'그림',full:'그림 친구',em:'🎨',roof:'stripe',pos:[32,59.8],pal:{w:'#fffdfa',w2:'#eef2f7',r:'#ffb21e',r2:'#ff8a3c',t:'#d9a44a',d:'#a06a3a',g:'#ffd98f'}},
+ {f:'battle',nm:'체육관',full:'포켓몬 체육관',em:'⚔️',un:'battle',roof:'stadium',big:1,pos:[66,60.6],pal:{w:'#efe9ff',w2:'#ded4ff',r:'#7b5cd6',r2:'#5f45b6',t:'#4a3a8a',d:'#c9b8ff',g:'#8ed2f0'}},
+ {f:'theme',nm:'지방여행',full:'지방 여행',em:'⛵',un:'theme',boat:1,pos:[86,97]}
+];
+function bldSVG(b){
+ const p=b.pal,o=[];
+ const R=(x,y,w,h,c)=>o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
+ const dk=shade(p.r,-.3);
+ if(b.roof==='awning'){
+  R(0,3,26,4,p.r);for(let x=0;x<26;x+=4)R(x,3,2,4,'#fffdf3');
+  R(0,7,26,1,dk);for(let x=0;x<26;x+=4)R(x,7,2,1,p.r);
+ }else if(b.roof==='dome'){
+  R(12,0,2,1,'#ffd94a');R(6,1,14,1,p.r);R(3,2,20,1,p.r);R(1,3,24,1,p.r);R(0,4,26,2,p.r);R(0,6,26,1,shade(p.r,.22));R(0,7,26,1,dk);
+ }else if(b.roof==='flat'){
+  R(11,0,4,1,'#ff5f5f');R(12,1,2,3,p.t);R(0,3,26,1,shade(p.r,.28));R(0,4,26,3,p.r);R(0,7,26,1,dk);
+ }else if(b.roof==='slab'){
+  R(3,0,4,4,p.r2);R(19,0,4,4,p.r2);R(0,3,26,1,shade(p.r,.3));R(0,4,26,3,p.r);R(0,7,26,1,dk);
+ }else if(b.roof==='stripe'){
+  const rb=['#ff5f5f','#ffb21e','#ffe14a','#5fbf6b','#4f9df0','#a46be8'];
+  for(let i=0;i<5;i++){const w=8+i*4;R(13-w/2,i+1,w,1,rb[i]);}
+  R(0,6,26,1,rb[5]);R(0,7,26,1,dk);
+ }else if(b.roof==='stadium'){
+  R(2,0,3,7,p.r2);R(21,0,3,7,p.r2);R(12,0,2,2,'#ffe14a');
+  R(5,1,16,1,p.r);R(5,2,16,1,p.r);R(0,3,26,2,p.r);R(0,5,26,1,shade(p.r,.2));R(0,6,26,1,p.r2);R(0,7,26,1,dk);
+ }else{
+  for(let i=0;i<5;i++){const w=8+i*4;R(13-w/2,i+1,w,1,p.r);}
+  R(0,6,26,1,p.r);R(0,7,26,1,dk);
+  if(b.chimney){R(18,0,4,4,'#c9744f');R(18,0,4,1,'#a4573a');}
+ }
+ R(1,7,24,15,p.w);R(1,7,24,1,p.w2);
+ for(let y=11;y<=19;y+=4)R(1,y,24,1,p.w2);
+ R(1,21,24,1,p.t);R(0,22,26,1,p.t);
+ [[2,9],[20,9]].forEach(([x,y])=>{R(x,y,4,5,p.g);R(x,y,4,1,'#ffffff');R(x+1,y,1,5,p.t);R(x,y+2,4,1,p.t);});
+ R(9,16,8,7,p.t);R(10,17,6,6,p.d);R(14,19,1,1,'#ffd94a');
+ R(6,7,14,9,p.t);R(7,8,12,7,'#fffdf3');R(7,14,12,1,'#eee2c6');
+ return `<svg viewBox="0 0 26 24" shape-rendering="crispEdges" aria-hidden="true">${o.join('')}</svg>`;
+}
+function boatSVG(){
+ const o=[];
+ const R=(x,y,w,h,c)=>o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
+ R(11,2,1,11,'#8a5a2f');
+ for(let i=0;i<8;i++)R(13,3+i,7-i,1,i%2?'#fffdf3':'#f3ead6');
+ R(12,1,3,2,'#ff5f5f');
+ R(1,14,24,1,'#e0ad68');R(1,15,24,2,'#c98a4a');
+ R(2,17,22,2,'#a9703e');R(4,19,18,1,'#8a5a2f');R(6,20,14,1,'#7a4a26');R(9,21,8,1,'#6a3a1c');
+ R(8,15,2,2,'#bfe9ff');R(16,15,2,2,'#bfe9ff');
+ R(22,12,2,6,'#8a5a2f');
+ return `<svg viewBox="0 0 26 24" shape-rendering="crispEdges" aria-hidden="true">${o.join('')}</svg>`;
+}
+function vgroundSVG(){
+ return `<rect x="8" y="63.7" width="84" height="1.5" fill="#dcbb8a"/>
+ <rect x="8" y="63.7" width="84" height=".35" fill="#eed6ab"/>
+ <rect x="8" y="64.9" width="84" height=".3" fill="#c6a06c"/>
+ <rect x="6.5" y="64.2" width="1.5" height="1" fill="#dcbb8a"/>
+ <rect x="92" y="64.2" width="1.5" height="1" fill="#dcbb8a"/>
+ <rect x="47.6" y="65.1" width="4.8" height="7.6" fill="#dcbb8a"/>
+ <rect x="47.6" y="65.1" width=".7" height="7.6" fill="#eed6ab"/>
+ <rect x="51.7" y="65.1" width=".7" height="7.6" fill="#c6a06c"/>
+ <rect x="49" y="68" width="2" height=".5" fill="#eed6ab"/><rect x="49.2" y="70.5" width="2" height=".5" fill="#eed6ab"/><rect x="46.6" y="72.7" width="6.8" height="1.2" fill="#dcbb8a"/><rect x="46.6" y="72.7" width="6.8" height=".35" fill="#eed6ab"/>
+ <g fill="#4f9a4a"><rect x="4" y="66.6" width="4" height="1"/><rect x="3" y="67.6" width="6" height="1"/><rect x="4" y="68.6" width="4" height="1"/></g>
+ <g fill="#4f9a4a"><rect x="92" y="66.2" width="4" height="1"/><rect x="91" y="67.2" width="6" height="1"/><rect x="92" y="68.2" width="4" height="1"/></g>
+ <g fill="#c9b48c"><rect x="20" y="64.1" width="3" height=".9"/><rect x="36" y="64.5" width="3" height=".9"/><rect x="62" y="64.1" width="3" height=".9"/><rect x="78" y="64.6" width="3" height=".9"/></g>`;
+}
+function islandVillageHTML(k){
+ const items=VILL_BLD.map(b=>{
+  const u=b.un?UNLOCK_BY_ID[b.un]:null;
+  const on=!u||unlockDef(k,b.un);
+  const cls=`bld ${on?'on':'lock'}${b.big?' big':''}${b.boat?' boat':''}`;
+  const art=b.boat?boatSVG():bldSVG(b);
+  const badge=(!on&&u)?`<span class="block">🔒 ${u.need}</span>`:'';
+  return `<button class="${cls}" data-act="village" data-f="${b.f}" data-vill="${b.f}" data-un="${b.un||''}" aria-label="${esc(b.full||b.nm)}${on?'':' 잠김'}" style="left:${b.pos[0]}%;top:${b.pos[1]}%"><span class="bart">${art}${b.boat?'':`<span class="bem">${b.em}</span>`}${badge}</span><span class="btag">${esc(b.nm)}</span></button>`;
+ }).join('');
+ return `<svg class="vground" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${vgroundSVG()}</svg><div class="villlayer">${items}</div>`;
 }
 function roomView(k){
  const host=(V.visit&&V.visit!==k.id)?kid(V.visit):null;
@@ -2081,7 +2144,7 @@ function roomView(k){
  }
  const empty=!rk.room.placed.length&&!bag.length;
  const land=window.matchMedia&&matchMedia('(min-aspect-ratio:1/1)').matches;
- const bg=land?islandURL(th,112,70):islandURL(th,64,80);
+ const bg=land?islandURL(th,112,70,.8):(ro?islandURL(th,64,80,.8):islandURL(th,54,81,.8));
  const hasRobot=rk.chars.some(id=>{const c=charById(id)||{};return c.type==='robot'||c.type==='tobot';});
  const hasPoke=rk.chars.some(id=>(charById(id)||{}).type==='poke');
  const banner=ro?`<div class="visitbar"><span>⛵ <b>${esc(host.name)}의 섬</b>에 놀러 왔어요!</span><button class="btn mini" data-act="visit" data-id="">내 섬으로 🏝️</button></div>`:`<div class="regionbar">${th.rem||''} ${esc(th.region||'')} · ${esc(th.name)}</div>`;
@@ -2090,9 +2153,8 @@ function roomView(k){
    :(empty?'상점에서 물건을 사면 내 섬에 생겨요! (친구는 야생·또봇센터에서)':'끌어서 옮겨 보세요. 아래 가방 칸으로 끌어 놓으면 가방에 넣어요.'+(hasPoke?'<br>포켓몬을 톡 누르면 섬일을 마치고 코인을 가져와요! (1분마다, 하루 15번)':'')+(hasRobot?'<br>로봇을 톡 누르면 탈것으로 변신해요!':''));
  ROOMSIG=(V.visit||'')+'|'+rk.room.placed.filter(p=>p.t==='char').map(p=>p.u+(canWork(rk,p)?'1':'0')).join(',');
  const wildHTML=(!host&&WILD&&WILD.k===k.id&&charById(WILD.id))?`<div class="placed wild ${WILD.legend?'legend':''}" data-wild="1" style="left:${WILD.x}%;top:${WILD.y}%;z-index:900"><span class="cw">${img(charURL(charById(WILD.id)))}</span><span class="wildbadge">${WILD.legend?'🌟 전설 출현!':'❗ 야생!'}</span></div>`:'';
- return `${banner}<div class="scene" id="scene" style="${bg?`background-image:url(${bg})`:''}">${placed}${wildHTML}${ro?'':'<div class="bin" id="bin">🎒 여기에 놓으면 가방에 넣어요</div>'}</div>
+ return `${banner}<div class="scene${ro?'':' vv'}" id="scene" style="${bg?`background-image:url(${bg})`:''}">${ro?'':islandVillageHTML(k)}${placed}${wildHTML}${ro?'':'<div class="bin" id="bin">🎒 여기에 놓으면 가방에 넣어요</div>'}</div>
   ${visitChips(k)}
-  ${ro?'':villageHTML(k)}
   <p class="roomhint">${hint}</p>${gift}
   ${bag.length?`<div class="sectitle">🎒 가방 (눌러서 섬에 꺼내기)</div><div class="bag">${bag.join('')}</div>`:''}`;
 }
@@ -2110,7 +2172,7 @@ function bindRoom(){
    try{el.setPointerCapture(ev.pointerId);}catch(e){}
    const rect=scene.getBoundingClientRect();let moved=false;const sx=ev.clientX,sy=ev.clientY,ox=p.x,oy=p.y;
    const move=e=>{if(!moved&&Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>6){moved=true;el.classList.add('drag');bin.classList.add('show');}if(!moved)return;
-    p.x=+Math.max(4,Math.min(96,ox+(e.clientX-sx)/rect.width*100)).toFixed(1);p.y=+Math.max(30,Math.min(97,oy+(e.clientY-sy)/rect.height*100)).toFixed(1);
+    p.x=+Math.max(4,Math.min(96,ox+(e.clientX-sx)/rect.width*100)).toFixed(1);p.y=+Math.max(69,Math.min(97,oy+(e.clientY-sy)/rect.height*100)).toFixed(1);
     el.style.left=p.x+'%';el.style.top=p.y+'%';const b=bin.getBoundingClientRect();bin.classList.toggle('hot',e.clientX>b.left-10&&e.clientX<b.right+10&&e.clientY>b.top-24&&e.clientY<b.bottom+12);};
    const up=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);
     const hot=bin.classList.contains('hot');el.classList.remove('drag');bin.classList.remove('show','hot');
@@ -2142,7 +2204,7 @@ function tapPlaced(k,p,el){
  floatAt(el,j.em+' '+j.doing);
  el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump');buzz();
 }
-function randSpot(){return {x:+(12+Math.random()*76).toFixed(1),y:+(48+Math.random()*30).toFixed(1)};}
+function randSpot(){return {x:+(12+Math.random()*76).toFixed(1),y:+(77+Math.random()*7).toFixed(1)};}
 
 /* ---------- piggy bank ---------- */
 function bankOf(k){k.bank=k.bank||{coins:0,lastInterestDate:today()};return k.bank;}
@@ -3092,6 +3154,8 @@ const ACT={
     save();render();bumpCoins();
     setTimeout(()=>{ding('big');confetti();modal(`<div class="bigart">${img(avatarURL(k))}</div><h2>오늘 할일 끝! 정말 멋져요 🎉</h2><p>${S.set.bonus?`보너스 코인 ${S.set.bonus}개를 받았어요.`:''}${k.streak>1?`<br>🔥 ${k.streak}일 연속으로 다 했어요!`:''}</p><div class="btns"><button class="btn" data-m="x">좋아요</button><button class="btn pri" data-m="shop">상점 가기</button></div>`,m=>{if(m==='x')closeModal();if(m==='shop')go({s:'kid',k:k.id,t:'shop'});});},350);
     return;}
+   const wch=taskWild(k);
+   if(wch){toast('❗ 앗! 야생 '+wch.name+josa(wch.name,'이','가')+' 섬에 나타났어요! 내 섬에서 만나 보세요!');ding('gacha');}
   }else{
    k.day.done.splice(i,1);addCoins(k,-tk.coins,'취소: '+tk.text);
    if(k.day.bonus){k.day.bonus=false;if(S.set.bonus)addCoins(k,-S.set.bonus,'보너스 취소');if(k.lastAll===today()){k.streak=Math.max(0,k.streak-1);k.lastAll=k.streak>0?yesterday():null;}}
@@ -3330,7 +3394,7 @@ setInterval(()=>{if(!$('#scene')||document.querySelector('.ov')||document.queryS
 setInterval(()=>{const before=S.kids.map(k=>k.day.date).join();S.kids.forEach(roll);if(S.kids.map(k=>k.day.date).join()!==before){save();if(!document.querySelector('.ov')&&V.s!=='parent')render();}},60000);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
-window.__kc={pixelize,rebuildCust,parseTasks,get S(){return S;},SG_KINDS,shopLvNow,shopLvOfItem,shopLvOfChar,shopUpInfo,shopBanner,shopViewBody,tobotCenterView,villageHTML,SHOP_LV_COST,clockQ,clockSVG,mathQ,TYPES,typeOf,typeMult,TYPE_BY_ID,UNLOCKS,GYMS,BADGES,LICENSES,UNLOCK_BY_ID,unlockDef,regionReqs,regionOpen,travelTo,startWildBattle,setWild:(k,id)=>{WILD={k:k.id,id,fails:0,x:50,y:64};},getWild:()=>WILD,doHeal,hpOf,saveBattleHp,maybeWild,TRAINER_REF:GYMS,MONS,ROBOTS,POKES,TOBOTS,CHARS,ITEMS,THEMES,ACT,charById,charURL,avatarURL,charCard,lvOf,upCost,statsFor,get B(){return B;},get V(){return V;},go,render,save,kid,shopView,battleView,startBattle,battleCmd,partyOf,openSwitch,TRAINERS,evoQuestState,combineQuestState,EVO_QUESTS,COMBINE_QUESTS,doEvolve,FORMS,formOf,formDef,statsFor,battleFormSet,bankOf,shopState,shopRevenue,shopModal,tapPlaced,battleBag,throwBall,catchChance,catchInto,islandWild,maybeWild,welcomeQuiz,dittoCheck,THEME_SPAWNS,dexModal,dexCount,ballEmoji,dadQuiz,dadView,get WILD(){return WILD;},get SG(){return SG;},get SGT(){return SGT;},sgStart,sgAns,sgFinish,sgMake,HANJA,ENG,studyLeft,studySection};
+window.__kc={pixelize,rebuildCust,parseTasks,get S(){return S;},SG_KINDS,shopLvNow,shopLvOfItem,shopLvOfChar,shopUpInfo,shopBanner,shopViewBody,tobotCenterView,islandVillageHTML,VILL_BLD,taskWild,SHOP_LV_COST,clockQ,clockSVG,mathQ,TYPES,typeOf,typeMult,TYPE_BY_ID,UNLOCKS,GYMS,BADGES,LICENSES,UNLOCK_BY_ID,unlockDef,regionReqs,regionOpen,travelTo,startWildBattle,setWild:(k,id)=>{WILD={k:k.id,id,fails:0,x:50,y:80};},getWild:()=>WILD,doHeal,hpOf,saveBattleHp,maybeWild,TRAINER_REF:GYMS,MONS,ROBOTS,POKES,TOBOTS,CHARS,ITEMS,THEMES,ACT,charById,charURL,avatarURL,charCard,lvOf,upCost,statsFor,get B(){return B;},get V(){return V;},go,render,save,kid,shopView,battleView,startBattle,battleCmd,partyOf,openSwitch,TRAINERS,evoQuestState,combineQuestState,EVO_QUESTS,COMBINE_QUESTS,doEvolve,FORMS,formOf,formDef,statsFor,battleFormSet,bankOf,shopState,shopRevenue,shopModal,tapPlaced,battleBag,throwBall,catchChance,catchInto,islandWild,maybeWild,welcomeQuiz,dittoCheck,THEME_SPAWNS,dexModal,dexCount,ballEmoji,dadQuiz,dadView,get WILD(){return WILD;},get SG(){return SG;},get SGT(){return SGT;},sgStart,sgAns,sgFinish,sgMake,HANJA,ENG,studyLeft,studySection};
 })();
 </script>
 </body>
