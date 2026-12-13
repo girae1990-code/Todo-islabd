@@ -1551,7 +1551,7 @@ function themeTabHTML(k,isGoal){
   return `<button class="item themeitem" data-act="useTheme" data-id="${th.id}">${isGoal('theme',th.id)?'<span class="goalmark">🎯</span>':''}
    <div class="themeprev">${img(islandURL(th,40,30),'',th.name)}</div><div class="nm">${th.name}</div><div class="ds">${th.region||''}</div>
    ${own?`<span class="owned">${on?'지금 여기 살아요':'이 섬으로 가기'}</span>`
-     :`<div class="reqlist">${reqs.length?reqs.map(r=>`<div class="${r.ok?'ok':''}">${r.ok?'✅':'⬜'} ${esc(r.txt)}</div>`).join(''):'<div class="ok">✅ 언제나 갈 수 있어요</div>'}</div>${open?priceTag(k,th.price):'<span class="owned" style="background:#b9a68c">🔒 아직 못 가요</span>'}`}
+     :`<div class="reqlist">${reqs.length?reqs.map(r=>`<div class="${r.ok?'ok':''}">${r.ok?'✅':'⬜'} ${esc(r.txt)}</div>`).join(''):'<div class="ok">✅ 언제나 갈 수 있어요</div>'}</div>${open?`<span class="owned" style="background:var(--kc)">🚀 출발하기 · ${th.price}코인</span>`:'<span class="owned" style="background:#b9a68c">🔒 아직 못 가요</span>'}`}
   </button>`;
  }).join('')+`<div class="jobhint" style="grid-column:1/-1">🚗 다른 지방으로 가려면 또봇이 필요해요! 신오는 또봇 타이탄, 칼로스는 트라이탄·쿼트란, 팔데아는 기가세븐 합체가 필요해요.</div>`;
 }
