@@ -15,13 +15,41 @@
 <link rel="stylesheet" href="./styles/base.css">
 <link rel="stylesheet" href="./styles/game.css">
 <link rel="stylesheet" href="./styles/island.css">
-</head>
+<style>@media(min-width:740px) and (orientation:landscape){
+ #app:has(.bayLayout),#app:has(.market),#app:has(.atHome){max-width:1450px;padding:10px 12px 16px}
+ .kidWorld.atHome{position:relative;border-radius:20px;background:#fff4d7;padding:7px}
+ .kidWorld.atHome .kidhead{margin:0 0 9px;border-radius:15px}
+ .kidWorld.atHome .tabs{position:absolute;left:32%;right:32%;width:auto;top:13px;bottom:auto;border:0;padding:0;background:transparent}
+ .kidWorld.atHome .tabs button{font-size:15px}
+ .bayLayout,.market{display:grid;gap:12px;align-items:start;grid-template-columns:minmax(0,1fr) clamp(192px,22vw,310px)}
+ .bayLayout #scene{aspect-ratio:auto;height:calc(100dvh - 110px);min-height:410px;max-height:850px;border:3px solid #36264b;border-radius:16px}
+ .bayLayout #scene .bld:not(.boat){width:min(12%,11.2dvh);min-width:49px}
+ .bayLayout #scene .boat{width:9%;left:88%!important}
+ .bayLayout #scene .btag{font-size:clamp(10px,1.2vw,15px)}
+ .baySide,.marketSide{padding:8px;max-height:calc(100dvh - 110px);overflow:auto}
+ .baySide .regionbar{background:#373050;border:0;color:#fff1bd;padding:12px 5px}
+ .baySide .vlab{width:100%;font-size:16px}
+ .baySide .roomhint{font-size:13px;line-height:1.7;text-align:left}
+ .baySide .bag{flex-wrap:wrap}
+ .market{grid-template-columns:clamp(230px,26vw,335px) minmax(0,1fr)}
+ .marketSide{position:sticky;top:6px}
+ .marketMain{min-width:0;padding:6px 12px 20px}
+ .market .grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+ .market .item .art{height:105px}
+ .market .chips{display:grid;grid-template-columns:1fr 1fr}
+ .market .chip{width:100%;font-size:13px}
+ .atHome{display:grid;grid-template-columns:1.15fr 1fr;align-items:center}
+ .atHome .kidhead{grid-column:1/-1}
+ .atHome .cabinArt{border-radius:16px;overflow:hidden}
+ .atHome .journal{border:0}
+}
+</style></head>
 <body>
 <div id="app"></div>
 <script src="./js/core.js"></script>
 <script src="./js/data.js"></script>
 <script src="./js/economy.js"></script>
-<script src="./js/island.js"></script>
+<script src="./js/island.js?v=3a3599b6"></script>
 <script src="./js/battle.js"></script>
 <script src="./js/parent.js"></script>
 <script src="./js/state.js"></script>
