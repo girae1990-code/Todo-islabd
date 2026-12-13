@@ -15,24 +15,124 @@ function render(){
 function coinPill(k){const n=typeof k==="object"?k.coins:k;const id=typeof k==="object"?` data-act="ledger" data-k="${k.id}"`:'';return `<button class="coinpill"${id} aria-label="코인 내역">${COIN()}<span>${n}</span>${typeof k==="object"?'<span class="pillmore">내역</span>':''}</button>`;}
 function doneCount(k){return k.day.done.filter(id=>k.tasks.some(t=>t.id===id)).length;}
 
-function homeView(){
- const h=new Date().getHours();
- const hi=h<11?'좋은 아침이에요! 오늘 할일을 시작해 볼까요?':h<17?'오늘 할일, 어디까지 했나요?':'오늘 하루도 수고했어요. 남은 할일을 마무리해요.';
- const cards=S.kids.map(k=>{
-  const n=k.tasks.length,dn=doneCount(k),st=streakOf(k),all=n>0&&dn===n;
-  return `<button class="kidcard" style="${kstyle(k)}" data-act="openKid" data-id="${k.id}">
-   ${all?'<span class="alldone-badge">오늘 끝! 🎉</span>':''}
-   <div class="av">${img(avatarURL(k),'',k.name)}</div>
-   <div class="info"><div class="nm">${esc(k.name)}</div>
-    <div class="meta">${COINS()}${k.coins}${st>1?`<span class="streak">🔥 ${st}일 연속</span>`:''}</div>
-    <div class="bar"><i style="width:${n?Math.round(dn/n*100):0}%"></i></div>
-    <div class="prog">${n?`오늘의 할일 ${dn} / ${n}`:'아직 오늘 할일이 없어요'}</div>
-   </div></button>`;}).join('');
- return `<div><div class="top"><div class="title">할일 코인 섬<small>${niceDate()}</small></div>
-  <button class="icon-btn" data-act="openParent" aria-label="부모 설정">⚙️</button></div>
-  ${familyHome()}<p class="hello">${hi}</p><div class="kids">${cards}</div></div>`;
-}
 
+// Integer-grid scenery. All coordinates use the same map as the HTML controls.
+function villageMap(night,done,rows){
+ let seed=317;
+ const rand=n=>{seed=seed*16807%2147483647;return seed%n};
+ const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+ const Y=rows*83+163,H=Y+68;
+ const ink='#262445',gold='#ffd378',lit='#fff1a0';
+ const box=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>';
+ const at=(x,y,s,k=1)=>'<g transform="translate('+x+' '+y+') scale('+k+')">'+s+'</g>';
+ const oval=(x,y,w,h,c)=>many(2*h+1,i=>{const a=Math.round(w*Math.sqrt(1-((i-h)/h)**2)/2)*2;return box(x-a,y+i-h,2*a,1,c)});
+ const star=(x,y,c)=>box(x-2,y,5,1,c)+box(x,y-2,1,5,c);
+ const pine=(x,y,k)=>at(x,y,box(-3,-13,6,13,ink)+box(-1,-8,2,7,'#96555c')+many(3,i=>{
+ const w=15-i*3,b=-6-i*9;
+ return many(8,j=>{let a=w-Math.floor(j*w/8);return box(-a,b-j*2,2*a,3,ink)+(j&&a>1?box(-a+1,b-j*2+1,a*2-2,2,night?'#165267':'#288572')+box(-a+1,b-j*2+1,a,2,night?'#268780':'#65bd68'):'')})+box(-2,b-15,4,4,night?'#54b596':'#b4e773')
+ }),k);
+ const roofColors=[['#a23853','#f56b59','#ffa572'],['#33468a','#577de4','#94caff'],['#663878','#ac68cb','#f2a0dc'],['#975433','#e9a441','#ffe282'],['#1c6267','#3eb59f','#94e8b2']];
+ function house(x,y,index,k=1){
+ const [shade,mid,light]=index<0?['#85354d','#cd4e50','#ff9369']:roofColors[index%5];
+ const windowAt=u=>box(u,-20,10,12,ink)+box(u+1,-19,8,9,gold)+box(u+1,-19,8,6,lit)+box(u+4,-19,2,10,'#ad603d')+box(u,-15,10,1,'#ad603d')+box(u-1,-9,12,2,'#863e44');
+ return at(x,y,oval(0,-1,33,5,'#214458')+box(-24,-31,48,32,ink)+box(-22,-29,44,27,night?'#de9967':'#ffe2a2')+box(-20,-26,40,21,night?'#ffd889':'#fff2c6')+
+ box(10,-51,9,19,ink)+box(12,-50,5,15,'#b96256')+box(9,-53,11,4,ink)+box(10,-52,9,2,'#ffb17a')+
+ many(13,i=>{let w=30-2*i;return box(-w,-29-i*2,2*w,4,ink)+box(-w+2,-29-i*2,w*2-4,2,i%3===0?shade:mid)+box(-w+2,-29-i*2,4,2,light)+box(w-6,-29-i*2,4,2,shade)})+
+ box(-5,-54,10,2,light)+box(-26,-26,52,3,'#793847')+box(-22,-23,44,2,'#ba6b4a')+
+ box(-6,-42,12,12,ink)+box(-4,-40,8,8,lit)+box(-1,-41,2,10,'#ba5949')+box(-5,-37,10,2,'#ba5949')+
+ windowAt(-19)+windowAt(9)+box(-7,-17,14,17,ink)+box(-5,-15,10,15,'#914849')+box(-4,-14,7,13,'#b96146')+box(1,-8,2,2,gold)+box(-9,-2,18,3,'#eeb477')+
+ many(2,i=>at(i?20:-20,0,box(-4,-5,8,6,'#823f40')+box(-5,-7,10,4,'#368465')+box(-3,-8,3,3,light)+box(1,-6,3,3,'#ffdb77'))),k);
+ }
+ const lamp=(x,y)=>at(x,y,box(-2,-18,4,18,ink)+box(-4,-2,8,3,ink)+box(-5,-25,10,11,ink)+box(-3,-23,6,7,gold)+box(-2,-23,4,5,lit)+box(-2,-28,4,3,ink)+(night?'<circle cy="-20" r="13" fill="url(#glow)"/>':''));
+ let s='<defs><linearGradient id="dusk" x2="0" y2="1"><stop stop-color="'+(night?'#191e51':'#5abbee')+'"/><stop offset="1" stop-color="'+(night?'#976292':'#ffedb0')+'"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="'+(night?'#365791':'#53cddd')+'"/><stop offset="1" stop-color="'+(night?'#142451':'#1788b8')+'"/></linearGradient><radialGradient id="glow"><stop stop-color="#fff192" stop-opacity=".52"/><stop offset="1" stop-color="#ffae56" stop-opacity="0"/></radialGradient></defs>';
+ s+=box(0,0,360,81,'url(#dusk)')+box(0,80,360,H-80,'url(#sea)');
+ s+=many(59,i=>{let x=rand(360),y=rand(69);return night?(i%8?box(x,y,1,1,'#ffeacd'):star(x,y,lit)):''});
+ s+='<circle cx="279" cy="32" r="31" fill="url(#glow)"/>'+oval(279,32,15,15,'#fff4bb')+(night?oval(285,28,12,12,'#494275'):'');
+ s+=many(7,i=>{let x=rand(365),y=42+rand(30);return at(x,y,'<g opacity=".48">'+many(4,j=>box(-j*6,j*3,12+j*13,3,night?'#cc8fa9':'#fff'))+'</g>')});
+ s+=many(90,i=>{let h=4+Math.floor(11+9*Math.sin(i/4))+rand(5);return box(i*4,80-h,4,h,night?'#383565':'#60999b')});
+ s+=many(230,i=>box(rand(360),82+rand(H-82),3+rand(14),1,night?['#5274ab','#293f7a','#608dc2'][i%3]:['#9eeae9','#4ac1d8','#ccf8fc'][i%3]));
+ // Rounded grass terrace, sandstone cliffs and foam.
+ const land=(dx,dy,col)=>many((Y-86)/2+4,i=>{const y=88+i*2;if(y>Y+7)return '';let edge=Math.max(0,35-Math.min(y-88,Y+7-y));let x=22+dx+Math.round(edge*edge/20)+Math.round(3*Math.sin(y*.2));return box(x,y+dy,360-2*x,2,col)});
+ s+=land(-8,19,night?'#578cb2':'#c5ffff')+land(-5,16,ink)+land(-3,14,'#945453')+land(-2,9,'#e79a68')+land(-3,5,'#72474c')+land(-2,2,night?'#286058':'#529451')+land(0,0,night?'#43936c':'#9cda64');
+ s+=many(310,i=>box(46+rand(268),97+rand(Y-97),2+rand(3),2,night?['#358163','#65ae71'][i%2]:['#83cb63','#bce977'][i%2]));
+ const path=night?'#cf986d':'#ffda8e';
+ s+=box(171,118,18,Y-111,path)+many(rows,i=>box(79,202+83*i,202,10,path));
+ s+=many(12,i=>pine(48+i*24,106+rand(10),.72+rand(5)/10));
+ s+=house(180,121,-1,1.16)+lamp(135,121)+lamp(225,121);
+ s+=many(rows,r=>pine(39,187+r*83,1.1)+pine(321,184+r*83,1.2)+lamp(45,218+r*83)+lamp(315,218+r*83));
+ s+=S.kids.map((k,i)=>house(houseX(i),199+Math.floor(i/3)*83,i,.94)).join('');
+ s+=many(6,i=>box(160,Y+5+i*9,40,10,ink)+box(162,Y+6+i*9,36,7,'#ad6452')+box(162,Y+6+i*9,36,2,'#ffbe79')+box(166+i%3*7,Y+10+i*9,9,1,'#804351'));
+ s+=lamp(158,Y+23)+lamp(202,Y+23);
+ s+=many(2,i=>at(69+i*220,Y-4,box(-25,-8,50,3,'#ad704c')+many(6,j=>box(-25+j*9,-12,5,14,'#ffe0a4'))));
+ s+=many(Math.min(18,done),i=>at(99+i%5*10+(i%2)*109,Y-(i%3)*6,box(0,-6,2,7,'#256457')+box(-3,-8,8,5,i%2?'#ff87a2':'#fff4c3')+box(0,-7,2,2,'#ffa333')));
+ // Two small companions on the terrace
+ const pet=(c,ears)=>oval(0,0,9,2,'#305659')+box(-7,-10,14,10,ink)+box(-6,-12-ears,4,6+ears,ink)+box(2,-12-ears,4,6+ears,ink)+box(-5,-11-ears,2,6+ears,c)+box(3,-11-ears,2,6+ears,c)+box(-6,-9,12,8,c)+box(-4,-7,2,2,ink)+box(2,-7,2,2,ink)+box(-1,-5,2,2,'#d97573')+box(-6,-4,2,1,'#ffac92')+box(4,-4,2,1,'#ffac92');
+ s+='<g class="petHop">'+at(121,137,pet('#fff5cf',6))+'</g><g class="petWalk">'+at(237,137,pet('#ffbb63',0))+'</g>';
+ s+='<g class="raft">'+at(49,Y+39,box(-16,-1,32,5,ink)+box(-12,4,24,3,ink)+box(-13,0,26,3,'#ee8b58')+box(-1,-28,2,27,ink)+many(9,i=>box(-3-i,-24+i*2,2+i,2,'#ffebb1')+box(2,-21+i*2,2+i,2,'#ea7770')))+'</g>';
+ return '<svg viewBox="0 0 360 '+H+'" style="display:block;width:100%" aria-hidden="true" shape-rendering="crispEdges">'+s+'</svg>';
+}
+function houseX(i){return 180+(i%3-(Math.min(3,S.kids.length-3*Math.floor(i/3))-1)/2)*94}
+
+function homeView(){
+ const h=new Date().getHours(),night=h<6||h>=18,rows=Math.ceil(S.kids.length/3),height=231+83*rows;
+ const total=S.kids.reduce((a,k)=>a+k.tasks.length,0),d=S.kids.reduce((a,k)=>a+doneCount(k),0),goal=Math.min(total,10);
+ const pos=(x,y)=>'left:'+x/3.6+'%;top:'+100*y/height+'%';
+ const entries=S.kids.map((k,i)=>`<button class="door" style="${pos(houseX(i),185+83*Math.floor(i/3))}" data-act="openKid" data-id="${esc(k.id)}"><span>${esc(k.name)}</span></button>`).join('');
+ const list=S.kids.map((k,i)=>{
+ const n=k.tasks.length,a=doneCount(k);
+ return `<button class="villKid" data-act="openKid" data-id="${esc(k.id)}" style="--shade:${['#ed765c','#6995e5','#b27ad5','#eda345','#3eb59f'][i%5]}">
+ <span class="portrait">${img(avatarURL(k),'','')}</span><b>${esc(k.name)}</b><span class="vscore">${n?(a===n?'오늘 끝!':a+' / '+n+' 완료'):'할 일 없음'}<i><em style="width:${n?a*100/n:0}%"></em></i></span><span class="vcoin">${COINS()}${k.coins}</span><b>›</b></button>`;
+ }).join('');
+ return `<div class="village ${night?'eve':''}">
+ <style>
+ body:has(.village){background:${night?'#171d41':'#d5f3f3'}}
+ #app:has(.village){max-width:1090px;padding:0 0 env(safe-area-inset-bottom)}
+ .village{--dark:#292341;--paper:#fff7dc;--text:#49344a;color:var(--text);font-size:14px}
+ .village button:focus-visible{outline:3px solid #ff9744;outline-offset:2px}
+ .village button:active{filter:brightness(.85)}
+ .vMap{position:relative;isolation:isolate;overflow:hidden}
+ .vTitle{position:absolute;left:5%;top:calc(13px + env(safe-area-inset-top));color:#fff8d4;text-shadow:0 3px #35274e,2px 0 #35274e,-2px 0 #35274e,0 -2px #35274e;font-size:clamp(21px,6vw,33px);line-height:1.3;font-weight:900}
+ .vTitle small{font-size:12px;display:block;letter-spacing:.3px;margin-top:3px}
+ .vMap .door,.vPost{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:end;justify-content:center;min-height:54px;width:23%;height:auto;aspect-ratio:1.06}
+ .door span,.vPost span,.vGear{border:2px solid #392743;background:#fff2c9;box-shadow:0 3px #332446;border-radius:9px;padding:4px 8px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(12px,3vw,16px);font-weight:bold}
+ .vMap .vPost{width:32%;aspect-ratio:1.23}
+ .vPost span{background:#ffcf75}
+ .vGear{position:absolute;right:3%;top:calc(10px + env(safe-area-inset-top));font-size:21px;width:42px;height:40px;padding:0}
+ .vUnder{background:#fff8e4;border-radius:22px 22px 0 0;margin-top:-16px;position:relative;padding:16px clamp(12px,3vw,24px) 24px;box-shadow:0 -4px #352b4b}
+ .vGoal,.vHeading,.villKid,.vscore i,.vcoin,.vActions{display:flex;align-items:center;gap:8px}
+ .vGoal,.vHeading,.vActions{justify-content:space-between}
+ .vGoal{font-weight:bold;font-size:15px}
+ .vHeading{margin:22px 0 10px;font-size:17px;font-weight:bold}
+ .vHeading button{color:#655064;font-size:13px;min-height:34px;text-decoration:underline;text-underline-offset:4px}
+ .vActions button{flex:1;background:#ffcc6e;border:2px solid #49334b;border-radius:12px;box-shadow:0 3px #49334b;font-size:14px;font-weight:bold;min-height:44px}
+ .vActions button+button{background:#93e2be}
+ .villKid{width:100%;background:#fffdf4;border:2px solid #e0cfac;border-left:6px solid var(--shade);box-shadow:0 3px #e5d2aa;border-radius:14px;min-height:63px;padding:7px 10px 7px 6px;margin:0 0 11px;text-align:left}
+ .villKid b{max-width:26%;overflow-wrap:anywhere;font-size:17px}
+ .villKid b:last-child{font-size:24px}
+ .portrait{width:40px;flex:none}
+ .portrait img{width:100%;height:40px;object-fit:contain}
+ .vscore{flex:1;color:#766074;text-align:center;font-size:12px}
+ .vscore i,.vProgress{background:#ebe1c8;border-radius:9px;overflow:hidden;height:7px;margin-top:5px}
+ .vscore em,.vProgress i{display:block;height:100%;background:var(--shade,#52b998)}
+ .vcoin{gap:3px;font-weight:bold;font-size:13px}
+ .vProgress{margin:10px 0 15px;height:12px;border:2px solid #dfceab}
+ .vProgress i{background:repeating-linear-gradient(115deg,#58b995 0 9px,#75cea1 9px 16px)}
+ .vHint{position:absolute;bottom:9%;width:100%;text-align:center;color:white;text-shadow:0 2px #1e214c;font-weight:bold;font-size:12px;pointer-events:none}
+ .vHint span{display:inline-block;background:#181b46c9;border-radius:20px;padding:6px 11px}
+ @media(prefers-reduced-motion:no-preference){.petWalk{animation:stroll 6s steps(12) infinite alternate}.petHop{animation:hop 3s steps(4) infinite}@keyframes stroll{to{transform:translateX(31px)}}@keyframes hop{0%,60%,80%,100%{transform:translateY(0)}70%,90%{transform:translateY(-5px)}}.raft{animation:sail 5s ease-in-out infinite alternate}@keyframes sail{to{transform:translate(18px,-3px)}}.door:hover span,.vPost:hover span{transform:translateY(-4px)}}
+ @media(min-width:650px){#app:has(.village){padding:24px 12px}.village{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);align-items:center;gap:16px;min-height:85vh}.vMap,.vUnder{border:4px solid #352b4b;border-radius:24px;margin:0;box-shadow:0 6px #10143155}.vUnder{padding:20px 14px}.vTitle{font-size:25px}.vPost span,.door span{font-size:14px}}
+ </style>
+ <div class="vMap">${villageMap(night,d,rows)}
+ <div class="vTitle">우리 가족섬<small>${niceDate()}</small></div>
+ <button class="vGear" data-act="openParent" aria-label="부모 설정">⚙</button>
+ <button class="vPost" style="${pos(180,99)}" data-act="familyInbox"><span>💌 우체통 ${letters().length}</span></button>
+ ${entries}<div class="vHint"><span>내 집을 눌러 들어가요</span></div></div>
+ <div class="vUnder"><div class="vGoal"><span>🌷 ${!goal?'우리 가족 꽃밭':d>=goal?'오늘의 꽃밭 완성!':'함께 꽃을 피워요'}</span><span>${goal?Math.min(d,goal)+' / '+goal+'송이':'0송이'}</span></div>
+ <div class="vProgress"><i style="width:${goal?Math.min(100,d*100/goal):0}%"></i></div>
+ <div class="vActions"><button data-act="familyInbox">💌 우체통 ${letters().length}</button><button data-act="familyWrite">✎ 편지 쓰기</button></div>
+ <div class="vHeading">오늘의 할 일<button data-act="openParent">할 일 등록</button></div>${list}
+ <div style="text-align:center;font-size:12px;margin-top:18px">할 일 하나에 꽃 한 송이 · 매일 새로 피어요</div></div></div>`;
+}
 function kidView(){
  const k=kid(V.k),t=V.t||'todo';
  const body=t==='todo'?todoView(k):(t==='shop'||t==='battle'||t==='tobotcenter')?`<div class="backbar"><button class="backisland" data-act="backIsland">← 내 섬으로</button></div>`+(t==='shop'?shopView(k):t==='tobotcenter'?tobotCenterView(k):battleView(k)):roomView(k);
@@ -257,62 +357,7 @@ function studyView(k){
  </div>`;
 }
 
-// Family garden — today's flowers derive from completed tasks, never spend coins.
-function gardenArt(count,complete){
- const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
- return `<svg viewBox="0 0 360 176" width="100%" style="display:block;max-height:265px" aria-hidden="true">
- <defs>
- <g id="pine" stroke="#356650" stroke-width="2" stroke-linejoin="round"><path fill="#bb7844" d="M-3 0v-20h6V0z"/><path fill="#43a578" d="M0-46l-12 19h5l-10 16q17 7 34 0L7-27h5z"/><path fill="#99d97a" stroke="none" d="M0-43l-9 14h5l-7 11L0-24z"/></g>
- <g id="bloom"><path stroke="#358452" stroke-width="2" d="M0 0v-8m0 7l-4-3"/><path fill="currentColor" d="M-2-14h4v3h3v5H2v3h-4v-3h-3v-5h3z"/><circle cy="-9" r="2" fill="#ffbe39"/></g>
- <g id="cloud" fill="#fffcdf"><path d="M0 0v-5h7v-5h8v-6h16v6h7v5h10v5z"/></g>
- </defs>
- <circle cx="297" cy="28" r="19" fill="#fff4af" stroke="#fffbdc" stroke-width="4"/>
- <use href="#cloud" x="18" y="32"/><use href="#cloud" x="302" y="47"/><use href="#cloud" x="97" y="19"/>
- <path d="M0 74L42 49l23 12 36-20 51 30 93-20 32 14 35-11 48 18v28H0" fill="#74c5bb"/>
- <path fill="#5bc9d6" d="M0 73h360v103H0z"/>
- <g stroke="#c9fff1" stroke-width="2" stroke-linecap="round">${repeat(32,i=>`<path d="M${i*71%358} ${78+i*37%96}h${5+i%10}"/>`)}</g>
- <ellipse cx="181" cy="125" rx="143" ry="43" fill="#38aab9" stroke="#bffff4" stroke-width="4"/>
- <ellipse cx="181" cy="118" rx="140" ry="44" fill="#ffdb8b" stroke="#ae7547" stroke-width="2"/>
- <ellipse cx="181" cy="109" rx="136" ry="42" fill="#77b650" stroke="#467d50" stroke-width="2"/>
- <ellipse cx="181" cy="104" rx="133" ry="40" fill="#b5e47b"/>
- <path d="M181 94Q142 123 204 151" fill="none" stroke="#ffe3a2" stroke-width="20"/>
- ${[[84,104],[110,89],[70,119],[264,92],[284,111],[246,100]].map(([x,y])=>`<use href="#pine" x="${x}" y="${y}"/>`).join('')}
- <g stroke="#754736" stroke-width="2.6" stroke-linejoin="round">
- <path fill="#bc6343" d="M200 53V26h12v31z"/><path fill="#fff1c6" d="M139 99V58l41-31 41 31v41z"/>
- <path fill="#ff7458" d="M127 65l53-46 53 46-7 6-46-38-46 38z"/><path stroke="#ffb06c" d="M136 61l44-38 44 38" fill="none"/>
- <path fill="#50b5a5" d="M170 99V79a10 10 0 0120 0v20z"/><circle cx="185" cy="88" r="1"/>
- ${[146,198].map(x=>`<path fill="#ffcc57" d="M${x} 72h16v16h-16zM${x+8} 72v16m-8-8h16"/>`).join('')}
- <path fill="#ff7570" stroke="none" d="M180 63l-9-9q-2-10 9-5 11-5 9 5z"/>
- <path d="M228 119V97" stroke-width="5"/><rect x="216" y="89" width="25" height="17" rx="5" fill="#f96750"/><path d="M222 96h12"/>
- <path fill="#bd824f" d="M194 146h24l8 29h-34zM194 154h26m-27 8h29m-29 7h31"/>
- </g>
- ${repeat(Math.min(count,18),i=>`<use href="#bloom" color="${['#ff7690','#fff','#ff983f'][i%3]}" x="${i%2?212+(i*13%67):95+i*13%59}" y="${115+i*7%23}"/>`)}
- <g class="famBoat" transform="translate(22 129)"><path fill="#fff8df" d="M14-24V-3H0z"/><path fill="#ff8062" d="M16-19L27-4H16z"/><path fill="#985537" d="M-4 0h36l-6 7H2z"/></g>
- ${complete?'<text x="180" y="22" text-anchor="middle" font-size="22">👑</text>':''}</svg>`;
-}
 function letters(){return Array.isArray(S.familyMail)?S.familyMail.filter(m=>m&&typeof m.body==='string'):[];}
-function familyHome(){
- const n=S.kids.reduce((a,k)=>a+k.tasks.length,0), d=S.kids.reduce((a,k)=>a+doneCount(k),0);
- const goal=Math.min(n,10), full=goal>0&&d>=goal;
- return `<style>
- .fam{border:3px solid #40716a;background:#fffbed;border-radius:24px;overflow:hidden;box-shadow:0 5px #c9c2a1;margin:12px 0 22px;color:#265550}
- .famSky{background:linear-gradient(#8cdeff,#e7f9e7 65%,#5bc9d6 66%);text-align:center;padding-top:13px}
- .famSky strong{font-size:23px;letter-spacing:-1px;text-shadow:0 2px #fff}
- .famFoot{padding:14px;max-width:620px;margin:auto;font-size:14px}
- .famRow{display:flex;align-items:center;justify-content:space-between;gap:7px}
- .famRow button{flex:1;background:#ffdfa0;border:2px solid #8c6038;box-shadow:0 3px #b58149;color:#654128;border-radius:13px;font-weight:bold;min-height:46px;font-size:14px}
- .famRow button+button{background:#d3f2e6;color:#215650;border-color:#427869;box-shadow:0 3px #629580}
- .famRow button:active{transform:translateY(2px)}
- .famTrack{margin:9px 0 14px;height:11px;border-radius:12px;background:#e4e7d6;overflow:hidden}
- .famTrack i{display:block;background:repeating-linear-gradient(115deg,#55bd88 0 10px,#76d79c 10px 17px);height:100%}
- @media(prefers-reduced-motion:no-preference){.famBoat{animation:famFloat 3s ease-in-out infinite alternate}@keyframes famFloat{to{transform:translate(27px,126px)}}}
- </style><section class="fam"><div class="famSky"><strong>우리 가족섬</strong>${gardenArt(d,full)}</div>
- <div class="famFoot"><div class="famRow"><b>${full?'👑 오늘의 꽃밭 완성!':goal?'🌷 함께 꽃을 피워요':'🌱 할 일을 등록해 주세요'}</b><span>${goal?Math.min(d,goal)+' / '+goal+'송이':''}</span></div>
- <div class="famTrack"><i style="width:${goal?Math.min(100,d*100/goal):0}%"></i></div>
- <div class="famRow"><button data-act="familyInbox">💌 우체통 ${letters().length}</button><button data-act="familyWrite">✎ 편지 쓰기</button></div>
- <p style="text-align:center;font-size:12px;margin:12px 0 0">할 일 하나에 꽃 한 송이 · 매일 새로 피어요</p></div></section>`;
-}
-
 function familyCompose(){
  modal(`<h2>💌 가족 편지</h2>
  <label>보내는 사람 <select id="famFrom"><option>엄마</option><option>아빠</option></select></label>
