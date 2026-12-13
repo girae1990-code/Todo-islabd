@@ -111,6 +111,10 @@ img.pix{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .evocost{font-size:13.5px;color:#2f9e5d;margin-top:2px}
 .evocost.need{color:#d64545}
 .evook{font-size:13.5px;color:#2f9e5d;margin-top:2px}
+.combinebox{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 6px}
+.need{background:#f6eedb;border:2px solid #e2cfa8;border-radius:10px;padding:3px 8px;font-size:12.5px;font-weight:700}
+.need.ok{background:#eaf7ea;border-color:#9fd8a5;color:#2f7a3d}
+.needprog{font-size:13px;color:var(--soft);margin-bottom:10px}
 .evogrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 8px}
 .evopic{background:#fff;border:3px solid #ffd9a0;border-radius:12px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:1px}
 .evopic img{width:44px;height:44px}
@@ -505,10 +509,10 @@ const TOBOTS=[
  {id:'t_c',name:'또봇 C',price:85,c:'#3b7bff',c2:'#f2f4f8',veh:'🚓',crest:'siren',mark:'single',desc:'정의를 지키는 경찰차 또봇'},
  {id:'t_r',name:'또봇 R',price:110,c:'#e8452f',c2:'#9aa3ad',veh:'🚒',crest:'ladder',mark:'single',desc:'불을 끄는 든든한 소방차 또봇'},
  {id:'t_w',name:'또봇 W',price:140,c:'#f4f8ff',c2:'#5bc8e8',veh:'✈️',crest:'wing',mark:'single',jet:1,desc:'하늘을 나는 날개 달린 또봇'},
- {id:'t_titan',name:'또봇 타이탄',price:240,c:'#ff8a1e',c2:'#4fc3f7',veh:'🚐',crest:'horns',mark:'tt',big:1,desc:'X와 Y가 합체한 2단 합체 또봇!'},
- {id:'t_tri',name:'또봇 트라이탄',price:380,c:'#e8382f',c2:'#3b7bff',c3:'#ff8a1e',veh:'🚚',crest:'crown',mark:'tri',big:1,desc:'X·Y·Z가 합체한 3단 합체 또봇!'},
- {id:'t_quad',name:'또봇 쿼트란',price:550,c:'#3b7bff',c2:'#e8382f',c3:'#ffe14a',veh:'🚒',crest:'horns',mark:'quad',big:1,desc:'4대가 뭉친 거대 4단 합체 또봇!'},
- {id:'t_giga',name:'또봇 기가세븐',price:900,c:'#ffc229',c2:'#e8382f',c3:'#3b7bff',veh:'🚀',crest:'crown',mark:'seven',jet:1,big:1,desc:'7대가 하나로! 전설의 최강 또봇'}
+ {id:'t_titan',name:'또봇 타이탄',need:['t_x','t_y'],price:240,c:'#ff8a1e',c2:'#4fc3f7',veh:'🚐',crest:'horns',mark:'tt',big:1,desc:'X와 Y가 합체한 2단 합체 또봇!'},
+ {id:'t_tri',name:'또봇 트라이탄',need:['t_x','t_y','t_z'],price:380,c:'#e8382f',c2:'#3b7bff',c3:'#ff8a1e',veh:'🚚',crest:'crown',mark:'tri',big:1,desc:'X·Y·Z가 합체한 3단 합체 또봇!'},
+ {id:'t_quad',name:'또봇 쿼트란',need:['t_c','t_r','t_d','t_w'],price:550,c:'#3b7bff',c2:'#e8382f',c3:'#ffe14a',veh:'🚒',crest:'horns',mark:'quad',big:1,desc:'4대가 뭉친 거대 4단 합체 또봇!'},
+ {id:'t_giga',name:'또봇 기가세븐',need:['t_x','t_y','t_z','t_d','t_c','t_r','t_w'],price:900,c:'#ffc229',c2:'#e8382f',c3:'#3b7bff',veh:'🚀',crest:'crown',mark:'seven',jet:1,big:1,desc:'7대가 하나로! 전설의 최강 또봇'}
 ].map(t=>Object.assign(t,{type:'tobot'}));
 const CHARS=MONS.concat(ROBOTS);
 let CUST={};
@@ -745,7 +749,8 @@ function charTier(ch){
  if(TIER1_IDS.indexOf(ch.id)>=0)return 1;
  const p=ch.price||0;return p>=500?4:p>=200?3:p>=60?2:1;
 }
-function statsFor(ch,lv){const b=TIER_BASE[charTier(ch)-1],L=Math.max(1,Math.min(10,lv||1))-1;return {hp:b[0]+L*5,atk:b[1]+L};}
+const COMBINE_BASE={t_titan:[52,10],t_tri:[62,12],t_quad:[76,15],t_giga:[95,19]};
+function statsFor(ch,lv){const b=(ch&&COMBINE_BASE[ch.id])||TIER_BASE[charTier(ch)-1],L=Math.max(1,Math.min(10,lv||1))-1;return {hp:b[0]+L*5,atk:b[1]+L};}
 
 /* ---------- island themes ---------- */
 const THEMES=[
@@ -911,10 +916,20 @@ function todoView(k){
 
 function charLabel(k){return k.col==='robot'?'🤖 변신로봇':'⚡ 포켓몬';}
 function priceTag(k,p){return `<span class="price ${k.coins<p?'no':''}">${COINS()}${p}</span>`;}
-function charCard(k,ch,isGoal){const own=k.chars.includes(ch.id),tr=tierOf(ch.price);
- return `<button class="item" data-act="${own?'charInfo':'buy'}" data-kind="char" data-id="${ch.id}"><span class="tier ${tr[0]}">${tr[1]}</span>${isGoal('char',ch.id)?'<span class="goalmark">🎯</span>':''}
-  <div class="art">${img(charURL(ch),ch.type==='poke'?'pokeart':'',ch.name)}</div><div class="nm">${esc(own?cname(k,ch):ch.name)}</div><div class="ds">${esc(ch.desc)}</div>
-  ${own?`<span class="owned">${k.partner===ch.id?'내 짝꿍 💛':'내 섬에 있어요'}</span><span class="lvbadge">Lv.${lvOf(k,ch.id)}</span>`:priceTag(k,ch.price)}</button>`;}
+function doCombine(k,ch){
+ const names=(ch.need||[]).map(id=>{const t=charById(id);return t?t.name:id;});
+ k.chars.push(ch.id);if(!k.partner)k.partner=ch.id;
+ const pp=Object.assign({u:uid(),t:'char',id:ch.id},randSpot());k.room.placed.push(pp);startJob(k,pp,ch,true);
+ save();ding('big');confetti(['⚡','🤖','✨','🎉']);render();
+ toast('🔥 '+names.join('·')+' 합체! '+ch.name);
+ modal(`<div class="bigart">${img(charURL(ch),'pokeart')}</div><h2>🔥 합체 성공!</h2><p>${esc(names.join(' · '))}${josa(names.join(''),'이','가')} 합체해서<br><b>${esc(ch.name)}</b>${josa(ch.name,'이','가')} 됐어요!</p><div class="btns"><button class="btn" data-m="x">좋아요</button><button class="btn pri" data-m="room">내 섬 보기</button></div>`,
+  m=>{if(m==='x')closeModal();if(m==='room')go({s:'kid',k:k.id,t:'room'});});
+}
+function needInfo(k,ch){const need=ch.need||[];const have=need.filter(id=>k.chars.includes(id)).length;return {need,have,ok:need.length>0&&have===need.length};}
+function charCard(k,ch,isGoal){const own=k.chars.includes(ch.id),tr=tierOf(ch.price),ni=ch.need&&!own?needInfo(k,ch):null;
+ return `<button class="item" data-act="${own?'charInfo':ni?'combine':'buy'}" data-kind="char" data-id="${ch.id}"><span class="tier ${tr[0]}">${tr[1]}</span>${isGoal('char',ch.id)?'<span class="goalmark">🎯</span>':''}
+  <div class="art">${img(charURL(ch),(ch.type==='poke'||ch.type==='tobot')?'pokeart':'',ch.name)}</div><div class="nm">${esc(own?cname(k,ch):ch.name)}</div><div class="ds">${esc(ch.desc)}</div>
+  ${own?`<span class="owned">${k.partner===ch.id?'내 짝꿍 💛':'내 섬에 있어요'}</span><span class="lvbadge">Lv.${lvOf(k,ch.id)}</span>`:ni?`<span class="owned" style="background:${ni.ok?'#e8a020':'#b9a68c'}">⚡ 합체 ${ni.have}/${ni.need.length}</span>`:priceTag(k,ch.price)}</button>`;}
 function customCards(k,isGoal){
  return `<button class="item" data-act="addCustom"><div class="art" style="font-size:44px">📷</div><div class="nm">그림으로 친구 만들기</div><div class="ds">사진이나 그림을 고르면 픽셀 친구가 돼요</div><span class="owned" style="background:#6c8cff">무료</span></button>`+
   (k.custom||[]).map(c=>{const ch=charById(c.id);return ch?`<button class="item" data-act="charInfo" data-id="${ch.id}"><span class="tier" style="background:#6c8cff">내 그림</span><div class="art">${img(charURL(ch),'',ch.name)}</div><div class="nm">${esc(cname(k,ch))}</div><div class="ds">${esc(ch.desc)}</div><span class="owned">${k.partner===ch.id?'내 짝꿍 💛':'내 섬에 있어요'}</span></button>`:'';}).join('');
@@ -1220,6 +1235,17 @@ const ACT={
  openParent:()=>enterParent(),
  tab:el=>go({s:'kid',k:V.k,t:el.dataset.t,st:V.st}),
  shopTab:el=>{V.st=el.dataset.st;render();},
+ combine:el=>{
+  const k=kid(V.k),ch=charById(el.dataset.id);if(!ch||!ch.need)return;
+  const ni=needInfo(k,ch),own=k.chars.includes(ch.id),canBuy=k.coins>=ch.price;
+  modal(`<div class="bigart">${img(charURL(ch),'pokeart')}</div><h2>${esc(ch.name)}</h2><p>${esc(ch.desc)}</p>
+   <div class="combinebox">${ni.need.map(id=>{const t=charById(id);const o=k.chars.includes(id);return `<span class="need ${o?'ok':''}">${o?'✅':'⬜'} ${esc(t?t.name:id)}</span>`;}).join('')}</div>
+   <div class="needprog">${ni.have} / ${ni.need.length} 모았어요${own?' · 이미 내 섬에 있어요':ni.ok?' · 합체 준비 완료!':' · 재료를 다 모으면 무료로 합체해요!'}</div>
+   <div class="btns">${!own&&ni.ok?`<button class="btn pri" data-m="ok">⚡ 무료 합체하기!</button>`:''}${own?'':canBuy?`<button class="btn" data-m="buy">🪙 ${ch.price}코인으로 사기</button>`:''}<button class="btn" data-m="x">닫기</button></div>`,
+   m=>{if(m==='x')closeModal();
+    if(m==='ok')doCombine(k,ch);
+    if(m==='buy'){closeModal();ACT.buy({dataset:{kind:'char',id:ch.id}});}});
+ },
  gacha:()=>{
   const k=kid(V.k);roll(k);
   if(k.coins<GACHA_COST){toast('코인이 '+GACHA_COST+'개 필요해요. 할일을 해서 모아 봐요!');return;}
