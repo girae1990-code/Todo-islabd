@@ -37,8 +37,8 @@ function villageMap(night,done,rows){
  const windowAt=u=>box(u,-20,10,12,ink)+box(u+1,-19,8,9,gold)+box(u+1,-19,8,6,lit)+box(u+4,-19,2,10,'#ad603d')+box(u,-15,10,1,'#ad603d')+box(u-1,-9,12,2,'#863e44');
  return at(x,y,oval(0,-1,33,5,'#214458')+box(-24,-31,48,32,ink)+box(-22,-29,44,27,night?'#de9967':'#ffe2a2')+box(-20,-26,40,21,night?'#ffd889':'#fff2c6')+
  box(10,-51,9,19,ink)+box(12,-50,5,15,'#b96256')+box(9,-53,11,4,ink)+box(10,-52,9,2,'#ffb17a')+
- many(13,i=>{let w=30-2*i;return box(-w,-29-i*2,2*w,4,ink)+box(-w+2,-29-i*2,w*2-4,2,i%3===0?shade:mid)+box(-w+2,-29-i*2,4,2,light)+box(w-6,-29-i*2,4,2,shade)})+
- box(-5,-54,10,2,light)+box(-26,-26,52,3,'#793847')+box(-22,-23,44,2,'#ba6b4a')+
+ many(13,i=>{let w=30-2*i;return box(-w,-29-i*2,2*w,4,ink)+box(-w+2,-27-i*2,w*2-4,2,i%3===0?shade:mid)+box(-w+2,-27-i*2,4,2,light)+box(w-6,-27-i*2,4,2,shade)})+
+ box(-5,-53,10,2,light)+box(-26,-26,52,3,'#793847')+box(-22,-23,44,2,'#ba6b4a')+
  box(-6,-42,12,12,ink)+box(-4,-40,8,8,lit)+box(-1,-41,2,10,'#ba5949')+box(-5,-37,10,2,'#ba5949')+
  windowAt(-19)+windowAt(9)+box(-7,-17,14,17,ink)+box(-5,-15,10,15,'#914849')+box(-4,-14,7,13,'#b96146')+box(1,-8,2,2,gold)+box(-9,-2,18,3,'#eeb477')+
  many(2,i=>at(i?20:-20,0,box(-4,-5,8,6,'#823f40')+box(-5,-7,10,4,'#368465')+box(-3,-8,3,3,light)+box(1,-6,3,3,'#ffdb77'))),k);
@@ -63,7 +63,7 @@ function villageMap(night,done,rows){
  s+=S.kids.map((k,i)=>house(houseX(i),199+Math.floor(i/3)*83,i,.94)).join('');
  s+=many(6,i=>box(160,Y+5+i*9,40,10,ink)+box(162,Y+6+i*9,36,7,'#ad6452')+box(162,Y+6+i*9,36,2,'#ffbe79')+box(166+i%3*7,Y+10+i*9,9,1,'#804351'));
  s+=lamp(158,Y+23)+lamp(202,Y+23);
- s+=many(2,i=>at(69+i*220,Y-4,box(-25,-8,50,3,'#ad704c')+many(6,j=>box(-25+j*9,-12,5,14,'#ffe0a4'))));
+ s+=many(2,i=>at(69+i*220,Y-4,box(-25,-8,50,3,'#ad704c')+many(6,j=>box(-25+j*9,-12,5,14,'#ffe0a4')+box(-25+j*9,-12,5,2,'#fff7cd'))));
  s+=many(Math.min(18,done),i=>at(99+i%5*10+(i%2)*109,Y-(i%3)*6,box(0,-6,2,7,'#256457')+box(-3,-8,8,5,i%2?'#ff87a2':'#fff4c3')+box(0,-7,2,2,'#ffa333')));
  // Two small companions on the terrace
  const pet=(c,ears)=>oval(0,0,9,2,'#305659')+box(-7,-10,14,10,ink)+box(-6,-12-ears,4,6+ears,ink)+box(2,-12-ears,4,6+ears,ink)+box(-5,-11-ears,2,6+ears,c)+box(3,-11-ears,2,6+ears,c)+box(-6,-9,12,8,c)+box(-4,-7,2,2,ink)+box(2,-7,2,2,ink)+box(-1,-5,2,2,'#d97573')+box(-6,-4,2,1,'#ffac92')+box(4,-4,2,1,'#ffac92');
