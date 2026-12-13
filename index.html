@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>할일 코인 섬</title>
+<meta name="theme-color" content="#7fd1b9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="코인섬">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+:root{
+  --bg:#f4eedb; --ink:#5b4636; --soft:#9a8572; --line:#eadbbd; --card:#fffaf0;
+  --mint:#7fd1b9; --ok:#5cbf6a; --kc:#ff8a5b; --kcL:#fff1ea;
+  --r:18px; --sh:0 4px 0 #e2cfa8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:'Galmuri11','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  background-image:linear-gradient(45deg,rgba(127,209,185,.10) 25%,transparent 25%,transparent 75%,rgba(127,209,185,.10) 75%),linear-gradient(45deg,rgba(127,209,185,.10) 25%,transparent 25%,transparent 75%,rgba(127,209,185,.10) 75%);
+  background-size:32px 32px;background-position:0 0,16px 16px;
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input,textarea,select{font-family:'Galmuri11','Apple SD Gothic Neo',sans-serif;font-size:16px;color:var(--ink);-webkit-user-select:text;user-select:text}
+img.pix{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#app{max-width:980px;margin:0 auto;min-height:100%;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 110px)}
+.hide{display:none!important}
+
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.title{font-size:24px;flex:1;line-height:1.2;font-weight:700}
+.title small{display:block;font-size:13px;color:var(--soft);font-weight:400;margin-top:3px}
+.icon-btn{width:48px;height:48px;border-radius:14px;background:var(--card);border:3px solid var(--line);box-shadow:var(--sh);display:grid;place-items:center;font-size:22px;flex:none}
+.icon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #e2cfa8}
+.coinpill{display:flex;align-items:center;gap:6px;background:var(--card);border:3px solid var(--line);border-radius:999px;padding:5px 14px 5px 7px;box-shadow:var(--sh);font-size:20px;font-weight:700;flex:none}
+.coinpill.bump{animation:bump .45s}
+@keyframes bump{30%{transform:scale(1.18)}60%{transform:scale(.96)}}
+.ci{width:26px;height:26px;flex:none}
+.ci.s{width:18px;height:18px}
+
+.hello{color:var(--soft);font-size:14px;margin:-2px 0 14px;line-height:1.5}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.kidcard{position:relative;background:var(--card);border-radius:24px;box-shadow:0 5px 0 rgba(0,0,0,.08);padding:16px 16px 20px;display:flex;align-items:center;gap:14px;text-align:left;border:4px solid var(--kc);overflow:hidden}
+.kidcard:active{transform:translateY(3px)}
+.kidcard::after{content:"";position:absolute;inset:auto 0 0 0;height:8px;background:repeating-linear-gradient(90deg,var(--kc) 0 8px,transparent 8px 16px);opacity:.3}
+.kidcard .av{position:relative;width:100px;height:100px;flex:none;border-radius:20px;background:var(--kcL);display:grid;place-items:center;border:3px dashed var(--kc)}
+.kidcard .av img{width:84px;height:84px}
+.kidcard .info{position:relative;flex:1;min-width:0}
+.kidcard .nm{font-size:30px;color:var(--kc);line-height:1;font-weight:700}
+.kidcard .meta{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:18px;flex-wrap:wrap;font-weight:700}
+.bar{height:14px;background:#efe4cc;border-radius:4px;overflow:hidden;margin-top:9px;border:2px solid #e4d3b2}
+.bar>i{display:block;height:100%;background:var(--kc);transition:width .5s}
+.kidcard .prog{font-size:13px;color:var(--soft);margin-top:6px}
+.streak{font-size:13px;background:#fff0d6;color:#e0741a;border-radius:8px;padding:3px 7px}
+.alldone-badge{position:absolute;right:12px;top:10px;font-size:13px;background:var(--ok);color:#fff;border-radius:8px;padding:4px 8px;z-index:2}
+
+.kidhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.kidhead .av{width:54px;height:54px;border-radius:14px;background:var(--kcL);display:grid;place-items:center;border:3px solid var(--kc);flex:none}
+.kidhead .av img{width:44px;height:44px}
+.kidhead .nm{font-size:26px;color:var(--kc);flex:1;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:8px;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px);background:rgba(255,250,240,.96);border-top:3px solid var(--line)}
+.tabs button{flex:1;max-width:200px;border-radius:14px;padding:7px 4px;font-size:16px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--soft);font-weight:700}
+.tabs button b{font-size:24px;font-weight:normal;line-height:1}
+.tabs button.on{background:var(--kc);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+
+.daycard,.panel,.empty{background:var(--card);border-radius:var(--r);border:3px solid var(--line);box-shadow:var(--sh)}
+.daycard{padding:14px 16px;margin-bottom:12px}
+.daycard .row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.daycard .big{font-size:21px;font-weight:700}
+.sub{color:var(--soft);font-size:13px}
+.bonusline{margin-top:10px;font-size:15px;color:#c27a00;display:flex;align-items:center;gap:6px}
+.goal{display:flex;align-items:center;gap:10px;margin-top:10px;background:#fff4dd;border-radius:12px;padding:8px 10px}
+.goal img{width:40px;height:40px;flex:none}
+.goal .g{flex:1;font-size:14px}
+.goal .bar{margin-top:5px;height:11px}
+.task{width:100%;display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--r);border:3px solid var(--line);box-shadow:var(--sh);padding:12px;margin-bottom:10px;text-align:left}
+.task:active{transform:translateY(3px);box-shadow:0 1px 0 #e2cfa8}
+.task .em{width:52px;height:52px;border-radius:14px;background:var(--kcL);display:grid;place-items:center;flex:none}
+.task .em img{width:40px;height:40px}
+.task .tx{flex:1;font-size:19px;line-height:1.35;word-break:keep-all;font-weight:700}
+.task .rw{display:flex;align-items:center;gap:3px;font-size:16px;color:#c27a00;flex:none;font-weight:700}
+.task .ck{width:44px;height:44px;border-radius:12px;border:4px solid #e2d3b8;flex:none;display:grid;place-items:center;font-size:24px;color:#fff;background:#fff}
+.task.done{background:#eef9ee;border-color:#c5e8c8}
+.task.done .tx{color:#86ad8b;text-decoration:line-through;text-decoration-thickness:2px}
+.task.done .ck{background:var(--ok);border-color:var(--ok)}
+.task.done .rw{opacity:.5}
+.empty{padding:26px 18px;text-align:center;font-size:18px;line-height:1.6;margin-bottom:12px}
+.empty .e{font-size:50px}
+.empty .s{color:var(--soft);font-size:14px;margin-top:6px}
+
+.chips{display:flex;gap:7px;margin-bottom:12px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 13px;border-radius:12px;background:var(--card);border:3px solid var(--line);font-size:15px;font-weight:700}
+.chip.on{background:var(--kc);border-color:var(--kc);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+.item{background:var(--card);border-radius:var(--r);border:3px solid var(--line);box-shadow:var(--sh);padding:10px 8px 11px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}
+.item:active{transform:translateY(3px)}
+.item .art{width:92px;height:92px;display:grid;place-items:center;border-radius:14px;background:#f6eedb}
+.item .art img{width:76px;height:76px}
+.item .art img.pokeart{width:74px;height:74px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.10))}
+.evo{background:#fff4dd;border:3px solid #ffd9a0;border-radius:16px;padding:10px 10px 12px;margin:12px 0 4px}
+.evo .lab{text-align:center;color:#c27a00;margin:0 0 6px}
+.evorow{display:flex;align-items:center;justify-content:center;gap:12px}
+.evorow img{width:62px;height:62px}
+.earrow{font-size:22px;color:#c27a00;font-weight:700}
+.evonm{font-size:16px;font-weight:700;margin-top:4px}
+.evocost{font-size:13.5px;color:#2f9e5d;margin-top:2px}
+.evocost.need{color:#d64545}
+.evook{font-size:13.5px;color:#2f9e5d;margin-top:2px}
+.lvbadge{position:absolute;left:7px;bottom:7px;font-size:11px;background:#fff;border:2px solid #ffd9a0;color:#c27a00;border-radius:8px;padding:1px 5px;font-weight:700}
+.placed .lvmini{position:absolute;right:-6px;bottom:0;font-size:10px;background:rgba(255,255,255,.94);border:2px solid #ffd9a0;color:#c27a00;border-radius:7px;padding:0 4px;font-weight:700;line-height:1.3;pointer-events:none}
+.lvbox{background:#fff8e6;border:3px solid #ffe3b0;border-radius:16px;padding:10px 10px 12px;margin:12px 0 4px}
+.lvhead{display:flex;align-items:baseline;justify-content:center;gap:8px}
+.lvhead b{font-size:22px;color:#c27a00}
+.lvhead span{font-size:12.5px;color:var(--soft)}
+.statrow{display:flex;justify-content:center;gap:14px;font-size:14px;margin-top:4px;font-weight:700}
+.bpanel{background:var(--card);border:3px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:12px}
+.brow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.bsel{width:100%;display:flex;align-items:center;gap:10px;background:var(--card);border:3px solid var(--line);box-shadow:var(--sh);border-radius:16px;padding:12px;margin-bottom:9px;text-align:left}
+.bsel:active{transform:translateY(3px)}
+.bsel .em{font-size:26px;flex:none}
+.bsel .t{flex:1;min-width:0}
+.bsel .t b{display:block;font-size:16px}
+.bsel .t small{color:var(--soft);font-size:12px;line-height:1.4;display:block;margin-top:2px}
+.arena{display:flex;align-items:center;justify-content:space-between;gap:4px;background:linear-gradient(#e2f4ff,#eafbe4);border:4px solid #fff;border-radius:20px;padding:12px 6px 10px;box-shadow:0 5px 0 rgba(0,0,0,.08);margin-bottom:8px}
+.fighter{flex:1;min-width:0;text-align:center;position:relative}
+.fighter .fnm{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fighter .lvmini2{display:inline-block;font-size:11px;background:#ffd9a0;color:#8a5a00;border-radius:8px;padding:0 6px;margin-top:2px;font-weight:700}
+.fighter .art{display:flex;justify-content:center;margin-top:6px;min-height:64px;align-items:center}
+.fighter .art img{width:min(24vw,80px);height:auto}
+.fighter.me .art img{transform:scaleX(-1)}
+.fighter .hpbar{height:12px;background:#e6dcc8;border:2px solid #cdbf9f;border-radius:8px;overflow:hidden;margin-top:6px}
+.fighter .hpbar>i{display:block;height:100%;transition:width .35s}
+.fighter.hit{animation:hit .42s}
+@keyframes hit{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.vs{font-size:18px;font-weight:700;color:#c27a00;flex:none}
+.turnbar{text-align:center;font-size:14px;font-weight:700;color:#c27a00;background:#fff1cc;border-radius:10px;padding:5px;margin-bottom:8px}
+.blog{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px;min-height:46px;display:flex;align-items:center;justify-content:center;text-align:center;margin-bottom:10px;font-weight:700;line-height:1.4}
+.skills{display:flex;gap:8px}
+.skills button{flex:1;background:var(--card);border:3px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:10px 4px;font-size:26px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:700}
+.skills button span{font-size:12px}
+.skills button:active{transform:translateY(3px)}
+.skills button:disabled{opacity:.4}
+.skills button.skill-pri{background:#fff1cc}
+.item .nm{font-size:16px;font-weight:700}
+.item .ds{font-size:11.5px;color:var(--soft);min-height:30px;line-height:1.35;word-break:keep-all}
+.price{display:flex;align-items:center;gap:4px;font-size:16px;background:#fff1cc;border-radius:10px;padding:3px 10px 3px 5px;font-weight:700}
+.price.no{opacity:.45}
+.owned{font-size:13px;color:#fff;background:var(--ok);border-radius:10px;padding:5px 10px}
+.tier{position:absolute;left:6px;top:6px;font-size:11px;color:#fff;border-radius:6px;padding:2px 6px}
+.t1{background:#a9b4a0}.t2{background:#5bb0e8}.t3{background:#a46be8}.t4{background:linear-gradient(90deg,#ff9f1c,#ff5f7a)}
+.cnt{position:absolute;right:6px;top:6px;font-size:11px;background:#6c8cff;color:#fff;border-radius:6px;padding:2px 6px}
+.goalmark{position:absolute;right:6px;top:6px;font-size:16px}
+.themeprev{width:100%;height:92px;border-radius:12px;overflow:hidden;background:#cde}
+.themeprev img{width:100%;height:100%;object-fit:cover}
+
+.scene{position:relative;width:100%;aspect-ratio:4/5;max-height:66vh;border-radius:20px;overflow:hidden;border:4px solid #fff;box-shadow:0 5px 0 rgba(0,0,0,.1);touch-action:none;margin:0 auto;background-size:100% 100%;image-rendering:pixelated;image-rendering:crisp-edges;background-color:#86d26f}
+@media (min-aspect-ratio:1/1){.scene{aspect-ratio:16/10}}
+.placed{position:absolute;transform:translate(-50%,-85%);touch-action:none;cursor:grab}
+.placed img{width:calc(var(--sz,1) * min(13vw,64px));height:auto}
+.placed.char img{width:min(20vw,100px)}
+.placed::after{content:"";position:absolute;left:18%;right:18%;bottom:-3px;height:8px;border-radius:50%;background:rgba(0,0,0,.16);z-index:-1}
+.placed.drag{transform:translate(-50%,-85%) scale(1.15);z-index:999!important;cursor:grabbing}
+.placed.char img{animation:bob 2.4s steps(4) infinite}
+.placed.jump img{animation:jump .5s}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes jump{40%{transform:translateY(-22px)}}
+.bin{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(255,250,240,.95);border:3px dashed #d79b5a;border-radius:14px;padding:9px 14px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap;z-index:1000;font-weight:700}
+.bin.show{opacity:1}
+.bin.hot{transform:translateX(-50%) scale(1.12);background:#ffe9cc;border-color:#ff9a3c}
+.roomhint{color:var(--soft);font-size:13px;text-align:center;margin:10px 0;line-height:1.5}
+.bag{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.bag button{flex:none;width:82px;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;position:relative}
+.bag button img{width:48px;height:48px}
+.bag button .n{position:absolute;right:4px;top:4px;background:#6c8cff;color:#fff;border-radius:6px;font-size:11px;padding:1px 5px}
+.sectitle{font-size:17px;margin:16px 2px 8px;font-weight:700}
+
+.ov{position:fixed;inset:0;background:rgba(70,55,40,.45);z-index:2000;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+@media (min-width:640px){.ov{align-items:center}}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--card);width:100%;max-width:440px;border-radius:24px 24px 0 0;border:4px solid var(--line);border-bottom:0;padding:22px 20px calc(env(safe-area-inset-bottom) + 20px);text-align:center;animation:up .25s ease-out;max-height:92vh;overflow:auto}
+@media (min-width:640px){.sheet{border-radius:24px;border-bottom:4px solid var(--line)}}
+@keyframes up{from{transform:translateY(40px)}}
+.sheet h2{font-size:21px;margin:8px 0 6px;line-height:1.4}
+.sheet p{color:var(--soft);margin:4px 0 12px;font-size:14px;line-height:1.6}
+.sheet .bigart{display:grid;place-items:center;font-size:60px}
+.sheet .bigart img{width:140px;height:140px}
+.btns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.btn{flex:1;min-width:120px;padding:14px 10px;border-radius:14px;font-size:17px;background:#efe4cc;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px}
+.btn.pri{background:var(--kc);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.btn.pri:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.btn:disabled{opacity:.4}
+
+.dots{display:flex;justify-content:center;gap:14px;margin:12px 0 16px}
+.dots i{width:18px;height:18px;border-radius:4px;border:3px solid #d8c7ad}
+.dots i.f{background:#ff9a3c;border-color:#ff9a3c}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:300px;margin:0 auto}
+.pad button{height:60px;border-radius:14px;background:#f1e8d4;font-size:26px;font-weight:700}
+.pad button:active{background:#ffe2bf}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}}
+.linkbtn{color:var(--soft);font-size:13px;margin-top:14px;text-decoration:underline}
+
+.parent{--kc:#ff9a3c;--kcL:#fff1e0}
+.panel{padding:16px;margin-bottom:12px}
+.panel h3{font-size:18px;margin:0 0 6px}
+.panel .help{color:var(--soft);font-size:13px;line-height:1.7;margin:0 0 10px}
+.panel .help code{background:#f1e8d4;border-radius:5px;padding:1px 5px;font-family:inherit;color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.seg button{padding:8px 12px;border-radius:10px;background:#f1e8d4;font-size:14px}
+.seg button.on{background:var(--ink);color:#fff}
+.lab{font-size:13px;color:var(--soft);margin-top:6px}
+textarea{width:100%;min-height:180px;border:3px solid var(--line);border-radius:14px;padding:12px;line-height:1.7;resize:vertical;background:#fffdf7}
+textarea:focus,input:focus,select:focus{outline:none;border-color:#ffb86b}
+.inp{border:3px solid var(--line);border-radius:10px;padding:8px 10px;background:#fffdf7;width:100%}
+.prev{margin-top:12px;display:grid;gap:8px}
+.prevk{border-radius:12px;background:#f8f1e2;padding:10px 12px}
+.prevk b{font-size:16px}
+.prevk ul{margin:6px 0 0;padding:0;list-style:none;font-size:14px}
+.prevk li{padding:3px 0;display:flex;gap:8px;align-items:center}
+.prevk li img{width:22px;height:22px}
+.prevk li span:last-child{margin-left:auto;color:#c27a00;white-space:nowrap}
+.trow{display:flex;align-items:center;gap:7px;padding:8px 0;border-bottom:2px dashed var(--line)}
+.trow:last-child{border-bottom:0}
+.trow img{width:26px;height:26px}
+.trow .t{flex:1;font-size:15px;word-break:keep-all}
+.trow .num{width:62px;text-align:center;padding:7px 4px}
+.mini{width:36px;height:36px;border-radius:10px;background:#f1e8d4;font-size:15px;flex:none}
+.mini.del{background:#ffe4e4;color:#d64545}
+.krow{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:2px dashed var(--line);flex-wrap:wrap}
+.krow:last-child{border-bottom:0}
+.krow .n{font-size:18px;min-width:52px;font-weight:700}
+.krow .c{display:flex;align-items:center;gap:5px;font-size:18px;min-width:76px;font-weight:700}
+.krow .adj{display:flex;gap:5px;margin-left:auto}
+.krow .adj button{padding:8px 10px;border-radius:10px;background:#f1e8d4;font-size:14px}
+.log{font-size:13px;color:var(--soft);max-height:300px;overflow:auto}
+.log div{padding:5px 0;border-bottom:1px solid #efe5d2;display:flex;gap:8px}
+.log div span:last-child{margin-left:auto;white-space:nowrap}
+.plus{color:#2f9e5d}.minus{color:#d64545}
+.swatch{width:28px;height:28px;border-radius:8px;border:3px solid #fff;box-shadow:0 0 0 2px #e8dccb}
+.swatch.on{box-shadow:0 0 0 3px var(--ink)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;font-size:15px}
+.sw{width:56px;height:32px;border-radius:10px;background:#e2d3b8;position:relative;flex:none}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:7px;background:#fff;transition:left .2s}
+.sw.on{background:var(--ok)}.sw.on::after{left:28px}
+.danger{color:#d64545}
+
+.float{position:fixed;z-index:3000;pointer-events:none;font-size:22px;color:#e09000;font-weight:700;animation:floatup 1s steps(8) forwards;text-shadow:2px 2px 0 #fff}
+@keyframes floatup{to{transform:translateY(-70px);opacity:0}}
+.conf{position:fixed;top:-40px;z-index:2500;pointer-events:none;font-size:26px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;z-index:4000;font-size:15px;animation:fade .2s;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+const KEY='kidcoin.v2',OLDKEY='kidcoin.v1';
+const COLORS=['#ff7a59','#3fa7f5','#3cbf7c','#a974ff','#ffaa1e','#ff5fa2'];
+const DEFAULT_KIDS=[['결이',COLORS[0],'mon'],['도이',COLORS[1],'mon'],['훤이',COLORS[2],'robot']];
+const ALL_WORDS=['모두','다같이','공통','전체','다들','모두다','다'];
+const OUT='#4a3528';
+
+/* ---------- utils ---------- */
+const $=s=>document.querySelector(s);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function uid(){return Math.random().toString(36).slice(2,10);}
+function dstr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function today(){return dstr(new Date());}
+function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return dstr(d);}
+function niceDate(){const d=new Date();return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+'일월화수목금토'[d.getDay()]+'요일';}
+function shade(hex,amt){let n=parseInt(hex.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;const f=v=>Math.max(0,Math.min(255,Math.round(amt<0?v*(1+amt):v+(255-v)*amt)));return '#'+[f(r),f(g),f(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function light(hex){return shade(hex,.86);}
+function rng(seed){let a=seed>>>0;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function josa(word,withB,without){const ch=word.charCodeAt(word.length-1);if(ch<0xAC00||ch>0xD7A3)return without;const jong=(ch-0xAC00)%28;if(withB==='으로')return (jong===0||jong===8)?without:withB;return jong?withB:without;}
+
+/* ---------- pixel engine ---------- */
+const URLS={};
+function canvasURL(key,w,h,draw){if(URLS[key]!==undefined)return URLS[key];let u='';try{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext&&c.getContext('2d');if(x){draw(x,c);u=c.toDataURL();}}catch(e){u='';}URLS[key]=u;return u;}
+function grid(w,h){return Array.from({length:h},()=>Array(w).fill(null));}
+function px(g,x,y,c){x=Math.round(x);y=Math.round(y);if(g[y]&&x>=0&&x<g[0].length)g[y][x]=c;}
+function rect(g,x0,y0,w,h,c){for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)px(g,x,y,c);}
+function ell(g,cx,cy,rx,ry,c){for(let y=0;y<g.length;y++)for(let x=0;x<g[0].length;x++){const dx=(x+.5-cx)/rx,dy=(y+.5-cy)/ry;if(dx*dx+dy*dy<=1)g[y][x]=c;}}
+function mirror(g,pts,c){const w=g[0].length;pts.forEach(p=>{px(g,p[0],p[1],c);px(g,w-1-p[0],p[1],c);});}
+function outline(g,c){const h=g.length,w=g[0].length,o=g.map(r=>r.slice());for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(g[y][x])continue;for(const d of [[1,0],[-1,0],[0,1],[0,-1]]){const yy=y+d[1],xx=x+d[0];if(yy>=0&&yy<h&&xx>=0&&xx<w&&g[yy][xx]){o[y][x]=c;break;}}}return o;}
+function gridURL(key,g){return canvasURL(key,g[0].length,g.length,x=>{for(let y=0;y<g.length;y++)for(let i=0;i<g[0].length;i++)if(g[y][i]){x.fillStyle=g[y][i];x.fillRect(i,y,1,1);}});}
+function img(src,cls,alt){return src?`<img class="pix ${cls||''}" src="${src}" alt="${esc(alt||'')}" draggable="false">`:`<span class="${cls||''}" style="display:inline-block"></span>`;}
+
+/* emoji -> pixel sprite */
+function emojiURL(em,n){n=n||22;return canvasURL('e'+n+em,n,n,(x)=>{
+ x.textAlign='center';x.textBaseline='middle';x.font=Math.round(n*.84)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+ x.fillText(em,n/2,n/2+n*.07);
+ const d=x.getImageData(0,0,n,n),a=d.data,op=new Uint8Array(n*n);
+ for(let i=0;i<n*n;i++){const k=i*4;if(a[k+3]>110){op[i]=1;a[k+3]=255;const q=v=>Math.min(255,Math.round(v/40)*40+8);a[k]=q(a[k]);a[k+1]=q(a[k+1]);a[k+2]=q(a[k+2]);}else{a[k+3]=0;}}
+ for(let y=0;y<n;y++)for(let xx=0;xx<n;xx++){const i=y*n+xx;if(op[i])continue;if((xx>0&&op[i-1])||(xx<n-1&&op[i+1])||(y>0&&op[i-n])||(y<n-1&&op[i+n])){const k=i*4;a[k]=74;a[k+1]=53;a[k+2]=40;a[k+3]=255;}}
+ x.putImageData(d,0,0);});}
+
+function pixelize(im,rm){try{
+ const A=128,w0=im.naturalWidth||im.width,h0=im.naturalHeight||im.height;if(!w0||!h0)return '';
+ const sc=A/Math.max(w0,h0),W=Math.max(1,Math.round(w0*sc)),H=Math.max(1,Math.round(h0*sc));
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,W,H);
+ const d=x.getImageData(0,0,W,H),a=d.data;
+ let x0=0,y0=0,x1=W-1,y1=H-1;
+ if(rm){let br=0,bg=0,bb=0,n=0;const add=i=>{br+=a[i*4];bg+=a[i*4+1];bb+=a[i*4+2];n++;};
+  for(let i=0;i<W;i++){add(i);add((H-1)*W+i);}for(let j=0;j<H;j++){add(j*W);add(j*W+W-1);}br/=n;bg/=n;bb/=n;
+  const near=i=>{const dr=a[i*4]-br,dg=a[i*4+1]-bg,db=a[i*4+2]-bb;return dr*dr+dg*dg+db*db<70*70||a[i*4+3]<40;};
+  const seen=new Uint8Array(W*H),q=[];const push=i=>{if(!seen[i]&&near(i)){seen[i]=1;q.push(i);}};
+  for(let i=0;i<W;i++){push(i);push((H-1)*W+i);}for(let j=0;j<H;j++){push(j*W);push(j*W+W-1);}
+  while(q.length){const i=q.pop(),px0=i%W,py0=(i-px0)/W;a[i*4+3]=0;if(px0>0)push(i-1);if(px0<W-1)push(i+1);if(py0>0)push(i-W);if(py0<H-1)push(i+W);}
+  x.putImageData(d,0,0);
+  x0=W;y0=H;x1=-1;y1=-1;let cnt=0;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(a[(j*W+i)*4+3]>0){cnt++;if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j;}
+  if(cnt<25)return '';}
+ const N=32,bw=x1-x0+1,bh=y1-y0+1,side=rm?Math.max(bw,bh)*1.06:Math.min(bw,bh),cx=x0+bw/2,cy=y0+bh/2;
+ const o=document.createElement('canvas');o.width=N;o.height=N;const y=o.getContext('2d');y.imageSmoothingQuality='high';
+ const pad=2,inner=N-pad*2;y.drawImage(c,cx-side/2,cy-side/2,side,side,pad,pad,inner,inner);
+ const e=y.getImageData(0,0,N,N),b=e.data,op=new Uint8Array(N*N);
+ for(let i=0;i<N*N;i++){const k2=i*4;if(b[k2+3]>110){op[i]=1;const al=b[k2+3]/255;const qq=v=>Math.min(255,Math.round((v/al)/32)*32);b[k2]=qq(b[k2]);b[k2+1]=qq(b[k2+1]);b[k2+2]=qq(b[k2+2]);b[k2+3]=255;}else b[k2+3]=0;}
+ if(rm)for(let j=0;j<N;j++)for(let i=0;i<N;i++){const t=j*N+i;if(op[t])continue;if((i>0&&op[t-1])||(i<N-1&&op[t+1])||(j>0&&op[t-N])||(j<N-1&&op[t+N])){const k2=t*4;b[k2]=74;b[k2+1]=53;b[k2+2]=40;b[k2+3]=255;}}
+ y.putImageData(e,0,0);return o.toDataURL('image/png');}catch(err){return '';}}
+function coinURL(){const g=grid(12,12);ell(g,6,6,5,5,'#e0a100');ell(g,6,6,4,4,'#ffc93c');[[5,3],[5,4],[4,5],[5,5],[4,6],[5,6],[4,7]].forEach(p=>px(g,p[0],p[1],'#fff3b0'));px(g,4,3,'#fff8d8');return gridURL('coin',outline(g,'#8a5a00'));}
+const COIN=()=>img(coinURL(),'ci');const COINS=()=>img(coinURL(),'ci s');
+
+/* ---------- characters (original designs) ---------- */
+const MONS=[
+ {id:'kong',name:'콩콩이',price:25,c:'#7ed957',top:'leaf',desc:'잎사귀를 좋아하는 아기 콩'},
+ {id:'mush',name:'버섯돌이',price:30,c:'#ffe3c2',top:'mush',desc:'비 오는 날 쑥쑥 자라요'},
+ {id:'pong',name:'퐁당이',price:35,c:'#5cc8ff',top:'drop',desc:'물웅덩이만 보면 첨벙'},
+ {id:'som',name:'솜사탕',price:40,c:'#ffa8d2',ears:'round',desc:'폭신폭신 분홍 솜뭉치'},
+ {id:'bbi',name:'삐약몬',price:45,c:'#ffe066',top:'tuft',desc:'아침마다 삐약삐약 깨워 줘요'},
+ {id:'mong',name:'몽실이',price:55,c:'#e6e0ff',top:'cloud',wings:1,desc:'구름 위에서 낮잠 자요'},
+ {id:'kkot',name:'꽃잎이',price:60,c:'#ffc49b',top:'flower',desc:'머리에서 꽃이 피어요'},
+ {id:'dudu',name:'두더몽',price:70,c:'#c08a5e',ears:'round',shape:'wide',desc:'땅속 보물을 찾아요'},
+ {id:'bul',name:'불씨룡',price:85,c:'#ff8a3d',crest:1,tail:'flame',desc:'꼬리에 작은 불꽃이 있어요'},
+ {id:'bung',name:'붕붕이',price:95,c:'#ffd84d',top:'antenna',wings:1,stripes:1,desc:'꿀을 찾아 붕붕 날아요'},
+ {id:'dol',name:'돌멩군',price:110,c:'#a9a9b8',horns:1,shape:'wide',desc:'단단하지만 마음은 말랑'},
+ {id:'jjirit',name:'찌릿토',price:130,c:'#ffe14a',ears:'bunny',tail:'zig',desc:'만지면 찌릿! 번개 토끼'},
+ {id:'whale',name:'바다동이',price:150,c:'#38c3b4',top:'fin',shape:'wide',desc:'바다를 누비는 꼬마 고래'},
+ {id:'star',name:'별빛냥',price:170,c:'#a77bff',ears:'cat',top:'antenna',desc:'밤하늘 별을 모아요'},
+ {id:'choco',name:'초코냥',price:190,c:'#9a6440',ears:'cat',tail:'zig',desc:'달콤한 냄새가 나요'},
+ {id:'ice',name:'얼음뿔',price:230,c:'#bfe9ff',horns:1,crest:1,desc:'차가운 숨결의 수호자'},
+ {id:'forest',name:'숲지기',price:280,c:'#3fa36b',top:'leaf',horns:1,shape:'tall',desc:'숲속 나무들의 친구'},
+ {id:'lava',name:'용암몽',price:340,c:'#e8452f',crest:1,tail:'flame',shape:'wide',desc:'뜨끈뜨끈 화산에 살아요'},
+ {id:'rainbow',name:'무지개몽',price:420,c:'#ff9ad5',top:'flower',wings:1,desc:'비가 그치면 나타나요'},
+ {id:'moon',name:'달빛여우',price:520,c:'#5563dd',ears:'cat',top:'antenna',tail:'zig',desc:'달밤에만 산책해요'},
+ {id:'cosmo',name:'우주몽',price:650,c:'#34397a',top:'antenna',wings:1,shape:'tall',desc:'별나라에서 온 손님'},
+ {id:'gold',name:'황금룡',price:900,c:'#ffc229',crest:1,wings:1,tail:'flame',crown:1,desc:'아주아주 귀한 전설의 몬스터'}
+].map(m=>Object.assign(m,{type:'mon'}));
+const ROBOTS=[
+ {id:'r_scoot',name:'꼬마스쿠터',price:35,c:'#ff8fc0',hat:'antenna',veh:'🛵',desc:'스쿠터로 변신해요'},
+ {id:'r_red',name:'씽씽레드',price:45,c:'#ff4b3e',hat:'v',veh:'🏎️',desc:'빨간 경주차로 변신해요'},
+ {id:'r_taxi',name:'택시봇',price:55,c:'#ffd23b',hat:'sign',veh:'🚕',desc:'택시로 변신해요'},
+ {id:'r_police',name:'파랑경찰',price:70,c:'#3b7bff',c2:'#f2f4f8',hat:'siren',veh:'🚓',desc:'경찰차로 변신! 삐뽀삐뽀'},
+ {id:'r_tractor',name:'노랑트랙터',price:85,c:'#ffb21e',hat:'shovel',veh:'🚜',desc:'트랙터로 변신해 밭을 갈아요'},
+ {id:'r_ambul',name:'하얀구조대',price:100,c:'#f4f6fa',c2:'#ff5a5a',hat:'cross',veh:'🚑',desc:'구급차로 변신해 친구를 도와요'},
+ {id:'r_fire',name:'불꽃소방대',price:120,c:'#e8382f',hat:'ladder',veh:'🚒',desc:'소방차로 변신해 불을 꺼요'},
+ {id:'r_jeep',name:'튼튼지프',price:140,c:'#7a9a4a',hat:'horns',veh:'🚙',desc:'어디든 달리는 지프'},
+ {id:'r_van',name:'캠핑밴',price:160,c:'#6fd6c5',hat:'sign',veh:'🚐',desc:'캠핑카로 변신해요'},
+ {id:'r_bus',name:'초록버스',price:180,c:'#3cbf5c',hat:'antenna',veh:'🚌',desc:'버스로 변신! 모두 타세요'},
+ {id:'r_bike',name:'질주바이크',price:200,c:'#8c5bff',hat:'fin',veh:'🏍️',desc:'오토바이로 변신해요'},
+ {id:'r_boat',name:'물살보트',price:230,c:'#22b5d6',hat:'fin',veh:'🚤',desc:'보트로 변신해 바다를 달려요'},
+ {id:'r_truck',name:'덤프킹',price:270,c:'#ff7a1e',hat:'horns',veh:'🚚',desc:'트럭으로 변신! 힘이 세요'},
+ {id:'r_heli',name:'헬리콥',price:320,c:'#4caf50',hat:'rotor',veh:'🚁',desc:'헬리콥터로 변신해 날아요'},
+ {id:'r_train',name:'기차대장',price:380,c:'#c62828',c2:'#333a44',hat:'chimney',veh:'🚂',desc:'칙칙폭폭 기차로 변신'},
+ {id:'r_ufo',name:'UFO봇',price:450,c:'#9b6bff',hat:'antenna',veh:'🛸',desc:'비행접시로 변신해요'},
+ {id:'r_ktx',name:'번쩍고속',price:520,c:'#eef2f8',c2:'#2f6fd6',hat:'fin',veh:'🚄',desc:'고속열차로 변신! 엄청 빨라요'},
+ {id:'r_jet',name:'제트윙',price:620,c:'#9fd3ff',hat:'wings',veh:'✈️',desc:'비행기로 변신해 하늘을 날아요'},
+ {id:'r_rocket',name:'우주셔틀',price:750,c:'#f1f3f7',c2:'#ff7043',hat:'v',veh:'🚀',desc:'로켓으로 변신해 우주로!'},
+ {id:'r_gold',name:'황금대장',price:950,c:'#ffc229',hat:'crown',veh:'🏎️',desc:'모든 로봇의 대장, 전설의 로봇'}
+].map(r=>Object.assign(r,{type:'robot'}));
+/* ---------- pokemon (official pixel sprites, embedded for offline use) ---------- */
+const POKES=[
+ {id:'p1',name:'이상해씨',price:30,type:'poke',dex:1,evo:{to:'p2',cost:40},desc:'등에 단단한 씨앗을 지고 있어요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEdklEQVR42u1YLXTqSBi92YPIc+DAMTLrgns8ReXgwGWfgqpSl1YBClDv1LWraFW3asER96h6qQO1jUwddVTGZUU66WQyCYFH9+yy/c7hlIaZ5N5v7vcX4MM+7LCs0dL8Rkvzs67P/ZuAA0DDLAIA5tOVDwAvLy9K2j7lPUGZf+pST7qWFydgFrF0XiJrCFVxfewijUjuPYHT5pF8QTP4s3pcxH7StfwrgedMz/rlvx4zuX/U84KVfq3Amsxj3gcAQlWp1DIRKFIaavfZspSs4NOA/1Z34Nk2AKA9JuF1tkcmpywWA/f58tKnhh7+f/V1FCGim2bmFLdynPB757YLd7UGAEy/fMVk3Y6vF0hML55BqAoAuD52pYF8+DHQue1iOpqipL3m6W5Duo55l5l1/js6t929AW2PCa6PXV88hUQC1t0y0KihS0Gz30MtG3qEhAheJJjF+EBmUsokoeloCmro4GMhDXz4wFIBpFQIAfMf3rThEM3C9U6nkM/n/YOKgRgBz3UTdZ7k/aST2saS0iihampN+OlClgTeuX96k0ytvDVwvi+SBTPrjyIEdNP0We5mumWa3gTYXa3Dtcube4wNI/ytft4H/XYSJTUcolno4fKHngl4pjS6chw8Pq5Rv1uGQHlgMhmx7ENKBUxHUwDA94mN+cUcTT/w7mwwQP28D0JpDMDZ+aegUrdW+4mBg2/mklJomlUqlZ0BbqoDOb6/GRsG0DyF3emgenWVqnn+OikVYN0t8X0SNGsF1waUCiZKALzpLzAbDHD68BC5h1qthrL648baSUY50VOTJ4/NG9IYkBFiAT9/8sJ5pXmyObWWNI1LlzRGgk1lvIlN3WHFQPtxBgoER3/Z3rmPmSiVyAksFouYfABAJUQoWsEphDNEBkkp/ADj2TYaP2737iWW/13LCoFmC+CopGQzQYQAoRROrwe1WgX9dhIBwFfT5c099FYt9eHLm/twoGGTmDYcRloW8QQYQZ4ku+bZ9mEONIo4CxNKYXc6YQoEAOuvwUZPMy8zW6/XqJydSbXOPCtKiT8BUWquZUnnc0U20PMbPddF92K+tWdG5pEUeBL4NBmlkZC+ceCHBqZbzw3ekHUv5jgqqyhQLV5xPxUSPe70ehDvKWvlk0hvRUBGJumhiZmHAyzbL4JNkpR4zen1DriQyYz1K6JHN9mmE1s5Dgh3Ap5tA0LQZqkdGwkQSqHVytC4AufcP2UqSmwNqyn8QEMohWtZ0hqx1xN4OD1VPNP0mV61Wvm1qL0VGs+2YwB4/bJCyIohT2TvQ/3BDzQyiUESI2q1GuuH0oZ72X3FLCRmoMwEVEJiD5fJgb/5Z0r9LJJhe5xezyftdphaPdcFoTSsP0n1IRMBFgcAoLdqW3tTtlb0plqtYmwYqPf7by8C+n3MBkEbU+/3/wfNXJIVKfVXs1kwBtbrWM1mKNXr4Ftw0TtFSn0+fWq1ckRKsj3ie0+Z1Ha2fD7vJ31khH3f94uU+vx3ZmlA3+UEdiX8bt78sA/bn/0NsB2BAmPXdhUAAAAASUVORK5CYII='},
+ {id:'p2',name:'이상해풀',price:70,type:'poke',dex:2,evoOnly:true,evo:{to:'p3',cost:80},desc:'등에 봉오리가 맺혔어요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFLElEQVR42u1YMWjjVhj+lGZIoIGn4SAaDk5DBqW0oCsULE9JoIO6yYUDt3AlGb0UEk/J0FJnynmrtkum1lPtoXAaWpKbLE9Fw5FoaEFDDhRowG+Lh8LrYN7Lsywpcqpcb/C/xNZ7eu/7vv/7//ccYB7zmMc8smLfNNi+abDk5zJDKXtB9stP7ML10KEBAKBOTKxbOmAa4w2//LrUPRceQvl1S0fLdtDa3wcAHHg9IAiBIETZWXgQAlxtHnViQnVdAEDLdkolUVo6zzfqbL1hTw8EIQ68HurERDXwMGw0bjc/PFTezwwkomU76NAADV0rfe2FsrrNuqWnqp+0Eo8LPwIhhL1fGZABJ8DzLLyXbfR8o85498mLCz+aetahAQ6D8N44Fu/7IrErt+m/uQWYJJEGusxYzAJFvYGSBZyPNY4sAEC16QMA+jf6gwPOJGDuOwwA7PpYQc/UGAAEhz1FBt84suACzNnW4XXGYGUi/Rv93RMghDAOnEcUxOMOc77LAMCtHkM3NXidCLqpIQhGYi4nAj9Epz8mE4cxeifRBKEODSY60Sw2zXLEIgBQShW36TPd1EQGuKpu00fjyEKjvwO36UM3c3q5ZSAO4wly1eWocFbSAAscQCqZiRowzSXEYQzNuAXZOLImFI6ATBJyZqIgBvwQzksb1ZN0ErwDEbvC4IfQTQ2muQQA6AGMg5eJcDKchMIt5Ly0EQQjYR1n+3ZDzdDGFmps3turnBAsQ5CN3LOJNQX4k0jM4c+5qF4nQhTEmCDASciL88VkO0RBnKo+Jz3LGAfPx+VwtvUJF6TF4UdtZcJClFKFAIxvJFtB3jwLkG5qqXOngHPAljExzgWTgXudSNQkr8Xck5gQwnhKZWV4usX3FCsl588ybppLQjDZLkngbvV4bEE/BKVUufMqQewK4+Dt0y4MbRUA0P6qKebYL3ZhaKsI4ysY2iqOez3Q7gAIfNinXTHPH/igB+1M8pwU/yy3dbd6LFySfPeDPAKjP99+P1oh3+HyGmvPn+HX33/DU8OAan2Cv1eApfXHuHx7iaeGgUcrHwIAlomKtc8trD1/JoC/+eZbLG1aGJ0NoH423Y1UbWWsvLaIEZYRBTGur//B2scq3KYPPH4E+uYv5V53IeoNFEII8wc+dhxHgCoa9KCd2ZVkK/VOogmrBt5AiVzC0lS/13Wagy/6HAC8vXbmWLKu4IeI3DNQShUO+i7wha/T9T9OGQBRA8kI46vU5/7AH9cDAFKrgHYH4788K6YFUqtMZ607AH3tFcI2EwFOIoyvhI2sipX7bp7dZHLiNlKx4O21CxOY+ReZDL7s4GLYL3ZBNmxWSgb4Qrs/H6VaxR/4QjW5tRbNQl4WO59uKeVkIPAzfb7jOGPwgY8+CIZnr6aK9y6bZYpX4Ef/wl3qJ9WcRdmikbZOXgebOQPD4TB1E6tiIYyv0AeZJJ7SWfKKOEmiKPhiNUAIs0+7wuv/VdmkAN5WDaS1K1qsTI633LzzIPckfvLjD4x2B/D22kizkujzgQQ0o7fn1UQS/CxZVPLAyxtlpTWpWtZz/l1eU3SwrVou8bwsLBZViaeTtLKLOutUTXuetBd97SmkVmF5dVI4A3L3SfMxPWjnXgNkUMnzJM2K3lZt/IOKEDYcDqGqKmBaooXn1YCSBn549grq5hfpFpEWTOvTeZvxhpAGXp7DyRS5zKVaSFVVDIdDQSLrglVkg6JnSnLNWdZ+J0EIYYQQRjZsxhhjZfxr/X8lgnnMYx6lxL82wNbj1EaBjQAAAABJRU5ErkJggg=='},
+ {id:'p3',name:'이상해꽃',price:150,type:'poke',dex:3,evoOnly:true,desc:'등에 커다란 꽃이 활짝 피었어요',url:'data:image/png;base64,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'},
+ {id:'p4',name:'파이리',price:30,type:'poke',dex:4,evo:{to:'p5',cost:40},desc:'꼬리 불꽃이 기분을 알려 줘요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEKklEQVR42u1ZLXDbMBT+0gtwh2Q2lxkqLGUeq+HKEpYO7cICl6F0aC1KB8N6Q2tZCgs9NrMErWY1q8dsVjMNOErkHym2k6U/N93t1pNt5fve+97TexLwwkejzkf3HYsBwNRzl3OfvXpr7ZQAB27aWu7ZxeTnkxBpVAFvfqLA3Fe+p5/OEUXRzkjsVQIPAG3zWcXA3rYXDM/aIISwZ0HgvmOx+47FTFtbSadAQr4TvxAPSMBng3pm0515YQ8vfDRVD1tBBwBw59wUpk5x7F+9T941bp6PhEiHgnSocgHT1pbgs5vbk3sgGB4nf0y+KRd5/DWEruvQRj+A788oiHVdh67rpRaK6QiG+W4roB4ssI0JjClYTEeI6WjtIhetxlJqXWpthQT7rbGNJfR44XGlS9MoAAwHR+g654C7+yxUPo0uwBdtWnxuGwH8YIGRwZaKuTFNtDgcHEnf8Z14CZzL59DxlAUdX7eocn2wwIzLJGU/zhPDvPkgx6kkIO6m4Vm7sHw+DwjCMITfXQVwlgAHzEeXWlKS3AP77dW+E/RjHLjFWJsq64g/oJ/OUyDulttDlAIPACMjAowV6KwH19VO+20NQT8G9wQZQBpfjSKrz2ya0/N5QDCzaU7romz4c9WuLYLPeiGbPjkBlRekBLIgfCfGoeOl5CTOcfDiDi2zOP8mKyFOgAyAaJIm8jiPEU2QI9EsAq+qMnnXlZ0rW2KvC3Bu9QhxygP7bQ0R4nISUgGrO2RWXxfAqdKmQEa5IOY/cOh4TGblqeeiSy1ovVV7GV/7uXfE+KnSJ/P0KRLhc6+uHyhllayspp6Lk6+9fEG38AKPHR4rVazPZRRNFumTK2MR1GslVDREWY2MCF1qwaD504mgBxh/go0seuCi8YAkG03Ok7kTUgy+soQ4EVH7qQySITWzaa3++MBF4yrKz1WuRqWpjpY7G1qmYaeeN4aXHxMpHt8AiJ4uiGufFc39tSeBlQiMKVhR8Kbi4K2xMeExBVNVwBtJaJ18DGoCNQM5W76XOTBrVl28zCgqQ8KzNvTTOcumVHFd0epinaVKw80qLvWdGIHnK70QeHLNzmy6TMWyUpuD13om4HjblZBpa/Cv/STfZ0hw4PG1Ly2nTVsDnHTjL3qLA9d6QKt/W2oDbJbZgYeDdqrGOYGptLRqLLyQqq+41vn+UhZ8rTQ6HByh1b+tBV4WlInVq4OvvZHNbIpW/xZ3l+9zz6aeiy6swoYoC1oc3ChVb3eaZUoH/XTOxC5MJAGgkEjZO4OrL9eL36p3t1b6I7FbkzUrYlMvO6E7dDyIWWjTS8HXfT9Qt038HAGAy2Re2OZVbHNT+aiCbl0g//OzUUIII4SwMAwx9VyY01+lTxc4YBG0aWs7vT/LERH/VfmOMcbGFKn/t0WisSsDVJHe//GSxl9Uhjwaks/tnQAAAABJRU5ErkJggg=='},
+ {id:'p5',name:'리자드',price:70,type:'poke',dex:5,evoOnly:true,evo:{to:'p6',cost:90},desc:'발톱이 날카로워졌어요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEWElEQVR42u1Zr5fiVhT+HmdF5YtrXFgXCaOC28UNo6aOE1Uk6ypnZPkPgitV6ah2FeCYcUQN4xrXQW1kItfdivAeL78ThoFpz9xzOBDOJfnu7+9dgHd5l7cljsHplM/7cKwbPVoWAUBX1wCs6cs2YqcwgB3qYUs35Xcx6Fi0+zWi6DTgG0VAAB+PhsDTNldnE4QnBV87Ao7BadztlepMN2vcRji5Aa3G4DtGAvQmCAEAVQaezQCRGgKwuJ5u1jAcF17gS71f+ekNaJxCMlUuQ9AfO4WfBmcr4soHPVoWqV0GANgPC/ClhpVpvu0u5BicupedTNeh7wPgc68w1Y4t9I9J7KPPGtfAuNsDnrbQ7teFOtp9XMgC/Gt4n330GbmgxilE15eketcLfNxGSR2RRgDQ9/2Tt9HSFNLu1xKgF/iwdBMr/fXA0CcQe2jGDiqVOY8nsOrpPDmH9w/iQqphx0gfckHM3uOgT/tcZw+Qua/qNB5kdWRlmjJajTxYAD5xPcsa/SID0t4XNXLoJE4DTxuo1kW6G7FDQOvOL/H75PfcWeAFPuqcB8gFpb2bAPcAlmecalCrKfi+v+c+wc3PGd2ursHSzfons5HyeWbGr5LIpLtUqwp4XroU0WmVndYxIlGYAvjIL41IrS4kyJtKDYTn/179ltEXqbQJQqm3Mk10da00pcgFobcDvt4Bn+2i0ksaVDQfWoUUQiFpTVpkFEUsiiImDBEplSs95fvZ7npm1gafa0A67AI855zyvJ8mcqKVqgZ3da26xY6UKCgRqZrMLTXfHYOTpZuSnNWlxpthJ38edAx5gqs1J2Y7r699lHWnwggYjru/V6eTUCzzfvD8XEhBKkXJ/ekzR97gqqQSnHMKwzgFNC3O+zAMoWmajMC3xz8pH/yTNED/+lxs5M0NbNtORFSdAwL8uB2Vdp3CCCwWCwleXL+EnPV9PxHFwWAA13WzbXRUv2UWGhBFEbNtG8PhUD7Etu3KH6vez50N02nGiLxZIL0/GjYCn5kDnHNyXRdXV1csPRMWFofebhfmvEgh0fvVtBkOY2B3d3eJqKrLAvZ1eVC0WV7xiYc4BiexiVtY5UxtO10mdkNiqK1ME33fT9SU3PLt9DdBiAvPO8iAD3mDSA40ZY24nS5hjC9rgRe9f4X9oNI0LWarfO91ESl1t3S0A43gQGIaC0qQZ8TguxIdZYMhohB+7uVuLuqy1hdt5tSNg6WbsCfLYuWSpa96HwAIrts4xgq+VcZpik5eGSOetgnwYgUpaiDRua7bCK7b5Y441pnYMTjdRtkDfbrg1O3ddLOW5K3v+3Bv9ilnT5ZHP/jX2gulN25pdlp0ZlAPP6+19GqVHWTUjlJFodNg1VWMoNivsVYpL+K/Fhj/aMhucuF57MLzMmDSHetN7IXSbLLMg/P5nPTJJEPetl/ss/xr03wtQkTz+Zwcg8t3IqJD9kRnEQFU1M5/Bvi7vMv/QP4FbT+TfGxwdVAAAAAASUVORK5CYII='},
+ {id:'p6',name:'리자몽',price:160,type:'poke',dex:6,evoOnly:true,desc:'하늘을 나는 불꽃 용이에요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFN0lEQVR42u1ZLXDjRhT+1nPAYZGREiaoY2uzOyRDT9DCpCgHFXisFdLRg4EJasMqlAmMUI7phHqCKkqEbKM2bAviVVarXWmtONPJtDujsSPr533vfe99722A/xdwH+zzf+vdZNfGH6Zr8iaj8Nev+/w+eDreVATedCRi6nIZAP/j6TBFY3l9zOV7drFGQ2/MWMDDeN4493DWfU95+YCQOchYwGUnyMerUUg8PMorElOXh8zBebJClFdE5AAA7NFnIPufgPVFg058Gfu97ypzF7MktbLtna3hIXOw+ay9JIwXa482792jwLrtMA4Ak6gAAIwD1rjg5/U3hAxYUp/bgOlFuYx9Y1gnUUHkHNj/1AbxcNZMaBG9w9tmJNzpMx2r77e4nxcAfXrY5OiKDMqBZezzw1sf8jGJCpS5q71+ffH8/e+8bbwEvGG4bLw4N12HOPz6COR5I2esAMTU5cJ4dY0Dho8rp1WFVEMV7g9a7nSOMnfh0Wr7KqQz3uRFGcSXn8ZYJQe4WI+tjKy+33b+Lpy18zIqJ7a8RGLrftuV5vQCWHj9pU6tHvI6T1Yoc1fL3SHAytw12jTqQ3rnrHDnrFqlTtBM55kor8hNWdSCJ4kUL3O3Bd6GRqY8GKnquvD8mnfC0EbPMy8QMgePaVJHS+dpGcTC88V1vZzelkYjm6SZJWkLkPCiMFIIlA7ELEnrZwxdJhoRNQIyAEGdWZIipi7U9mEcMK65luiEsMxdfFw5cKdzI2VUMVPXnbMSjiDaVuKmLHC3odBjmsDb9C1L6sPUPggqiWuRgIsXxNTlm1YA48BvGNrF+z+/nhEp0ty6F9oYx7H/AaamK6Yuj/KqzgfMfVW9IZJ1lqRYeL6xYskRHgdMC+oxTUgXCLJt/yNzEkCnSgrBUwE8pgmRaSvnWsaCFg0FAB2FuoWM0pbB266+9llO7owF2mojaGrbTvPau8gxiQpwzoEv71sX3pQFoqTOCS4MUKNyPy8aIhcpLJglaX2vJKRcyjeiq3Jd7TTPWAC5jnu0wnmyqtVUVCOdBvTRSjxHLggxdblaJm/KolHxNpEgvQBEz65y/mCV42I9xsLzcVMWRnnvA2CavnQgBOczFnDdYDOybdIEV0UFUj21jfd1nWyH+m43UqoJtHlZi4NRXjUi0Wd4mbuNqG2mOZ4xt1HGF16zAi48H1FeGcdKFQAPmVMPEc4vP4CIEINHyCxJn0ruyYf2k39LWrQKqQOgwgI+orySE5d3jbcb7SE23SiZRAWZJSkmUQFCCImpyzMWcM45LtZjhMyRSx/HiaGtPmEw/SZaEzVqMXW5fE5872rv33UJnFxhCGknv80WCU5YIxqTqGjc59EKGQJ4tOLyOVvdGW0jMhkLmkl8wgZ3lmoiq3/bVrK+kZJIYIgi4/a7aBJQ4X3xKTRBB7IW1NOD4TPxLEnFYNLoMq3oYwAhRFF4XS7DsuF1dI6udrc7nbGgTrTzZIXw90/21Pn8TUuNLr57pwfDN7asVPZHOfxegxgqxr9sb9RqW0WAeO+1L7IEKITRo5W8pdjLkq0A6Ibq8vIBsyTF8vq419iuXbbNHIDl6bGV4TvZ2BLczVjQG2rbuWLDd+vcHA0xWlcphoIYOii9qAqZklDqVzgALK+PcR49zblhPMfk6Ary4GIq268KQJ2+1L69L29MQ5CoUvL/HF4NwOnpKb+8vERMm5tN23jPNMlJ7furAeAAkGUZptOptsl7CRVNkdz14soxlIY8yzLRrtefeEtLGJxlmTD+bQH4z69/ABIZF28h8+MqAAAAAElFTkSuQmCC'},
+ {id:'p7',name:'꼬부기',price:30,type:'poke',dex:7,evo:{to:'p8',cost:40},desc:'등딱지 속에서 물을 뿜어요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEqElEQVR42u1ZO5TaRhS9yqFIKTqrpJzthCuvq4VO6UgqhcpsB93QESpCZavzdiyVQhXTRR3eauPKqNvprFLuUOlOKcQMo0ESiAXi3WTO2XPEb8597913351Z4Ikv7dAf2hM3Vt/zWQAAYM5QO1cAlUOB25a19ZlJkgCmQHyuQH74T1HInrixmnkWBLnfn869k1NqLwoROsqkTRF4AHjTsgSlThVEZR/wHEgZ8GogpwqiVBMXgfYZg0nI2Xugsiv7JqkVbuAztlYgIp7567RC1QA6OnoVdqoQcdqFn5uECPBev4eBSTAw08Hw5/DW+V9GSwfw20MMn7FURrOW1+8BAF43m2Iq7/O7kwfw+0U5ylIjwkW9/n00MQA4oY7BHuqyWq1QrVa/HwoROorf0i7chy97baRWapd6ndxK6Loeuw9fwIJgSyqL9L6I816/hyiKtLMEwIMwOhRZk7gIvM+CrQrI4O2JG3PrLYbkgfPh+bhR7vNn123Nnrjx7Lqt8Srw7wz+WohMqxkU+3jDJKPU3TrsMGeo2RM3linIq3YovTTVcb5pWQIgn5zWu/cpradGBKu13QfenGWC9/o9WO/ep3qHW22T1B7VGxWefXlzYQ/WPObAeSBw2gJsiscScDkBRodmgj/aHEiajmT6HAAw19QZ/9SE0aGAkuGsibzoGvhxsf6dz3Il9rHKVOEKwM+xJqnlyiSvgJxddT1MNorVnHmpg80umT2KjO6y0DQYwzBNGETf+ixk0Qb8JyIyzRMig+eVeuxcePIyuuWFmDPUsFYktRI0GCdNmZH95exOrWUubbx+Dy0jqdY0yj+D7zPodk5imfs0GKPepVjebPNfpdVydof2NzuzaT/YG9R/3AFTluCQpVyd8HyOlHKjnJ80GMcAUO9SAEDdvkLIIhiXjQxbuhSPi1dJ5i+uNwHfLxb4evsy9/hapIZZR9LDeqBa7PdDFsEwzZQytYwI92tZLQM+74x90iYOfT+zT7LWPNQFxdRemc691NAzSQ26rseyvSl1rbK8cVC3r4BqPQGpUmi1xHJ2l3xHWb8qb/08SwJsGRG+ZfA9dTE293Id8fOT0aJV71KEf39E6DuiIjLXQ99PK9OaRiGLoFcJvt6+xIvOZ7y4aOGDPRcqpLpWVb65wTxKBYzLxkaNuhTGZUP81e0rGKaZMROQBvtqkOqBVP9IFoXfaqiWW57eOwNI/SNDkkg587I6GUQXQYQsQsgi9CMLTm2AT9YIv8y8o1JI2wVelq+G1xYNGrIooYgqqaul8ET9yNqSQN6kf9qWuEcSNl3xSfL7ea5V2xc8D4BnnvM9sxJr8HnaLStNkXHkgRSZvlJN/NFy0fDaKeBy48rB5J0xVK6bOdnfBfz5y2heBp3aAMRpo7POdr6MFt/mGR16UMZLXWypB3FZi/m1e2dkZ1qJ5k0omjBvj6MdKfOcqNfvxVA4Kh/gvX4PGM5S96hqFf/VSczLXKQQQyZXUTmd3DpxVqOe7XKXG6jkrn/TE/ueZ/nUVHmuXhTI7vKoS7Wu6usy+7y9/xzbEzfmz4SOYkJH8aF7Pr+70VMvnuUoijQ548e+bn9y6x/Rwp/89gcMdgAAAABJRU5ErkJggg=='},
+ {id:'p8',name:'어니부기',price:70,type:'poke',dex:8,evoOnly:true,evo:{to:'p9',cost:80},desc:'꼬리가 북실북실해졌어요',url:'data:image/png;base64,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'},
+ {id:'p9',name:'거북왕',price:150,type:'poke',dex:9,evoOnly:true,desc:'등껍질에서 물대포를 쏴요',url:'data:image/png;base64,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'},
+ {id:'p25',name:'피카츄',price:40,type:'poke',dex:25,evo:{to:'p26',cost:55},desc:'볼에서 찌릿찌릿 전기가 나요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEHUlEQVR42u1ZLXDbSBT+1nNADcoxTZAdpmNymQ9Fxxq20MeUsAoapizQx1TmGHUClzXMLktRbHZitpFHrEGK2B6QVlnJa/27Tdp7M56xJM/q+957+763z8AvYPwlg+sUgTcM40WT6Lz29ChF4CVHoVMifV5/BADANrXXSUDXe3hwn1p5mWEYXP60seZvReA/X/0LAHDHOjDy+XQZkqqg5fWyaep5HgCQg0RAgK9rEwr+4D7hYWbgYWYoHXTQCBSBy967ZJEnxbOhS3PX+PLlrpH3iwgQZ+Rzd6wnNwa9EIMeuGUBPftTcv/pkQEALIvx+VwN/MM/JoCvrYIvXMA2tYSA720ApIHLJkjss/O/Qxl47rtFBEVEa6fQdBkSjHx+dRFCpxRvjmkt8EcnrLTTJhT8OYKMF5EgZXK9KJfhLXD0VxShYNYFjH4UNcZw6qB0qqjedeuw3Eh0ilLIsmIPeov96XH9BziP9vRb581zlaG0NPiVW8JRdYTs1EECLq+aEEJwdvau1kZcueAx2R0bulRZ8UoTODt7B0JIkhbO+R18ls75YNZNiFRR7ZULnge+sQ4MeiG+emtMpPXdzwovG30E235y+Tj6BgA4Hv8O29SU6j2hzYAXbmLb1LgKrHN+h0EvhGUlOZ4yAR4A1vce/tz4O+8pVRgytm8z50bgcfQNxxdrwOjDZwzXNxoGvRDD991k0UjAYjLeAuv7sHlVayuF1vcezAsN8BbQjS7ccWaDxUREKS1t3iLZUy/uSGneaMrvifcFaW9RmvTRyX4tKFZF2cs1LBY4UriWIiKSgpPaSgyAizJZ7xTTF0CI3FvlkK3U5HXKgmjDpsuQOCNfCVxEqmqH2qniycpEFL/Pkrj9WA94/U2cQ0S03EVkZRLD913YpsYPVoVWblpMdojEH9/bRFqgAK6YaPCri/C7lNGU3FtWvZfEii68zFcuoBvPhcEd67WjUCmFdErTUZAio+xrMnXeNjUuIirSzfc2cEY+psvwMCmU7TyrqG2yJ2Ii2bRxRj6ubzTEzd5hNvF8nr7OptGtw5SH+NuPm52oxKez5Pt0GZKqc6bGVSibRpdsN0opUrH3hRieOpFT4ha98XSO5CrwlqYA+YxBNTY5OmEItnueS/tAEisuzhiXrJrylu5G5UPM0H32uipdgm3+86xjJu1103uZc3m6UHcTw+inIiDEa9ALhecbD7dIYQNXh4QCfJOGrdlsVAaRRyb7uxwSbYEvHO81PQvsnKcjwSJtrkkOdg5QNHpVpnRtEEjqtExEqKssSqJh23dYORT4wrGKkP+sGufUbm6b0eRCqPZ83rzWVzbb1HiwpXxCwYMt5SsXPCbEy6qnbWo8mHV5MOvyeDT43f+mTQDXbHV5LFo82NIfQqBtR/xvP6X9B5yZ/MqiaIjfAAAAAElFTkSuQmCC'},
+ {id:'p26',name:'라이츄',price:95,type:'poke',dex:26,evoOnly:true,desc:'꼬리로 전기를 모아요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFHElEQVR42u1ZLVDjWhT+soNIUeGpVAaXWRVc6wKuzxVUuqqsWuooarsKVtE6+hTUEdWprCtxreOqN3FEJuoRBXH3iduEND8lSVP2zbw9MwzQ3rbfOef7zs8t8Nv+R6bJMtVkmZb5njsfBRwAlJoNsqiW+t7ctoErNRsA4FgSBgYp/fN2Pgp80axFTTdNbusOJIEfGCQzzZjZwXPdlgsAaHXkX6OBLPYGHIHj/d6b09wRAJhcqgPXbYFejNzSOWo7nh9hAKAAUBdFdAyDW41+NOIEkDT2/6kJIFk/Oz74bq8BYFqKE3VRRGdk4kZVcXvpJJxw0D5jlPn6A6iKfEC1fu8NOCwd/XsBAyMd06dt0KFjGKD//I2OYeR6nShZqw9IGrq9Bs5VhWZygGWhuJ2rCqVPGn0Zy3h9OMHLWE48VzkcY/fExO6JCd00Y2IFgNafBNy+znH7OjcwCHfdFmimDKQdzGJn9fhjX38kNJ8/Pgd/v4zloEL17wW0OjK4fT1WLj+kD0inLOKLCY9ak4n39jL9/NN3BYCHp+8K9n8SwACAVb779LkYJYuYC0fep1D/aooiYqZPGn19ZNF0CA/rjtHjbk+CbpoBpSoHSvAa/8z+T1JoMkjMQLfl4mKUv2v64KN2+mwBspz7/bLQiIvyv9trBOXLzwKdgXavlMRZJtx1j6sSRMWLaSBKo8qBAlg6y8ADy8ZwHq9CWVgQL6OWHpSvLIKuijwA4MCTMJ0LseeTNBDN1HQuxMBnnZ/iFJK0IDrdFgAIFHDZBySU9YFBOM2R6XETMO3stHt9luEQHtO5gPaZA6CKxYTHI2/lGv5iKaIzpEadO0oXmSbL9KrJshGlUR5zCI/hPBj+ClCooPkNSVQ8uHsaKodjVA7HcPe0XOBDk2umihRzoHulrO2067IpKh4qh2NUleabRpRm4EwW8L2Jl6uc5mpkaTrwzd3TUClAGV/Ic8fJ3IFTMzAwCJeWhW7LXZuFcOTTHEyzRt1dmYsKO+A7kUatfo8kOpHltqGqNGNObCL4XCIOr4SxsXe5A2SxdVm6UdVg6dnYgTCN+vfCirDCY68f/WbvcKNIJjXBjUTMaKTQfo8sGwvx+wClM1aRBgbhblSVts8cuBuW4UadvcMNVDxKjI6j0V/B8+32Nywf43LdCy2BRs9SOmNZujzzAoG+J2IAeOh8CUbtpGoUmkxjn1mrqVgsjJXHN91/aXjreq/Wp4FfTHiYthBeSVNxtdvf6DIzXBmdOFcAwiDDluTUOlvSiW5tqU+zueOs1UCj7q49k6SBjR3YPTHhEJ5tYIMvGB53YJNJoW4cnqnWZjJ0pvSbuUbdhfCs4/VBD5qW8KwHIB3CrzSvMPjexENIqMl0q6m0MIffE/RMWx1B7ggDeqowkJLEQPpjd9h6Ey+Ifq2mMnEv3sTsAy+7CsUamg/WtyM9vifPNAXScmexrJVzXLhkxqpVBHzpDiRlIgJsZW4KO5twjmapelv5giO8nVlWshOh+YfKVRemLfhXkbkwbeV6/fYScMiKDrj3RggUHEY+lRn167ZAX8aMHn6leW9BERUPouKh1vT8K3h8aAY0WaZVkQ9G7OHUTrwfyjRqizxgguah0cYZUGo2bMeDY0nBN5DDOZtvQkNZqg2nNruJmNqJe0aps0xa1TlXlejiw2XNXvSrpYuRu72lPi0IA4PQokFxLAmiZAW/f5WIudBPLhsYJLiJyxv9rfWBvBT8j+H5bbnsX3msXKGCE12MAAAAAElFTkSuQmCC'},
+ {id:'p133',name:'이브이',price:45,type:'poke',dex:133,evo:{to:'p700',cost:75},desc:'어떤 모습으로도 자랄 수 있어요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAD/0lEQVR42u1Zr3PiQBR+YfgjAAUSTq0FV9zKtYfK4MAhO1WduMMVl6KovMi41hV5qyCSqIb/Yk8kL2xINtmEQK/TezMZZihJv+/9+Pa9F4DvbBuTis/G0Kh644JSQYbh55cjsKBUkNa/kQWNS27+MXXBZJ8bhUYd3l+67teLwGTtfv0UqlPNqipas+wNh2APAANgpAsO94FvL5dgMgzr6SYEGBnAZO0CI11gpFsZOBnWE71m1Rsd7sPGpFgLhi54BM63pzramPS2BDB9yioXGSaBI/gyTrjYGOkKAMCiE0XAd3Z4Rb8VjHRFmWdcTYX4MUVKeV5ggVapmdoJMBIqkMkAdjYFRrricTYA9DCCN1lSXc7B15U6lSLwOBvE8snIAABCMlExCrnVyFOyOvK+1APQs6l02p5kce0AmOz0nUwC1aYIPPZWS9c1aiOgAp9nD6t9IkqS+hgq0Iv7kGRnNNfC17yWWj2s9jFwh+9RdjOBU0ag328DAIDnBRBseb0pJB9A2iq1DZXqEOzB4b6hiip6XDZd75cqYkyHMkZaoDzwVOCvokIO38PvP4dSJPIihmmjso/3J9A94DQJ+GAYhtKbfKsfofOcv9lBlneKYoRkydRtsz0vuCgKDQ3gYmdTcLgPC0pzI6Tb1KHKoOIgCRWZWiKwsynknQNyhND7/Kj25Llcvj27KfnUiUJDI/+NGNA2v71W9fUf70+pZYAMNkv3355drYhoqxAqi0xi7Zx6o51NE3/nx9Opiies7iIAgescaIUn8at9L8LGzIKNGYJE4HJKVZ2Ni1LropP41b4Xd5RAcDiC5wXgOhxwslIBxzlB9r7nBbFsLi0Xymz1ihq/pg74di/6jwyg32/D0lKnQpbG9/tt8LwAxlNLqWRFQ9PFzZznBXBHw9Pzl22GOXo4Kn+bRUIGVhQFHfCFRYzeDw7HGLxs7V4rjo6sGOhxmVBnNE94nx+zQcrfRytLoxKB8dQylpYb53+etXutFOgsy9qhImAVoYsiEG7hLrdxpGBlTMf7hQQc7hvz+S9YrV6gKNVUNdAZzWPwG5MWbrLLvnfQHikZ6YrZ7GeiGM+BLigFykihxydrN1EPpHUq7LLDvrYKOdw3YPWSIiGDJ61kujj8NFZqaH2lRUOVtYb4eH+KvY/gD0EarIpARktReb1Sei+0MSl0RnMYTy3wvEA5J0zWLvTagzxlMaTrtoutjRkuscZTK57SHO4DGSbbjEOwTxVl3YvcUgTOd6CR942l6yYiQYYQvT8YwLWtzEgpZEDRrsdAUtF+NDGlYRuOn9dYoxtVCJwtqsTOpqkhX9H71/4OoOwDhTSB4b0C54SzfehtXljUYfjCQrr+27exv8dqSygQplFgAAAAAElFTkSuQmCC'},
+ {id:'p700',name:'님피아',price:120,type:'poke',dex:700,evoOnly:true,desc:'리본으로 감싸 주는 다정한 친구',url:'data:image/png;base64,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'},
+ {id:'p39',name:'푸린',price:50,type:'poke',dex:39,desc:'노래를 부르면 모두 잠들어요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADoElEQVR42uVYK3SjQBS97KmopJJVy7pG1gVJZF1liAO1iUvdsqqtS1yyKrgSWbdykY2LbCRVRQZZxwoYAsMMzKS0Z5M+xRl+97133xc4cFH+V2D36reEPhvEzxW8Xw7dAydtfehlfJPw7n2d/lJkLW799asP9ayE9oLSFnCtb5ZvhGF+Ga1CBJ5XoUMRNAvw8G73zrxv4swZIY5jpRUPcIEzROvqMGFD6+q7Q8dNrMUt953hnYdl8FBSoDUKvYxvEhHgtBIlinDAE6sXwdfJcQXxWwORxX+Zd4bLQNjyJQVIMNXR4gVIACDwvAodRCRahY3vFXkuqsgJbYUzZwQA2C5mbA578pb3HRd1AVunBI3j+AtZ37zCMnjIPdE3r1Kr6LqU5X3Hbcw4op4g36NrQK5AXt0cN5lnPyMcXAYP7BxcE6i+42KEuNH9MkqMEL+hDui6cKASebLHlXgi94tV2bRtZp0QlYOPAYXVVFmLWwyXwc6NlAf8ntXI62gVouNNcw9EqxAY27uspmnpc1GUHkzr0zOrD6ql0Pynzf3YCDEsyRqAsY2OU27YTs8NRBMjfWZsI5rK1xiF19rm3MwCKco8QoRYl1UzaO77jouRMcT2zzUAYL0FeoNJrgQArMc6go5R61nhbnQQPyv3npcAgNU3U/CZ+y+mIV43j5hBzYOQAOYpRGS9rZ69bh4zShnCCeKTTWRhCG3iQrtOLRVNDKy3Bjbf53n623bF8v3l3WPJ6qfnRn4ta/k3DzQjY5hSSKBJM20b2JSDtwI0ivKa8K4z8dnlRPonWlfHE0J0iLV/ZEB/e3haWNw02mT9z7mVoHkrmreJFwAgGFzsbkxfud/RunreFPLopYgM7cU02lmfAgBmGYi6vE1+vk83ymsQ99pKaH0T0TRtwGZZI1YE5TsuTLu8dSBnbYm1uAUcFwOqKz2+Zq5xbcKZA+jlVRu04VGpuJ07aQQfhmk32rBp0Lo6rK48aDpVEiOIDkRKk+X9nlXhd1vSlOeLDSMROoiVyizA2FESJd4yOckWKFoJ1ixwnEGsqmplOzeDyk2JIh6RsThtfZ7lGwsZa8ipq4htiwh4KQU+SpEmzh9/DIiIqqpJcaRsQwLPY/Y670KhImhSeGQVIVShDSFLodaCmFV06qQus8kE8ecYaGja7GstKpCS2pritRgDLAWKlJEGz1qgMQoib524VwzQFXpf0LzYYrXgrSrwEbKPkQ4+iA9e/gEeDucfJaw4ogAAAABJRU5ErkJggg=='},
+ {id:'p54',name:'고라파덕',price:55,type:'poke',dex:54,evo:{to:'p55',cost:55},desc:'머리가 아프면 염력이 터져요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADjklEQVR42u1ZLXDbMBh97hVkzGYrDA1r2FKWMZd5zCkbTFhhzOqg3VgCw5qwGnViMavHMlbYwA3NZivTgCdb9vwjKY7T3vXd+SL5Yt9734++TzLwBjFMp1Oq6zotm6vi5FiCFovF6/KAruuJxZuy/tEENElea1sEG4/H4ySUoijSWhUwt3U6WUca+2X3qp6ZrCONCYiidMzmqgJOVchb5hCATy1zCIf4FADG00HNkwEFAIekntiHuLIABocADvERPvwjbtjZP4TrzDQVGCQeaT0HmPV7E454EfkSEZlldBY0IkLbm3yZiAryvAiHtJADadzH2O06ybjbfRYmXOikhwGMi4C6JpTEaDLkexMf29shupd3qZhvn1IRBeDFMsHM8nlPGheBtADpJGbkDcNAGIboXt6VitjtOhmxTDCz/L7ka3uhfOhkXB+GlS/myRuGkTGAaQ+xmAWNFEfpZo5ZkJ+v1h7cGYE7I8JiHfJ/Lqi0GNIh1ImyIlZrD858k8zdyUc4UxPd7nMcWgUh1Imaa0+kBDzO42X0cT7EkngAgJFtpeSCBUa2BXfm4bNpoVPgsSrybEWSyYWTuv7FI37m3rUZYUliq49sC93BOCG/Wseirt0vWBIPS+JhtfbQiZBcTUPYA8zifLjkyY9sC+97H/BO78OZb/An2uLX43f0rmKvHQJCrrqxQXniomAC+jkBpdVcYUk9aZv80UJIFnny+VxqTcBXosNRsD4DI84XRIf4+PkjbjHOztMKzu417oFdsEgSVsX6ebgmSkn3Jr5US1ErIIoirX/l0+1tduWpivs2IayUlfntbXVC9q/8pOhVwSM+8n2WrPWlNzTj6QDGRVBbrVWgQl5YACMvA9GE9IgPh8R5obLFPNjR4tn5c2aFKYNlDveqEwc/GxUVcrAkVgkf1dDyiI/8QVldWJ2iZTBvlAlhxNMVyqdVIloXwAspElG2hT1aDuyzSvEh9WI8UEa8qLA10krEFgioZQ6VVxMRazsEsEw560t7oKiD3KeI8WTzbbdoUZPqhQ61MWEHBaJWVxLAN3RNCulN/KS9Vmklah+4sZEcNrEjFNGOs444a9cPVomL9sO7YCHdOudJ8205e4eqEE00bMKnu1ohdajaS+wrROhohf7eUPa5VNd1+nRvCX/vvbFBn+4tSn9vSi+Z90mD/86b946sAdiYn7MLLxm8YEb41X2xf0MOfwHw8FD8ZsLu1wAAAABJRU5ErkJggg=='},
+ {id:'p55',name:'골덕',price:110,type:'poke',dex:55,evoOnly:true,desc:'이마가 빛나면 힘이 솟아요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEsUlEQVR42u1YIXTbSBD9zjMIlFgCDeVDOlgzl20OOYf0jNogyyw95BY1RnVYtigtchc1RYlYzRRYoVpQUGUSNNsD8q4lWbIle5327nWI7LUk/5mdmf9ngd/2P7d3n79zTdN4ft3sDbiK9x+pBFsEtMjM3oAHM4ZfygGzN+C2Pc04URRlszfglmUrC9qR6pSx7Wkp0Hefv8u1OI4bKv6vqQo4MUhpKrW6FgDwQ9RY8xAvvXmIAABhOAdjFCpTJm8NVS+aurwwwmE4X1tjjAIALMtG7AUAgPH4r8YvswPbTNbBEjyl/Z9bxGXtsyj6wtLg9yloZTsQhnOcD5+jFYaY3K2Ajy86AIDRrasUuPI2yhjF3c1XBKenGfCu64ouJMHv20bT/KLMgbvHL8n15qt0KIoitNvtNfD75HyeX5q7eu99eZ+JIO0tMDn3AACvX2sAgEmjgXh0n+GIfVKniBybdV8gwfRWxBTMGCb0BgDw6RPFIvJBjCniEck8ryrvd66BtPfEICAGQfeE4WWS4nhlD2GaJl7YFhZRH4tolSqO78C2p8pUaC0iE3+adiD2Aiyivox82ubzR/n5I2U41qeZ3x3fyXzPp+MmaS4+//P3H43SFNqkGAWLdk+StEmDFdbpMCnsjnWyBt6ybJyetiVPWJbNt3W4yjwwGt1zg5yVSgARre5A4/P5IzzPw3DoFyrSvKXBA8g4UUR0mtmSqVvmRLMIfJmlt/oDAz4wlunpmSLfQnpVwW/bEQmI80SM6boO17VkKghleX1t75Sr6f4vpccSnACSf2/6eXEfMQg0s4XYC+D4jnwmswO6ruOlBbTbzwAArgt48apV1mVJATbvhAAhdivQWKXOlAefcSCJvAvGAgAJ6nb7GbxHBWJvGfG0IwI8pX2pk8rSZVNaNvKqMk00lwONT2gEXdcrE9CmJlCkRgFgEfUx+2HJNCm7Lx/9NSLLg7x+r5Y10yLPsloS/ITeYPp2nR/ynFFUg1ulRJ3om70B39Q9slyRyOwoSoiw/2ZFlOmJ7clGyqpHJkVdidK+5A7Hd/DtLmkif54/ghhE7kLRDhzhCa0IvCC+q6t1/umesK1yo3kIkOk0KgNdLBZbcN4Auj6Ua1F0Bqr3Dz9SilMJ33nYCNrxHVxe0rW5Wdd1tLpJJ8KybTq+s7UGlTgwGt3vLJGLJMWmnFfuQF4/GeQMvvNQaaYo26GqkuXJi7ioz4tdGN26CGasFvi9HchHPwznCMM5NLMFx3fWhnehp4pYuk6xK+MB4YDvPGT0Tnr2LTr0EtpHzAXplKs7N+9NZEUzgIh8GRBN0/jo1l3TOcQgT+/ApkHG8R0EM7bREdueZqR13YNeJUVcVnhVprM69x2kjZYdk2xLI/EbpX1eNkMfJIUuBxp/YVtgbKXdiUGXKjJZE0cedVIvr2LHF51KtVB7B2Y/LBwzAstycpMTQVUpnQZf9EzsBRjduhhfdPg2J2rvgKZp3HVdfKQdeTph21NoZksepVeJXF56p0UgMSgYI5UKeq8uJHr8LuedogMBwNVVLE/0BPBtHeynm6ZpnHPOk+uUXw6Sa3r9SbqQCntlD5fz95CLg+Lf9l+xfwFIEtHjok3VaQAAAABJRU5ErkJggg=='},
+ {id:'p132',name:'메타몽',price:70,type:'poke',dex:132,desc:'무엇이든 똑같이 변신해요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACbElEQVR42u2ZL3TaUBTGf+Fg5sCFqkbGMlkXSasmI9e54ian6yqhCuSQUczGrRIbGdSCC64yE+Vlj5CQR/4sheY7hwPiJbn3fd+993sBWrRo0QJgZi8jW59EgPypHVoVgQPcf78F4MUJCMMAgLvnz3vPsPVJtNiMK42hc+7MF85+Jxeenr4CMDA/EXiv+N4Wz1/F61x3Hf/++esBgMB7ZfXipbJUeQJCInIgAg/3X1KvkRMwjSGG2YuTFAn43haAMAxKJdFV1fZo9O+hxxCGAXpvAEC///advE7lPqUYmNnLaDSyMnetSgi2XHfNYjPWPlwRp0rIddeYRn20p8GyrsF9awynMJG1MPr944/SDW4erwBQXZ9VN6JeAKZzB9VEji2IygZWNsnp3MlNolQCnr/CNIa1SksknxXr2RdxJ4cdTdqBA5jGkOncYTp3uHm82htg78lKKBe0569EP0/ajrjTnCq5PAlVmkAdQ05YmKxi7iqYtsb0/W1xl7vJl2unhV3Ocpx1IgwDNttgz45nSehdMiCC/y9Wom4G8urhIgdZo7svH4RUumEnWbgze9n4roq3Gkm7LRpLroSasAQqRWxZ1yTfN2lyy9wt2IPeG6RSWtfkPWHAAWiXcaQU5stimUpnFqVF2ZHPEeJ3Udl2y2pVJQFRlP3+4CDgMsGnDYbCXSiLjeRQEgHLDBQ0eQBat8rOoWIBRMBFd33njbSLdqMRQFJKEm17J6wqkDzF2frk4N6ybPKKWNtdEGUlu9iMU6diieAPalEELFmIwkfKY6e1+A+LU4pfZrNsDFqFcoyaeO7ZF3GLFi1aNIu/YX8/iF2hji4AAAAASUVORK5CYII='},
+ {id:'p906',name:'나오하',price:80,type:'poke',dex:906,evo:{to:'p907',cost:50},desc:'풀 냄새를 좋아하는 아기 고양이',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFjUlEQVR42uVZy0tbWRj/3eKD0sKlf8MEfFxMKoym0ITOLAYHAhPIYEJCwRDqyhZx10VsM2kWgTJIUBczlhBLMCQygotA7WwqSaGOC03kGgX3XR8YKMbF7SJ+N+fe3JtEE4XWD8Sck+M53+P3PQW+cRKaffnIO64AwHbuP6Ebj9F9RN24t6fZY/f9tOpMEGK8fl/93k6F6Gnn0GUFMWe8e3TrW/cBQwuIoqj0DvcBqGI/U9cgb4lWVtBCsEb7Ga1Ve4f7IIqiwhgTrgRCcqkPM6HfsZzMaGBQ+2wuhJ55YnwmVN9cTmbQO3xFFiA6O6wCD2oPGwlxF05NVPkfp9Bjfj+jZfxaIGREMyE/VpMb6noq5MGThKQ583Q23ACZq2T+QgKsJjcwFfIAAIZskuGZpURMI8hVM99SgJoj15k3Y9xMkOzaJgDAKllM776SMMoYE3YXDjTMf/ySaXlZpSSjUpLx5lPNAr6AG76AG2X5RHNuOZnpmgW+zzygJ9I+afbJg1iD5ptZyBdwI7u2aQilKxOAMSb0HwqKEXwqJVn1BxKqFfkCbtW5Cf+7CwfoJIm1ZYG/P/0DoA+SraqxyBBiGublktYp3yCMh7f9bTt+18tpl9epWPynkEt9eBf+gF9jP2mE0Gfsd+EPmj3+vF4QskQ3yulbeqZd3np2Jca27S8bGOSJztAP7ZFVPn7JaKy1lIjhLvq7G4VcXqcST8wjnpiHKIqqENv2l3i084fKmBHRGX6tp4e3jZOaKIoK/17Xw+gdxzjcgZ/hOVlqeo7OeE6WcMcx3vC9kS+IoqgUj9Zvdh4wFKB4tI7iVrm+5j6bWanZGT18smubGLVb0an2G8JopSSr5qbLs2ub2Aq+RfjeawC1qPJb7BdEf/hXLZvD915jK/hWvefHP11qFDIKpb6Au+FNfTDh1/lcQWgrjJIzPXvxWM2evoAbc39FTUOoWR6QbNWGjG1UO037ImCMCTzT8cS85gyV8UaCGApA2qc/jifm8XQ2rGpcLvVhd+EAwdSAWvdTBdouZdc2sbdTRj5XEFxep9Kq2jUTpEcfRvkHrJIFUyEPHIOTKB6twzE4qfETWpthuVKSUZZPNJDhYbQYTbclLMGM+hEACgmh8QGewZVsRC2nGWOCY3BSoT3SVDPGiRajaeztlKFXji/gJiUoxBjvg0Z38R1hgwV4sxglFsaYMO2LKADgmLDy2jCksnyCxWgaY3MjwKGWmcVouqn2jRx7Nblh6APfZz/AGBNWkxvKVMhDmlZ46U+HFUz7InXonVuEOi/S7tjcCPoPBcQT82rEofNkdX3I7Opwl4cSX7eLoqiMzY3g7LCKmZAfZfkEVsmiCmCVLOdzn1q00vsVYfz57Cu9c5oOFMxyQdN+wKzZYIwJZ4dV5b6/3t9aJQsKO7sAoP6WbFWcTQyYhlhy7OezrxqE4JVxaQu0MzaUS7Vmhx9B0p5+MtcsVzgGJ/HsxeMGpptp/8ICEKQogaWCx+DXREb7qeCxCiGzUKn3q1G7FVbJcnkImUEqFTxWaM37CV9OrGQjGoZ45vlEafZOPldAPldAKyfvqKWjEmDaF0EwNaBqXs9sq0mfnqg+urn9QLvajyfmMWSTsJKNIBU8hmPCqsZ4/TSOLwOmfREUt8oNZ3i4tdtm9nRDC1Qv5XMFtdgatVtVR62UZBS3ymrTQ9GGEh5Brt3Q2VUIVUoyRu1WjcbyuYKwt1NuEJC3EEWa8xpLTYYXnd5dWoB8riA4BidNYaBpUVu0pIwxYW+njCGbdOFBWEcQYowJi9G00ixrU4x3eZ3KqL2ufWpmzCrZaxGgGeNGFgOgGJXv+mZqMZrueGbaEbm8TuXg83vl4PP7todWNOC66JDrZvx/oJMI1W0oXht1OvO8MfQVnQkAIm6M8rEAAAAASUVORK5CYII='},
+ {id:'p907',name:'나로테',price:130,type:'poke',dex:907,evoOnly:true,evo:{to:'p908',cost:90},desc:'꽃봉오리 채찍을 휘둘러요',url:'data:image/png;base64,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'},
+ {id:'p908',name:'마스카나',price:220,type:'poke',dex:908,evoOnly:true,desc:'꽃과 함께 춤추는 마법사',url:'data:image/png;base64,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'},
+ {id:'p909',name:'뜨아거',price:80,type:'poke',dex:909,evo:{to:'p910',cost:50},desc:'뜨거운 불꽃을 뿜는 아기 악어',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEf0lEQVR42u1YXWhbVRz/3UQYSjrmzEZCSsZ9bIUsiWzgREtgXPYgiOjwIUqgU8y0hUE3XRkIChKGVXwoa8sqLLD7II3oQ4RRCyHtkxO6Emb7ICNYGlvSr0AuuEG340N7zu537s29+RD9w4Vzz8e9v9//45z/+QP/ZSHJfkKS/aSTGJ5xAh6fPr/fRj/hxGWuEwQ8rnzlgMi/hoBc+50Wj5vx0In44FzV/vVdcOIyp5lz0N8VQcyJyxzBgWa7wI04V9yGErm+qw3qFmrf0TZKrUG3UQa6jeCbtkA6wrPgnCyV90mUXmF9F9/9C+rxrrFAOsKTibtzTztOn9UAp+M7N24Ct74n7SBiSUZSAiEPH2ie3TfOkHSE1x3b/uYqG++oC42kBDI2NdHUT2rvvAcAGC2vu24JTzss92TgNQBAhg/CbUt47Gp/JpfHwLlLmMnlFXOM+gHg6EcfsLbbJGxbYHx6Dvn8bYxPz1nq73g6PZISCABc/vAiAODUCeDzj88DOKSZe+enW6Zu5CnOMytMlsqtDWLy8IFlM1Nyv/15CEPvn8X5t183DWYACBdLqNckriUuRLV+OHAShwMnFWN6fWNTExibmsCpE4/w6y8/d086/d34l7b6KRG9QG5rKuFkzzeSnRs3WQwAQKFeRWpxw7EbuRIDdg4zubgRB4YuRP18Jpdnfj+Tyyve5f2NtN+RbLTniI8AQCyaQD5/WzEW6g0hFk0AAO4tFVhsqHcgteu4bQFLiymRylpFAx4APnvxKADgTfEHxbpk+BgyfNDwu24QsJRO05+EekPMInLgVH5MvqV4zy3Md19Vwgi8WnIL86bapxZqGwHqRkbg1e5jRTJ8UPHdlhGg2WNlrcICVi2VtQojYUX7bXOhdIQngt+L1YEIPjkTBQB88fuOZl6oNwQAeGntD2T4IAr1qiUA2XjAkRW4RuAzfBCj5XWmUXqC6u024WKJgUr0HG/4c0rSyYlsiQC9Dgp+ryGwcLGE1YGIok9O3IyAExINDzI5qNHyOmsLfi9rz2491gVKCRTqVd05cgLVPglLC8/aLsVYOgfkmpQD1yMjXyP4vYbgKXH52qsjz+03vtbWnZoK4npN4qhfh4sl9rNqn6R46Di1EAVvZh21HF/x4c7dbUYk+urfEPxepCO8aUmmoQXqNYkTAUIPnWqfhHOnX1BeJbGNLAKY3XqMcLGEbDxgOYDVJBZXHu234VNYd9LJOVCvSZy4uqnZfahQQoLfi2w8gL3BYewNDmtcRM/1Uosb2BscNpxDv+VKaTEbDyAlbihAy39kpm357qWnfaP149NzhoenZQI9R3wkFk1gdus+I3FFlPBV0ve09vOyfZcxK91Q0I22VtvF3dTiBmLRBPp37uOKuGl6R6bz5TGhfgeAC0PXdLNfV1IJqn0jl8rGA7gwdE23oCWubiIWTeDbJ30K8upYqtckTv607EIjT6flNzE9ramJ31sqKNZe8qw4TiNsX2gOgBC7plaDp8DtukvTFmhWzCznRlWu5QSMyLgF/n/pBvkHrw99E1f77jYAAAAASUVORK5CYII='},
+ {id:'p910',name:'악뜨거',price:130,type:'poke',dex:910,evoOnly:true,evo:{to:'p911',cost:90},desc:'불꽃 알을 품고 있어요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFZUlEQVR42u1YT0gcVxj/zUQ2oRCZha4OzBRZhYBEZcVFsTQUioT8QQ8FC6VE8RApBtHkYF0KHrxIcmiaWiQkBzXY5OZhRSsWSkQQDMrKqpQUjAlxcd0N7MIilMU4Pbhv9s3OzNsZd1wv+WDgzXvfzPv93vf7vvdmgE+WNaWpVlGaapVizsk58ZKj8BUdaO52EtzKBnfaBHgnVv0so84XLJmngvHYU6Eo5HjHtHjpGbhLz4oegZJCJENWnwVcaapVSC6QZ53MjRK7wJWu9DHocZe157rSUKB9ltw7QaTEstYzkxuO/9uRVz7082p75RTLKA2aG3eBRYAbd2XldDuJ3EiZPcuNuwqOAm91xViSUbrSGuCGq03sy7Ljq9hVSAPEBAAhwfLR+DuQA/kJmAEx6FdJkjEWCYeiwLN0bTgJ3Ue1deDz2XLMkY0ufw4sx3QTG7ZZfXTZXY6Z+jgvoZyJNInMAkHG8gAtTg7YJWbgk1tKuXGX5Y3wxAT4H19zRhOZTczqT5x3I/m8HMnn5Xj32QW8vcPj7u7h6R8l1DNMZuvHYhBusR6J8S80fu7X75GIhsB93aZ7R+K8W23Ppnh8dRanUW5lg1vq61Hvl/p6gMUgsBgE3e9+/T7blxnPtQpfKSp8pfjlz8+L90U22NHOLHcjTx4cRyYawtL0PGoevzgmtDCJu1U3MFTlUX2F37Ovunf9A36N/MOdKoHBjnZl5MkDpk+gewDEJ3G1UyuvHBKzKR4/TH50jERJoeBJBALdAwCAgTy+Ny8e4Y/OcxoSp5IDgx3tysDbfSxNz2e1Pz2vW2GahBWyNAkAaCgrhyAIhhLtl6qVfqlaOdlx+r8dhejZvTCpAe5emGQCXJqex5Vvr+nklZsPsykeNy8eAQAqw2Ekk0mOBj9U5cHwdpwpMSYBlubNosCyXAK00QSsgmfmQKB7ADeufaOuJFnZufm/TYGScTukiI16fbgVeulcEj8O/gUAGgIs8MSX9tdUo0yZnWruUmWTmxe5NlTlwcTBnkJLy1YZFQRBCY6N5AXOMgI814yIGMloNsWjd2cdZiTy1l9BEBQjAKwEbusJqPfBsRHTqORWNEKgX6pWGsrK1X4WgbxHiWQyybnFek05Za12W08AsiRDlmQN+KnmLvViWb9UrfSNuLAW2wcArMX2Mer1FXaUIOEkpe9++oNmfOanc2q79X52g9pYmzGsPMPbcTzcnjMcqwyHEfqtAo8CaXWfAIBboZcniwBJJjrZNtZmTH1FSVSv2oZW0/e5xXqQUkkWhtijQBoNZeUq+N6d9dP5N0qAkhNmha8U0UjU9nuGt+NqQo96fZg42FMlVPBx2mgrn2ruwtjPdyxN8HB7DpXhsK7/TV0dhrfjGKry6CJMS4eVwJar0KjXpyl5leEwEtEQahtaIUoiopEowi+yHy513ycgSiIAoGYrgomDPbypq7MckXyl07aEJj0l+O6CC7MpHrMpHqNeH9xiPVqSH5mSqdmKmB4dnDJbv9cnPcfunfHDbJgzWr13PVuZWgAgGdEd3GiJVIbDplFZi+1bWn1LBDIvUgAgGomq0hj1+tC7s66r0Ua7q7/RD/X8Gj80PDbQRCcO9pz9pBQEQZElGaIkYvXVKvyNfs346qtVlZRZ1Ghf1sZkVfu2JESisBvZ1YGnxtG7s66rWHJaVqOWr8RaLZ0n2gdkSTYEDwA1l2sUQoS+jHz9jX707qzrwK7F9rF5WYIsyc7/lWi52qLQ+qfb5H5za5NjSZCOlCAIitliEJk5lsS0xmnQdiajx/OBt7uTW04Wsw9vOwlHopkbRbptZ/VtEXDKyELQVY1u212QT3bW9j+Mh9FV2Mm1XwAAAABJRU5ErkJggg=='},
+ {id:'p911',name:'라우드본',price:220,type:'poke',dex:911,evoOnly:true,desc:'노래로 불꽃을 다스려요',url:'data:image/png;base64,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'},
+ {id:'p912',name:'꾸왁스',price:80,type:'poke',dex:912,evo:{to:'p913',cost:50},desc:'깃털로 물을 튕겨 내요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEQ0lEQVR42u1ZT2jbVhz+VAzZoIR3EGPUObRgaCBJ654sQnDbjBIyCgluT87BsATDDLMvpuRWdiiEYij2YIOSwHTQusMaXBgLpsxQY1L75rop+GBYDkkJQwdRPMbA8HZonyIpkmNJT04H+8DEL3qSv++937/3E/Afh8DrQdOZx9Tu/3vfp4UgBYR4EBdjMzgfu+I0hQYpRAiQuAn7JSWQHRG8kr+YXXF9X6/Zhtp8zVXEObc3EEJsyd/+bOzUe8/HrkCMzYAQQs9EACGEzjUO9XE5MqaTXxs3i2DXgoYvJ958d0x08x2wNg6sjR+PnRAt7qCVW6SapgkjE2BdfQD49c9/AIw5fD92XmZyvWb77KKQnYBhos7F7IouwiqglVuE310I8VwNRpoRZzj46R7E2MzHmciMsItOg8yGhy8IfqLQMKhLYUSLOwPn+DGlcwgI+yUF+yUFc41DtHKLA+dGizsghFAv+cG1aq+7wDCRfAgAjj7hdjdc+4CmaUJdCtNocWeoOqguhbHd6OjjhDR5qkkFbkKapgmt3CLqUtjWSXvNNnrNtk5eLlcQj4gAgO1Gx9GkeIRVV6Z0+SuZ9vt9yuzX+On3+/r11Mb7v+xT7RxRQgi9Ib+kN+SXdDrzmHqtj0JeyW83Ovj6YQVTaQWqqpquT6UVs5NGJkzjeETE0noRzz7shJ9V9xWFHsy/wBef/Ihs9hay2Vso/5x2FGHFVn7FN3nXUSiTuWna5kLhU9P137Y/R3X3D5RKzzGVVvDDvQW82nuDb5av2z5PFMXRCchkblIrYSfk838DAEql545zal0VCWlydAIIIfTt21l9lQFgfvYSvkwcmXbACLYbQZF35cSapgkXLuzSZPIa5mcv6QSru9DFDEKtq358bRW70JdMXsPd7BPb+QlpkovjBtIXYqHVCrlcwbONHHfi3ASkNmTKYv3V6SnHea/23qDVPXgvaj3FTUjIL/Gt/ApEUcSWIZlZ7T0eERGPXD/R7OIpxDV5VhawssHtp9o5omwRRgojYfa92jk6QfDRL78PJcSviJBXR611VSytF3VHjeePj5OrBUUvFU7Dh3kmEW5My/WRkhVuoiiairjVgnKizgGA78ovHEsJJ7gpMbgd6p1WvNU9QK2r6ueB0+A24bmqRjVNE1YLiv4jw/xYankBcrmCWlcdOJ9dd1tieDoTL60XEY1MoNU9QGp5QQ+Vg1Y0IU3CLtGx/OA12XkScH/zKQDg27U7uL/5dGACsysl7IR4Le4Er6HUOLaKkMsVfWfsSNrVUF7LDC6ZkBGydh+MY7lcCSTzcn2gcWWtKx1Ut4F7Z86u5xNkq4TLW0o9AQXUgeYugJEephs91zjEfknRRfJ+SxnyYufWNy6sxdhrtm27axahXN8b+wqjxiYva+Bayd/u/EXtxNalMBffEHhGHbs5TIBRJE/HDvxENIpQ+j/OEv8CVVW9+00q0HUAAAAASUVORK5CYII='},
+ {id:'p913',name:'아꾸왁',price:130,type:'poke',dex:913,evoOnly:true,evo:{to:'p914',cost:90},desc:'물총을 쏘는 춤꾼이에요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEdElEQVR42tVYbWhbVRh+UkINa8FjFy/Fxg2DSCNr6qCDMbpKqsGxYKCFSseo2NQhGdTqL8HSiSmO7Y9ztIrgnGLxzwYtrHQYNhQ7K4UMssZABEegM26l1BGklfVSef1R3svJ1/J1b3vzwiWcc2/OfZ7347nvOUCNm8WIRVs6Byl77q9fvjHkXVYjwG96RjPmbMkEWgAygkSd3uBfOXEhB/wjpwubntG8kTENgTc/T5Nlfy8A4HizPQM826ZnFPaxu6QnEV0j0H3kKH789VbB+7ZkArZkwnxFzHnPnr++spYXvByNtfHnLaaIgCf2gP57+knYkglcX1nLAc8ef+R0oa2vAVsTHeasAdm7xeZtyQSEEGQaAq6PPyiu1/FJQz5kVRFo7nmP8qVL9tgan8wgScvT5iCwMvOZJZ+Hi3mb5dZ0Mip7m0nI3o92udDomwIApNNpXVRIl0WEEHRwfjtd/vz5Bzz78jEAQOKj8xngGw70aBFIff+6xTQRSKfTlmhXrto0drcj2uXSwF85exob8ZmCDd+umqqqJIQgIQSFhhzkiT0gIQSpqkr29/8gVVVpYT5CQghynJwl0xBo6RzUADHYVMxNoSGHNl6YjxATdJyczbhMU8Qb8RlEFpfw7j8eAEBgpAnngk7cP78fhw63I7K4ZIiM6tqfCyEoPr9PGx/ouoe5azcAAD6/VytiIzc4upDgS877mtur9geCpKqqlvs1CVxVVbKP3SWe6w8EqZgYlKtQdXqDH34rkDPPc999eRH5SLR0DlKl7YVVb/BvfPgFrpw9LSnPU0VPLqrpjSpSAn750RdsmmcB4Lnud5B9IsG2NdGB1dVVbewcDIOWp3PAs8SWqlLWckHz5vx4sx2XTu3R7j8OPABwr8S2Pjew3W5IBGRCpR7DWEsFL4O7P7Yv73NtfQ347epGzritrwHh1r1QFEWLAv8qirJNxDdVUSoVZSiEIOvwbTzx0yeah+V9bnZ6vPb73wCAcOvenLUURUGjbwrrcwMZ6QQAz4zfy5t2xdrukvKMSQDIICK/RFXVotIXWVyCz++FffwCjtT14NKpPXj7q3+1gwB2DC1PY9Mzqj+BQuD7A0HiQi7FOG0AwDp8OyeipXq/IhUSQpC8MMunz+/V+p5Dh9tRSjS4R+Lolgu+og9ZoYXnrt2Az+/VwPFVzI71nsDWREfF50W6dITZX2AmIqtNttXX15tnTwwAC/ORjCL2+b1Ip9MWIQRlk1AURbdNvW690MS3l3PAc8rJRVtKWu3anvhx7bNR7XUdatwMIaBXfu8YgdCQo6yUKKRMu0IgNOSgwEiTNj4XdNZOCsngw5OtCE+2QiYj24uWWUMIVJSrs5866eCrjQCAl65ub0Du9PVmHKdwHWRHiO3yxYc483Wq6lqxVuJ1Bl+OMVG2OyO9AEDVkqjoz6zj8iFW9OY6mJjDHdPWTcXclE1Cjpb87I63EkyE06XQGACmzjRpBKM31zEQerjjklv1iV0q5qZUzF2bJ3VMombBG2X/A9VNdTt5B5GuAAAAAElFTkSuQmCC'},
+ {id:'p914',name:'웨이니발',price:220,type:'poke',dex:914,evoOnly:true,desc:'물과 춤의 달인이에요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFjElEQVR42u2ZbUhbZxTHf5G6djjsM5modGWECVlYbWtbpYG+jLqIFWFYYa26ChltkWk3AqXIDBShHcKEULRMtqFg56wftnyROhYqaxlVtMO+WILgJq2MTBS5A4sthj37YJ/be+NbsiTqoOdL7n1yc3POc17+/3MeeCkry85Gr/zfKt8+OyfbZ+cSakBSonbdqLgtp0bacmokgKOwV79Wn7HIprXwhHVfg7o0GWXd18DogysxvduSqNAx3neffaJf//3nEABbt+UB8FP7G5YNFULhSet+M8v0/UywR1d+wJcd8//FxQNNtnQJ8M0rHwLwcPiy/l3JaW3J3wz4stE0zbKhciAtq4SZYA9Vw1OGkLnLTLCHtKwSfecBPBnJVO5KlfZ7STEZEpcQOjc6ZanMfKYboeS6075oDeD923bU87F6IS4hJISQnoxkAH54q4OyR1VUZj7j2OZu/ZmyR1UAuuIAse5+XKuQEEIGdv1jWuv8a7NJYaU0QMb2SkYfXElIFYzZkCZbunza75JCCFkxFJQVp8/Lvpv9su9mvw5mGxaJNU2z5J9KBaDYHwDg1EelABz74KheSo2AtqGQ+NaXb8v8A4cY/PUWbQc+B+A2Z0wJq0JHoTEg/2s4xd2A/AOHyDzqA6C24BcAjnx6hm+/85mes+XUyLr+JgAaHQmIZVtOjSxyTcsi17SM1s0KjT1lVtl3s19WnD4vw1G6fXZOhkKhmNnqsh4YfXDFMjnRKfeXjhGtm3cUnIBG5B+/BzliMEqtx3OjLat5QYGQQtHxOxdMRi61+zsKTsDXXjq++gLAhMwduelcfToPgD+g4bQLvC2tuGurn4fTuajK64oPOgp7Zf/PR8MTziRGg6z7Gkj7ZN6k/J6mZnYUnGC8/i4AZ358b9E7Tm5ZAMGrT+fpPvuE8TsXIjYiYkuFEBJgf+nYss8M+LIp9gfoyE3X1/Y0NZPS946JBymj6/qb8La08rixwVSGE4rEjsJeqciZqueTE52mPw6FQhLgYLGfmWAPmysXaPPjxgZ9A4xUOlxpVTSUx1fqGTZFW5mWYqB72zx8n/eC97+b+xkPhy+zdVsegcFytLoFBR2FvXLAl83+0jGTJwd82fp7M7ZXGju4VXuGqHEgMFiOpmmWijaPDDjLF2Kf3YtayIPFfj1sFHWwXtqNlQDj9UPMBHt0RcPDUnVtkYSUJRH4EZ7sSiHrpd06zbbnd5k2xWiESmIhhFxz0mfLqZHts3M6CDoKe2XFUFA6CnulcSJRMRSUQgid8KkRjCoW60bmJic68Qc0jjenmEIhXK477Xp4qMbH29Ka+Cq02jTCH9D0mq9CRt0DKFxZCgAVmLleezViveJG5nY2eqU/oPHbxxeZnOhcWKzvWjSRWE38AY2djV55v85tWZcQArDnd2HP7yIwWM7WbXl6NVopGd211fgDGh256TqtWFMD7te5LSM3rpkaeGNlCQyWR/QeI29acw8s5/ZIZkDellacdqGTu3WR9tk5acupkY7CXimE0EtpNHmU6Gn2isqHQiG95isDhBBRNUTRGpAUzwoE4LQLZoI9pvjf2+aJqHlX74nmUCSuPXHV8BROuwDgeHPK89UxYD6iTXDXVnNySzJX7dW46txr54H7dW6L0y4YuXFNB6Hus0/0sfp4/V3SskricqCRcDIHUOSalsebU3QDBnzZOnlTbHY5FAcYuXGNSIEsYQld5JrWCZpK5pUmcqoCrUsSh7NR44lMeC+xmkSLAWvSDxg7K09GMudGpzbeUDd8vKi4vhr2esqsEhZOc6Ll/GsmairtKbOaPpURxunGhqtCwcOpEl6cCdjvJVFb8DpiZJaLk/NxOQ9LeBLb7yWZDjTEyCyVmc8SpnxCxBgiwcOpGzfeX0qc5F9TPOsrXIBeIwAAAABJRU5ErkJggg=='},
+ {id:'p152',name:'치코리타',price:90,type:'poke',dex:152,evo:{to:'p153',cost:45},desc:'등의 잎으로 날씨를 알아요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADqklEQVR42u1ZK3DiQBj+clPRO9W6IJGZqlxVggJdlXPUpVWA46rKqavr4NqqNg5co7hKUIAqUdfIyMSBuovbE2XTPMmDhMfM/TPMQHaz+33/exdgz4UpamH5liP+Z4Y+d76PFIvZKQJuwOXzw9j5Rs/OhdBBXsD9oP0Aw6R2U3L/JFmIHOQJ3OjZcFuhjFJiK7jIpCLCZAVPgftBZ5Vhx/xYhzuGoc8TkUhNoCqzpHZTcoCvAzpMzJkNXZ1jpFioymwsCSYr+DyBmzM78IySiMOZiUARgFfJw5keiZXJAn7YMd3aoePgpOPCClYUiTQWIPItB+UqWhtVmaUZBADQGHC5EVi6FJNXGiXVOotR37ugfwNdnXsIJbGS2/fd8znpGCPFIn7lxVrg551EAECShcBY67L7DrxvpXJFN6kEbk0okTA3YuLAN5vtj+D7Owmd17rspiKR2eohaTVy08Frg4hfz4MZZLskAvIpSvNlrpxqobvHNqp1luwEAV5gUfosrtS+qkyhKlNvcyaK2DqB8XhMtKkVcBU/+BrfRqf57CEhycLGrRBqAeP50AFNPx5N3+vgXl7ev/NtLLTNaz6SgCiKuLC0lS+Jb2/QVRXzTgeiKGKodXeHQLrqqL63FpPJ1uIgQGAymcS+dFE7jxxbFjyyFxbgJGlr2SeSwFDr4onll7cIhmeMZpwLS8MTy+P7xMCvWRO8wPrryH7EwE7eC1XrLLl7bDsapym1/M0GL7BIWqFPvlyhWmdTN3u5XqtIsoCSuYCuquBMCSZ3lGhRddFHY8DR7rFQiT0PmNdHOLqWYaZY1OjZMLQ5fv+5pY0eoVZwV+o8LHNQhFbaTTnQ6LXQJTVR9JwrWvggllsM0G407AAT5zbmzEazJq+ep0wdEidfrjLfTa3MQsMExSzMbfT+PHZeWsVkdiF10YfRswPuEKXxqHmrLFFoHaCBSMHeD5VMGo8Sf/HL1QLLwHLqgUOmFh2oWWR5s4HcgzhrICeOF1eLcnb6sFYgb7yV8PdXe9UL5Q1+JQF3Kl13Y0M3CgEfawH3xlnSXhhwbWptx4V4gQ1cpawiFQZcm1qe9NntqsU2c/4NeYHF2ekDfrRUJw1GZSptajnz3DJ4bTjrLlNo/r2Q+2xQE0WHRFjKc58f/OeBiH3IeDzGUOtSgkxhFqD3PrCBSqUSutmobwGPqRTEVCoVkkSBa1uAaizBXELPwZIs5NJlbloIleX/CRu7VslTS6Sgdf/LTss/S8/5EoYW/GEAAAAASUVORK5CYII='},
+ {id:'p153',name:'베이리프',price:135,type:'poke',dex:153,evoOnly:true,evo:{to:'p154',cost:80},desc:'목에 잎사귀 고리가 생겼어요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEiElEQVR42uVYLXDqWBT+0qnIrgoOcMjUQRVxL+tYd+Mq+xzglqeQHVRZRyqrOlULso48Vape63pd4wD3orpx9wk4IQk3kPC/s2cmEyY3N5zv3O/8Av9xUQ75ZzpTxap1PvCVkwMQVvq6oQfPXxy+DIADE0cFAHiepxwNAGsvlK6auvQd13Uxdf3Ebzi2mgrE+a6UTVJUJvf2wvq6ZBvn6f//fFt6bKJ4mOsTTRNmw5dY3t8fAJ2pQtdnVn9xOBxbRbtfWrtvnZOmpc1WPkDKO3ays2maJgCgYPoRx723eQSEzlSR1Wm3jii3w7IgBcPycJMXdQZRZxBxMOFrXSjNKpkpNAt/auRZnUGwrxWw4MmTeHQ0eJ6nxC3rDU4gkVHkIRoVTB8/eqb03d+LT3ulxtkmm0hxs+EjHEFkIqPb0QGM340ABIBE6wPAlemdXgH1Oa4JcujPcU18jmuizhDc6aK1fZ9CJnm4yQshbgWBICXp+qcMIYQQmqZFwJ0UhQDgt8KXJeq0mk+wXpd17fZqe/OFzABGb1MAwL+T70trj46GXC4HAOj9pR6EEZkB3A2gyJQHAMbYHNyfYF8rBwGwUS1UvBjhtV+I0sTmUAFcmcCUu8jrpdMF4HmeUrFmjklhstXQjxJUts6SH0N9yTnj1m81n3A32E/zdLbtB/pQ0Ueyw7aaT/gOFbfD8s4LuZ0AAICO5SZa/9HRgpKaSuej+4C8XCgkOu6igT8igNthWZAyND3wPE9x7Td0e7XEfVTsVU0dju1GujkA+PbHm3KwE3hxOKqmjqoJoAF0LFd0e0ZqmqVpO/cGIDzHod9XZrrGm3pmMoDMdw4WRjVNE+1+CeuoQzLlLirWJACwqpfe2wmwtioWsxof9zbHlzV7LptOEHle+wVULBeAiivT22lOOE8/tOKRMUr33VypPIXOF52jYk2CRoh65l2BWJkHZg6rB9ylCNTul2DzSWDlsMVlTt/ul9Dul1C8GAXl9cdQF7IsTjSl9XVl+Nm6SVp4DMh5dEAbt/hl08Fl08GPnhnZR2DCIChn1BkiY5c6g1ic1JYUoiEUB1A1IQJaxKIJPaP14sUI4znFSOF2X5/fS/P1mZJGOY9WIxcBNeWz6FSxJmud/TxrDiBq3ds80pElzUhJUQJCz0jJeMQiSaN86lqIhriymb5sKmE2/IjCpDRdYTGMHLo2l5bsO8sDOlMD+sxCqL+UA4oXI5gNPziJjuVCxmWZ5akhouIvS45IdQJ84Csdy0XHchNnQPFZUVJSC3rr0U9pT501waX2Ac/zlDqDmHI3MQOP342AOmT9JIvvQvlMpUSdQcjaxnAJnVbZJAptkty2amhGo5+Ycje4kqgR57nMaTftqbcCYBi5JYVpbpQkFWuy0wHA1h2ZYeSCWmdeCKDVWM3zigURH8vsHcCMn1wkWY+c3CjnVwaCxb0g4idzlKY+nDHvBlCaf/uZHFfmD3sTqhKFEOL5+Vk83OSl1eLHUA9G7FRVyibUVMAddBIWrx6T3iG5vr5OVRYfbTK36rQ2qW3+d/IL5SC87fjNkGAAAAAASUVORK5CYII='},
+ {id:'p154',name:'메가니움',price:215,type:'poke',dex:154,evoOnly:true,desc:'등에 거대한 꽃이 피어요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAE1ElEQVR42u1ZLXTiShT+Zk8FdTMyVUSCI1XELTgkuOKgDvlw8By4VsZBHVULso6sC6rgGrdZ1ciMo+4+QSckKWUpBA7nnZ1z5pz8zJD73fvdb+4MwN8Wb40KqFEBnep739I0nH5lQ8PpV5YUmFODSsXrChDnPOyvP84USNLzynAAeP0RN5hzfl4got5vVBB6e1t0kqAOaSwNAAAwKRQAy8M4aMHzXQBA2/Ig+wsWBfDwhPD+4enw7x/ceKdAjel3alRAU+qEnXcKNHit0uC1SrxToEYFsRxIKwrsUOPvWvqH523Lw7Q6QHlyC/X+9mrCkrnwMpDQjCyEISGl3MuWg2S0WuIbjYflwfr3Ovaedwoxj0spWf6WH2Q8AFwcAmBiS0xsicDOAQBEycVdS4dT4sD9zz/OP8Tw1JIYADq8SL3ciirD8dvGMSqhz3Il7ssZA4Cu68HL+/DyPtp5Oz7I8o4iIhdpRWDZKqETeeZro9TpcpQI8E4hpA8AXFo2rlwLZk6cRMZT8crgtUrtd4oo2XTcIATRzttHi0AqFGrnbdy9lNYy+onEni0AKSW7vZqAdwq0yfBjeT81AMkW5X87b4OIiDF2HhR6zhYJAK5/z1j0moho6NdOXot9WYUMz0Gu1wQRkeE5MDwHHV4k0TU2jg9yFcCso8OLdBYAlFTCrGM5GgJmHb3A2Tp+2SqhF6yApg3k2z70iQLpunH5TKpTCBiABRe9wAG9t+dskZK/eVQA179nrCvM2LPoIrYtAkKIkE6qG56DiTwxhTbRZSv/AVzWm+H1Lr93VABz3QSc0R/HOW4QXiejpqLSFebGd0cpJVTyKY91hYltJbTjBhh2tS0IR0hjbbj4KnWWo+FO3DdzAqLkIrBzYaKrectWCZeRXdoh+4SLr3gfZh2Xqlz+5xGakVWrQ8zzyUo0NLreXO0fhAm99LRWrpZOyT1zqgCqfM1bJYmf8T16/1JYYD7KwND01TzLBpwRLLi4g/ahonXcABN7LUu7RGYn1EREMOsfX4wc+PPf8NtFWMNMfL9cW+BlsDLGbxdhaHqM/5+VHVFnPJR/slRU6FOlqJvQ7m9gaDpazTdotXWf8lw4TLubfZjq5f1PDwqUA9KVUWeEZasUUikpiYpqqivP++0itPubD2PTOrFgX0ridzXqCjO+AL3Ta+57mMjVmLluxmmTcMYmCin6TGy5szLtFIG+nDHVGWPMar2FtFKyCgCGpqOX09EVJgzP2RgxdZ08tUgKwVH3xGrnpdXeVpHYlOAAhPuEIAhiERNCIAiCWASU+kR3c7sk8MEAhiU7RqEkTQBg2yZnm9d3BbDXfkDxM6xlErWRosm2OmdfyqS6J/bHmXVdFEnqvjDhayOYL9rW+Uoqq+PC6Q+2oiumP85ACIGmXYLoGujLGdum444brCjS0g8yPpWTubDcSBgipWSOG8SokryX/QWLOiIZmaOfzDWm32lb8nHOaZOHJ7UFpJSMc043N+tF7q3mhu+OngOcc8qMc+GH9z0Qe3x8pCAIIITAtDnFg7xmJ0niIFhRYT6fo1wuAy19ryN0KSUTQpCUkpXLZTpZDgghIIRYGf/O52TopZQsM85hUltARWtTnaPuj3kEuTfNOOf0/PxMnHMioth/yH/b/6H9BzetuN7mYzVlAAAAAElFTkSuQmCC'},
+ {id:'p37',name:'식스테일',price:110,type:'poke',dex:37,evo:{to:'p38',cost:60},desc:'꼬리가 여섯 개, 몹시 귀해요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEh0lEQVR42u1YK3TrNhj+khMwqMAOxdBhGVtZM2Y4s5wxF7WXpex26LasYc1lpmYeNJvHMjazCKpogRUc04DzO5Iix85r3c7yn5PjRyT5+/63BFzkIv9v6bQd+GvgK7r/IeOd/wyB6QAqGPrw/M07wctrtuSYveFDyfSawN+HvvFOcFRkAvgAuPpIEl3bTchVXODnKTcsAQDB0Md0APWvsMD30x9LIvhFZUu+pXn9PltyBEP/w2PAICD5O5jfhx/cIFtyw9cJbB14PcgBIFysIKXs7HJPsqDnb9YFsFdcGQP/fL0zQMxevgIAdFeapyV43ULB0K+sBwC3D8/IBKsl4HJP21XbkjAGTUZQL9EdAGD4mOD9Kdi4jSiMiY85B40lYX4ftw/P8L0RZrnYIkBabwJfKbAFCWcWssHnWVEFr+BAvOKIxpOteQS+yWXsWLoP/Qq4QS7lqolIbRrNswLjoASjZ554ZWqeC4k4TwCgAm9rn2pJtjSzmA7erjVEpozD+lTdc2k/vb4qA0sUmKe8WihcrLB8Mt0mzhND657HnArxfABLt7Jc4G13mg7gJGEQSAp0GIOixWiBb7wb+B6wDMzJD/HXSuPTsbfJZmvt7/J5wUvgpCD6nut+M75cT29luvbCEZPG85f4c20AvUR3W4Fsu42t6XnKjWpeF8i7Ar3WAtMB1Jf4M36Ong3ww8ekGrN8mmy5nK79T3HR6DaU9w8V3Z2cQWxrPfCkAZhIcCHX1wK+NwIXBQB3DNiVXCdBz2QhO1O16oVI+7Z8G85LEuMbBOMb478wzpBGQZVS7eKl+7ntMjow2yL0TGnWbmu2CEwHULFkuH14rloK+gWerIBn+W/G5DTaRLWrcLkA21XcpWWyCLUsrjlGJWaMKdu32wi5EFnDRcAVzHovVXevj9WTgJ2Fqpt9SOjACTxlL1euttvtWDKk11etwOvvXM1eT8/dXEjl1xQiF3Aj0MM1+TRRrv/0dQMhEcYZAIagZj0XIXqevXF3M8cYU+TX1B64ep462UW+TiFkPVvTu/YaThfSSdgBei4ClVV5YbiIy23sd7V1gAIxjDPlyjanBE/zZuk2yDYBvtexiu1ipwBvN5D6bg6A8a7OhXqHfHA8nSCfJScBb4PWvQC4ajws6B4Cnq6nAk+g6eciVfeuhzMKF/IoklLKTrgwa4hdLLv7Ltgf/tSqLmwaPVkdDtSN29WC6JZxjeseopl8lgB/vWE8newk0VQE2849yeGuKxuN768BAP3vHp37hPc/nqr/d6Xjuj7q6LPRXWbNHC2DLU3A9ToTxpk6hET3nEEspexETGKx7pfDOFv3QGc63N1H9I4wjQJj26nLql9eF4Ij8MqAPSWRoyywaNjvTUZQroMuKWWHtqkLwRvXOXkMtCVhg08KM2kcA/xoApMRFG3mN4dcv5tulgtnAZqMoPT99ae4+GezEG3gyQ1mucBrNFofAsvaqmnse4WsTjMOBX9wHbD3DgDwGo0MUE2bfH3uMQSOigH6MGNM6ZpvAn8s6JNZ4BwavchFLrKf/A2nZeEQJFTk4gAAAABJRU5ErkJggg=='},
+ {id:'p38',name:'나인테일',price:170,type:'poke',dex:38,evoOnly:true,desc:'금빛 꼬리로 불꽃을 피워요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAErElEQVR42u1ZIZfiSBD+whvBncpbBTjWgduVWcc4cNw/IHJkxi0oOEfkyJ6fgAMHbiNnHe0ujozbVvvicmKuejtNd9KBuXtz700ZHqSn81XVV19V9wDv9m5Otpx1Ct/3i/8t+NO3qdEB7y2DBoBoFQIAesMHCCHO8N68NcBkBBwARMqN4Bs7sJx1CnXjeM4AAIvHZ0+PGD1fPD7XZvnn6auV2yLlGE4O1r/1LgFusnjOYFvze+9Pr2rf3vABAHA63lmdAADGkrOAtFwcqANPaygjdfQw2XE7ko7YLAwDLGedQt2vNgO+7xe2yDQxNQukJqfjnaRING0jDINf7+0PZORVCh23o5ei/rLxajPQFLxIOeI5ky+2ZUEI4Z2Od4jnTIILwwCMJWe0AYD9OsB+HSCattH7svGGk4Pcr/VaKiJSDr8/MP4uUi7TX6qbTY7T8a7EfVPB7pKn8p6KIlVS6PRtWlA668Cr6+I5K9GBjCK8eHz2fp6+FiLlYCyRaxlLEG9yCdL3/WK/DtAdtKVjupy2XKPrus62lpyLVqGsAcYSzFlWKlIVpBDCu71PkPEcQgivUSNbzjqFGnk9Wk2tN3yQVKHPaBUiS/44U6Ph5FCoTgAolrNOYeopXlPNd3Gk6rkaFBvVVJVRVcuUAa9JV3ShlQ38cHLAcTsqKU1VEIaTgwRc5UCracPRC9LVomlbKk+8yWupSHpPwG2zkNd0ZLikuE0Uosbm+36hgrXRyGata3TfNQt6gxIpL2Xb7w+MUu1ygGnpjcUluvRM7542h3S6MJYgWoVn9VbXbxploCq6FDGXFzatlaaO3OgtWqS8aMLxcfC5sZyGYSCHOH3WUsHrPcEpA+pw5WLdQRsZz5HxvPS7/t2UDVvxvgqFLk2/6oyaHT0bw8nhIs7XOiCE8Ei+9CK1mT4t6g7ZqESKpFOVvpuy6Hyk1JuajVIZz7FLns5qwfQb0Q0ABuNPlaOE3o2dith0naEf4JsOc6ojBP72PsFp/AnxJsc4yNEdtM9OYS7RP3OgqhOHYSBfwFhSim6VEul2e59I5flHZUAzv0ql2/ukWQ0sZ52iKrpqdEzrTHVgopGaUb8/kEqk1lrGc+zXQS19Sg5Eq7BWFdTn3UEbu+RJAh8Hn0vf66Kv7rlLnhBvXtSr6g7ISiHive1cq9aATiviKkVbd4iAH7cjHLcjaxb360B+qkdIJwdexttq8Hpt6MMcAVaBq+D/LSuNtCrP1aHLZaRWM1ElvdQTMv5LfUgU9MJ1qQFPv4FQNdj1Tsg0WtNka4o+ASYH6F2/Hcq0+ZEKfIyzSkde5XZa77QZzxFvEimTNkfUZwT+RypKa/6KuviwEPUZ0E9G18wppim2aj+RcrQPHB/jrHR1qB5obFloqQuaSJjtIrfJEEhzEIGnc7PLWdg6C5HXVNSXWN2MY3OYrhqrruSdptG6bFTdwKlzFGOJNRu0v98fIFqFpY7Nd9+dr3duml7Y1p3S1OemO08qbLpx47vvpdlHpPxsLrponNbpZLuoqrL2wQyCpNGlSK9ywPWKo0oidUnUnXiVTnytmZwzgaN15MiHBX+z/+a9KqPv9m7/of0N/PVW54oO4zgAAAAASUVORK5CYII='},
+ {id:'p143',name:'잠만보',price:140,type:'poke',dex:143,desc:'하루 종일 먹고 자요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEbElEQVR42u1YL5TiRhz+wjtxD5XIjbrItgpWsSjAXR2L4s5VUgdVsKq76og73LXqimJxXQerYBVE9WxOZWWiODkVywxDZiZMSLgiOu/lPfKHme/7/f1mgP9H6kG2Vy7j1fdEblZqxHGuAADe+O48CJiVGqk3O5j+1qKPDNl3zQ8TZnXf86gnjKzrF/KybqndR6ndV5I8lVczW4Ba1vc8+P4SjnOF+ts6/OdQ+v3W+mx44zvjbHKg3uzAubAAAM6FpSQhSWrjPwuhuEX955Bd9P3ndxbm0xHm05E09LJUpVxywPc8/N0piWQ8D4thHQAQ3A/wZdg5uxwgwWIC07HYg2pvDgAMuGzY17eg5VQzF4gKb2YCm2CW+k+RH+LnkVYyEwAGIYQYhiHFmyWJiaps8qNoN/buN8EMpmOxipWUzM0PEwAg18N7mJUawuVcIJI5B4p2QwDJv+t2u9gEM3allBx7FW4LPt8yuglmuHEfULQbAsBjwouC31p//yEhAomChgXIIQH2e/etEmzka/UCmJUaWysO3vc8+J4H66qeuoyyyQgR8BtxQXbjPgj3drUlnZiPf99fInp6RKndh8zyVPxFT4/aZZRwScTGfDpC9PS4959gMSGmY+HGfYDrulrhw5dRHjwjVyqpZIeAWUmAEILr4b3wgnZTSqTU7pOkmq/TAwTvlMSmmJqAWamxhahF4oNKaLNSQ3A/SAQ1dUf4dRkeBJ80ZL3C0KnzKgK8lXx/+RJSnwaAJSYx7db29a2QA5rg03fiUrtP4q6NA6eJzGI+BKJoV3l4mXFMOCWBT90HZHEpJKsFmJalNd+XYUeQFGk1m44WkkoGb3yXpVFpeYJWqCSchWPZ5wWeSm1Vrziktwq62c83rbxOFOLWTniuVAJp5TTJ2/pJYcSTUoVSajV6CvA0jHjAcY9stdLpjlW+RzhlJnAq6/Nl9QB4crYeoB077cY/HYHwBMhD/Xm5PcNRBE52PMhLj1zOhcjL7oVsfxJ+ocgP8/FEKOomgZhkA6OthWL7TxK3mAlrT3WmDUMeON21BYtJKvACAWrt3juHPVuv1+i238Adf4WUBCfidPImbnG72mLbVWqw+D0lI+sFhix6vj3Pd/va3i9wx1+xCWYo2o09KwGAaVqZ4tyutrBarQAAl5eXCBYTPL922D0fDWalJnRkgcBqtcIPF5Gy1NnVlkAiiYhOgg4GPQDAx7/+2DsMCxYT5iFdAi/Hhf/M1JuSECj+1JCSSKV9qi2xMYbqMFNFjZSANEws9QLHDGGndqAicSSMQ2XUoG6lrqXlM4pCtojqvEfX+nvA/d28/Lo66rmgisl6uYx6uZw0Wa5NjAKXrWtXW+nU6J+Pu5JZL5eVi//YG+VGhAJXrRs/UDskJYz37lSoErmTCA/Pn3VTTz53m5iv17i9HR5KKhKX3vEzIVqGmTTnEnc+He9O/7j1tt9nO5Xgq5KqGqQQf4ZsXt4LuuCP2ROfYghlWwf4ORGQeetccJ1+/Attv3F9bFpVaQAAAABJRU5ErkJggg=='},
+ {id:'p94',name:'팬텀',price:160,type:'poke',dex:94,desc:'그림자 속에서 장난을 쳐요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEmklEQVR42u1ZLXDbSBT+lClI2JopRRYU9ARFLIbPzGGpURvklLksLmrKYpYaxUG5sATVC++Yim4OCsosYlmWYzpgr7KSVlrJstvc3L0ZjWJPdvf73r5/A//LrxXrNYE5oesYAE6OHAy+HkMIYcT35jWBPzlyAACL6Lnyup1tAyOX4rrgH59E5f3fbFurInyoZDIq+DD6u9kNyI3LDlY1m9XyCV3HV6PvsefaesB0HUut68Bz/1Ml+9feALm0OviFxB0/zW02fD8CbhDzgFvq3yd0nQMuQct9Jeis1NG80YQ810bb3lt9SpMR4QNwNEpIAADREAAM4F/MRRXVaetovzSMXo2+J6BfiCxlejMB0RBte69WxFD3y65bx3waR6F1wMt1qlLqOm4lApxPNwK2CnkJvq72S32AB9wCEBMNE43J98rec6a1Dsk6Mb+2CfGAW/ImJLjpzQRtey8Hfh3Jmo6376HMJ3VJ0egDq5sAAIxng2Xk2ZBk7V49SwpjLGaMxcYbUP8puyDrDz+r7GCMxbfn97g9v4cM1eRS6iYSArfn92CMxeRSLBeoMp4NcPHhduMRqUjjEnyOJA0TH0zlAXIpzprHInoG51P4j34peKMZrm5QPRgA/CDKJU81T6h+JnOPVKaMVjtZwFlNqodWNSXVyTmfYt5hmHdYDnDVPCFLl7a9lwKfIqAClUTkJjI6EA2NJLIHzzts7UytKnQRPWubnJ0y7f4IHuEHUULODyLMO2xpVgZtDr4eYzwbAJ63fDRm5di7lfxpET3nNJ8noMR8U3qfnxG4/0lL+u6PENObCZ6ISn2CaIj9lvl2Hp8E/CAqzNA7usRVBN5zbbwT3ZR5ZEl4rg3m9AHPw9PFxcpbfbwTXXiunQSFKlnZD6KkwKtcSsgSgjn93GZqqSzBMbGrJ8oj/MZ+B4AEPACMvozgn/qFiS2M0qZpqo8sU1JhTj85vCgcVgmhoy8jdKmL1ttWKiTrfEmED8ktmYo7UzEHAmK4S8DM6ePDeweTzxMjCQm8fdjBt6uLesnM6YOcPkT4AC54s6aeB9wiGsbSNGY3IdqHHWM4lRo/+zhOfa9qv2kl2mgqMf9zrv3+7OM4pfFj6iIMQziOs5EeeK2ObDwbpBxURGkwYRjmAEvpUheXkxlab1v49nm+8QJwrZbSc230DnrJ58vJLAdYSu+gh8WPvxrVUo1NSAhhcT6NVcclGiYk2ocd7breQa/Q2Tdh/7WHu+RSXCeEVu3EjApcTfd0DU8tEyrKoNsAr44kmdNfPprOrBYBIYSlOvQm2shf4sTr2m+dddlSpqikqO0D2Y0BwLF3tZWlyVx0Y8jxbADyLlPAy0qKRgRE+AAdIZMUEc6SqDLoajRaZKt6pa7owGc7uapTusa/0DCnv2xuSmr2rPaLwMt3naRXqxbiAbdoNW5U7Vy12Tt+ahUNooQQljr1LmvitxaFsslkv8USraoOp3vKJhu6ichWCJBLsWxC5LtKb1vUe//UUqJo9Fh3JK4ObHPZPoia/UZWNSNvaz66zA2XuOOnePVCLiVzUDk+N02jX638a4H/5+UfVEnxCrDWUq4AAAAASUVORK5CYII='},
+ {id:'p778',name:'따라큐',price:180,type:'poke',dex:778,desc:'낡은 천을 뒤집어쓴 외로운 친구',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADz0lEQVR42u1ZPUgbYRh+kjgW4cCxqJASAmJ64OAQSMZESk6KRQdJyJTDQRCSpYUg0qFLhcINYqeiOERSggapHVPJkEE4I0I5KjTOQrS4ynUwX3p3uZ/vki+GFF/IkMvl8jzf877v9z5fgCEPj9UHqqq6ehDHcWqz2fT0DajH/NFeFg/nOE7leR4cx6mPrYB32FPoiYA2BpFGXlb5P5QKDBo8AIz0An53axnRcEB3fTwkD48CneDX0c+9gCmBxfnppzY6MAJiOqJ+fP/m/1Pgqr4xfPuANipVZTimUTEdURPxkK4LVaoKysf1jnu3v/zwWD2D5j6naXSE1UpEw4GOtmoGlIS2hnL5IsR0RHUiwVQBt0VcqSqmBI37CADTvYSZHyDghVQJQqrkSiGnGrmqb7geCF0pQMDn8kUk4qF2zvfSUo2kNrcvAACyLOuU6FkBY9qQH1IaPsvvWClUqSrtlxn4vg9zSsOHrDiFze0LBCbuTe/J5YsAfBBSJRzuvLZc8eTKXoen0HoLp9lqxNXqFySUz+5wuPO2DdAufQhJsyDAjQBJ/vM8D5pRnV6BggQsrSIBiSrvlYbPUqHkyp7l1Equ0xYyVQ3sH5yjfHYHFCQIR891afCgRGcEJu6RFac6iNqBNxKhuY9KgWaz6eE4Th19tYCs+FBs0XCgVaTmRdwG3lKumxBmJ1UAOKz99jCdhQIT9xBSJWTFKV1xCqmSTpFcvggsraL87oMr0OSViQWRiQVt04m6BogKu1vLSMRDukIVUqVWyoTaRftAMAQUJCRePqNaaQDIxIL9HSUICbvY3L5oq/Pn6CtGXy0gGg7oLKcb0EmphpubGw+TfUCrhF37JEHAawtfmJ1UZ/xjmHkxpvve5+8/XavgmgCNAjRDmhZ8N8CZj9Mkysd17B+cm/Z2EifKLTKxf+/tgBNyj2bqE/EQiEK0vVwLVgs4KdVwotza7huuFBDTEfWqvkFlI3e3ll3/Z5CJBVuga5a+oGsCxEZaHW714oeTUs0y3ZjWgJ2jMiNiLHayIa3N+XH66xqnl9eOKfIopxJa0FYkOY5T1+b8WJvz64q516NIL236aIcyo1ExjsxO3hcATi+vmTQN5m3U6IGNhfzp22XX+c6MgHanBaBzXGZKkPRhCZx6FmJxDsri2L0rU28Eb2VenKKfZ6ZeGvCVqoJcvoj9g/P2XGNu4jtXnlzvFwnbFDL+IDHZsixDuyPn8kUoDR9kWQb522k8tA6e5yHLsu1c1GsKUfsBq9VbnJ/WnQ0ZAbMq2p4JOI3Y/egwNASeYtDxF6UABadcDrUkAAAAAElFTkSuQmCC'},
+ {id:'p149',name:'망나뇽',price:240,type:'poke',dex:149,desc:'하늘을 나는 다정한 수호자',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEnElEQVR42u1ZLZTaShi907OCOkCBg3WsA1Rwy7qV26c4VYB6B8dbh6Rqu66viiBRr0gcrCOK4IoDHKsA1eK+J2CmkzBJJhD6fk7nnDWbmeTe+93vm28G4Nf4j4yKkaFT1pyy7lLg6RRytB7SPw7eD0TFyNC6Y3g+Xw+fLkrgzbkv+FRLC7FV5JJ3jxcVmOlO5Eo2Wn8CAHrWksnK90cJPNRuHWsO4Nm/goDb759qacSy2T0Zc4vR4quIRrJuXRz4yQREbnYMxLJZ7BaLo4fbGXD9rEWCzsVydQ57FfiwUdzO9v9rjVfUs5ahiegQoIqRQbu0t0c8Jyzi9HvdwmQyQXba8ARdzt7gobzBjZ0DANzY0oR8Dqk8MH47I83oBYaN5k0Dpe855cOvhdkRASLC4o8SgCML0bpjCOCxUhq78Uqsff3cdeOhSAi4XojU71XxwW/DisNGWycfB4F5c1+tCvYO8dq9Y97y/Yezkv2NJjkGgL1+7jrAyyPuCtS8aQR+fPn+w9lV6OqEqkVeyds62ILnC48et2EsB2zNAeK1ew6e6bQmPWvJoqxCLFm3aN0x0DBXovY3TDX4fR5BeN/PvhUjQ+1S+iiaAMiLxLmbDR12afTNFwBAOb1xWIonrkxgaw6wfZk6vu3up7ggfuqfvQ8AYJ3KPfXNFzzUbgWJsJ5XdbNBwCMhsO4YhOy+/5HByxY4lEjmt6lJDSEvySyKKhQIXt7QeCMXthq5ckZY52IE5P6/U/lR0xP5AuL5717llTR6ocs2c+5QJ+sW1sMnAZ6PTb+1f9YxjnZqxffIHaEwbYRWBPi51u1TWXlNy2nN09kAtZPYCzhXf2QPAHsg/l8u3AuwqijMmwZdP1uRnhP8CFDPWkLeWHifvx4+IZEv4J1C/c2iH6S43GMxjzzQbuZ8I1CtVgHMHI2aSnk+3tVaR5GaNw1HZZo3De5zXxsFzdEhwEzTJMYYKkbmR7lMDY6AAsBmauOL2UY5cexnd6cqKXzxKkQAMJlMUCwWGQCi9dB3wZ7EToC+fraOErM1XqFnLX0TVjdXrnQIFotFfkmFL2ZbOVGOiqz4vGkg+3EM294fv4rFIiaTCdq9xsWTGKpmS2Uf2UZcdTmJbdsWInASAepHu5FVjAz1rCWC7MNJxDA9OvQr8iCIgBY2rY2s0y5pfXgztSHfxPF7I7lHClJ3tEpEuxPL4L38z5+NFKU1zBitEqj3BpFWIXwbVkjYIfsQ/MZFXyjvPnr62chOxbCdvkW9N4j2XkgGkbx7FA2cUkF7gMIrEIc+8NEqIbrYsOqHqkIchJ9NyoV7bAd9MTeeg47fufInHXF1FjhaXjsVE02baiTvHgM7Sm4Xrvxvjy8nn891FzlIXD9b+OvpVh2pg5peJOS15wA/5VZCefjwIsIBehxYorgRCf8SfkWoAuRFpPC6O6nHiTSJ+bXHaJUQ9z5uEQ52gNdl1aVGEAGqVqtoJWaI54DtbBNaTQV4QoS/3rCAAw11u13HtXnIXoVUJ7Mw9z6RlNEoEz/7cQzGGPCTfkM7exARzZsGySOKk9hP5SD/HQj8Gv+b8TcX4Vp5NtvJGgAAAABJRU5ErkJggg=='},
+ {id:'p448',name:'루카리오',price:280,type:'poke',dex:448,desc:'파동을 느껴 친구를 지켜요',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEpUlEQVR42u1ZLXcbORS9k9MfoCwbqDIlKGFyWKBSlDKb1ctaNmbeIG+YzbbMs6gnrEauYOCYucxiFcuwVP9AC2wpmvE48cd447NbIWdGI7373n2fAX6t//AiomuJ6Np93nH0S8uEWDF8XNI0S4ZWDB/n7wixB2+BxnVS+DtXOnj58fAp9DO9QlnTP9MrAEDMKPZlhZ0BGGOirPN2Lmi7j33SpWq9qesgSimk0mCMAYBVAEyjDaNGewUQ1erMQoAxhklc5LxWI5zl97i7u4sO1gcAOO0vrbP8HgDAObcHSSGnfQAF7ZP7T4V9SikPYjKZRAdlgVD75P7TkvAAIISAUqpWaxzVLTzPPwMApJQQC2FXrTpA7Ayg1+t5+iiloJTCn3mO6dkZWtOp3/c9voSUshC1KN09P+zkA6EGVaDtP+J4/qPVwvf4smAppRQopYcTRp0G43b/6VmWzpNco/1UVmSfPdXKAKSUMMZErxKFHH1k2nl6GIDJF88XAlrvH4vvXt0HtNYeCGMMQgjkSvtizhgTOe06mjHGvD+47/e6OOeWc257vZ59LnI8PAztw8PQjscfLOfc/17HUZvNpm02m7Z2C7gk5XhLKa0Mf4QQ+/59iuk0w/l5A1+/zvl/ft7AbPZ8kcc5t4wxMMY2Dq1HLwmfJAmUUtBaYzAYQEq5lEU55zZJEmRZhqurFGma+3dpmiNNcwghKkGEWXwwGGwcoV60gFIKjDFQSj3PV+07Pj7GbDYrxHsfaQyt/NYpKAwItUUhY0yktbZOoKoLiOhawyhk2oEQAhcXF5jN+ljODxSm0QYHbNmCjDEMBgMIITZ26rVib5VzudJYDB+tViPkSsPI24gQYh2A6TTD7e08OxtjIjF8tK5TM402SJYuUabb7eL09DSqFUDIUwAwl3/BCR0zijzt+ETkADjhQ20TQmyj/6OyUnXCn5ycoNVqrd07rJXIjDGRlLIAgrJrUAZknbcF4b98ucZ0mq1uP0cDGzOKs7KPSOnpMxwOAcCuA2Kr9O2jSeMjjLz1Z4zHH5ao9u7d31FV2HS+sW0JsZf50Hj8oZDIms2mJYTsdS60E3qWDC1l18hGAwiifWkQOqbWGsftbwCKdHvpvNCyewHgLgtnQOWIEgrv1ioQ5fPWBbF1NRpeBgDH7W+Qi/kQY2xeSsfAcWk60ej/gPz9t6VcEp6n1QgxozByT+V01cRZq5HvCUwFwKUgsBg3xoz6713p7c4homtfssLRNsK7S58ts1cMtNzzmFGE57hcYoyJ8rC3qNsHQgCUXRcE9dm4tKcKVJ52/NB3lZYJIfalMBttS6EqKzgA7vK43V8CWdb4q3RkVRoLhXcJKk87K6l0EHmAEGLDEnnVtC3M3IJoaK1rm8zt1NSHjfoa+9Ak2h6sBVzJvEllW4cltp5KcM4L1emqTm2VNarmQ/8KAEKILQuvlNpIk2HXtet8NNqEKm66rLX27eXNzU20jRLK/bU7d1NKrWWBJEkKDX44zN3W+cu9rzt3U4usbYHnuLytD1FK/ZROCAEpJSilG/0r6s2mjlfXmkwmkVJqabpdNZI56OU6Nhcc8H9b/wBXH8T1gyauiwAAAABJRU5ErkJggg=='},
+ {id:'p658',name:'개굴닌자',price:360,type:'poke',dex:658,desc:'물 수리검을 던져요',url:'data:image/png;base64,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'},
+ {id:'p151',name:'뮤',price:600,type:'poke',dex:151,desc:'세상 모든 기술을 쓰는 전설',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADrUlEQVR42u1Zr3fiQBD+lscfcFRdXSPTU9SBKxZU3qntKSqLxR0qddic68WxqhcVKqkDGcVDLq6nmnMn9wRsullCfkA42vcYxY+QfDPzzTczC3Cyk53sQxs5NgC/6wgAaFvXAIAw4ACAKV+i4/YycZJjg5fASedL9Dk1rbfXjZZ0hLyr1PtdRwh/LoQ/FwBE0jXUtAQ1LbHOkng34KlpZYLXr5dU+3Dg1d8lXV89hhNhwNFjbvm8lpzL4u6u6aSmJV5tX7za/k6cTqqFqq4IYcBBeUsAAJtNAABs4RFqWoI2WpHcwd09UGeDTmnR36DQlC8jkBHYPsRoaMcosGemwRZeuY2MmpYYPT68fcNf0n/Y+UJ2pZFDuztlQbJA7QuVxCszwCuqsFcWdrGmcRF7X4min0CRMOAYe88Ye8+lCQVbeKTHXDi0izKaUyUp8jWriTDguHx6wvldA+2fdxu8L4vD5TqgONFjLsbOLb79OF859b39LqfRioymHuHJp8+4uroCANz/+ptrENy3LjLrptFKl9Ew4KjVDYC/oPXnNy5vV9m4W0wQ3mP1HYCb/iAR+OjxAfgKwRbeQSbHpnGxoV5ElzcJMm0MUOd1alqQAhAGPFMe5XN6zEVRR19tX+j3j9WADl5VH6lIajSEP4+BBwDhz3OpS1ER2EbPqipvase96Q9WD3FXmk0brZgGq84qkZf6TtKiX+YIQtK8VR+WRS1lqyJpXRRA5oalR1viOBt0SK6V0u86Qu946oyUw4no3hJMFni/6wg5PCZlaVttVZO8V8Gr1GgaF5mZEP5cUkpI6klLAq8u9fpin2d6JVtACD2SSSNHnqUlLfLRUm+cb8xg0oksVasW5fI2sNsys+1oZAM8sHrNXxAGHFO+lPsIKTZKFDxuGXvPW8GvuUyS7sdmk829Yg2+x1x03F6uPlEtosMO7eKmP0BeGmVNpWAQWDU0fdnJHcBCS32tbgDsjZ+1ugE2m0T9QWYi78aWBLRog6sUjdxoaMsTBYQBh7JdIQz43uvm/uN0SrTkEDca2pjypTqj4GzQiX0me8ehT9QKT43UtARbeHi1/Qgkm01k6uX9xFppoJ9uHN2BWLtYA5QgEwAKv+tENbLLBFp6DehSmDbDUNNC27pGrW7kmqX+twNE35Z0BdGjPRrapW9tlUOrhL69le3EfhRaeEQZFTLPeso8nimjiGPFmrboyzNV6UCZ/7hUDx2IdR1EI7NOqQ9jyh8UAic72clOJu0fPbASkCYJ2sMAAAAASUVORK5CYII='},
+ {id:'p150',name:'뮤츠',price:800,type:'poke',dex:150,desc:'유전자로 태어난 전설의 힘',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAErklEQVR42u1ZIXDbShB9yhQEJmUNisvsIsFrUQ1vijRFcaFREub5SBOkMatZEiSaIn8jfbGGuYJGtpkd5LImrGb7gbXXk3yWJUtJ+v90ZzJRZOn8du/t7tsL8Mee16wyLwf9IY1GUwDARbdtXMtzfeLrTc+UsRdlXm7Ua2jUa/FfPqUBeq5PrRMJAJhM51vXO7VXzjYOaon7k4fVu9ej9QC8qCoS4W248bM84HXgk4c5rkdtnNo+TA5V5sDNlxAcYdmU+Odvnx7ul0bw3V4vM/KNg5oCztSOr9no1PZJ/xwA9qqI/s2XEGdnDgDg4HBf3dMtigZbI58Glydf96oEr1vrROamjsbzzCTXaVWZA0whtjSFHttKOXB25uDgcB8P90v1s4lCQX8IIRxKryGOHdK4n9eo0hxgY/Ct9vnazgCA2+kYnchrafqUduDbtymurgYq4g/3S7w8eonW/hlqjVdrz49GU8imLB2o2BEq7UC314Nt1wEAtl1XtLl/O8d88n3tWVN3zoruo0sJ5uNsvNhYcRh4FA0sAOS5Pi66yXLJHdjUaVN9IFGRAFiVdGIdPGuj8DaEbErIplQayHP9bYGjokGtSlzplLCEcIi5HkebqbMWfa5E9qHMambG6FephSzP9SnWQySbErZdV7sR9IcAgA8f3/1ecpptNl5QFr26vR6iaLBxBwy7sG0HqtNC6bpuSmbZlDr4opQEAIsbXbrh7eRAXAYp6A8pq65z9Flqe66P2XjBABMgo7vBNjZYceStUg7wkDIbLxTH082KwX/4+E41Ln1emI0XRkeuR21dsFHhHOAGw82Ja/iNf5kUcO1zvbYrKqXBxiXUWFViBxLr8fd8/hRuk9brA41WRZSOSQPnqArhJMCz3nc7nbx5g9dvjjAbL9BqnyfeKyLBlQNCOGTbdbRO5JqKBIDXb44S0TAMJxT0h2jUa1sBCOHQKjCXmEzncDsdRTvecRv59dJeOsLhbYhW+1w5EgPKVW4/fwoRdqfpnMl8J51H9lKWL4uz8YKC/pCEcChL/vKzp7ZPgfxBl++/0uX7r3Rq++S5PgX9oVpLF3DxmiSO49/CIc/1aTZekBAOxdqoeBLrCZamTVYDm/y1mgPufo5+jZrLq0QOqfw5Xo2f3LS4+jAFTZQtOpFZeRYwSeJN4PkMyXN9RHeDBHiW0t1eD5PpXFWksiOllacXsN39HCWiv+Vd4317KVfzxSoHrLIOlDLTEYpenTbNv/ZSFp2Nd3Pgotu2UlVqjRIxDdUzpq5tOjYpKjB3ltOrIWWVB+E8NPLa1FMygO+kjiuhkGxJjO5Dk5NbgWtR30nal54HDNOXFdf3X/YKa6cRm+aCZ9kBXeOwNE7I4+8oMgs8vQX9oerceYYVz/Upq4886Q7ooNMK9ZEPEso7IIRDeSX0huSmZ3XA7XSUfslT5x/DdhopWTkyeO2IMVcOBP0hbLvOsoKezAHP9dXgo3fZKBrwmU8ufuu7xZXr0R0QwqHwNlSUmUznSiIXbUT6gXDZ0+rcDkTRwIqigQKujYBFqgrpup/n7zL/M3jyfjEbLygehNR10B9SFRXpKSwBlhvgfwX8H/tf2r8oB8bLsvjQowAAAABJRU5ErkJggg=='},
+ {id:'p384',name:'레쿠쟈',price:950,type:'poke',dex:384,desc:'대기권을 누비는 전설의 용',url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFeklEQVR42u1ZLW/jSBh+5rQ/IFqUHvOy0SKHxUVumHVotMhaVIV12WxQ1sgq8pptWbSoNTTaM0uDmqKL0cmsZm3QKejoeyCe2XE+2rRN0lupI1lyXX+8X8/zPvMGeF2va3vLCyX5w4h+JZt/W3WRC5d+2Sx8u/mx9SzsMiBLGcguRgCAbTjBhUv+MCLLbu23hJ4bOdPw2XiKLIh35gBbV0bjsgAAJJ3e2vvWGW9GvDKe7cqBN6sunn2OYdktlPlk449z4ZJ94mE2nprGsxdhIbWKdPSoqC8Y/3I0WqQjVvWFJ4F012XzYAkBQMNpYjaeajbiFwmOjnIcfoRiKczGUx31qlyocnovxq/8EBcuFekI/jDS15JOD+GxPT+fNbBPkD7KAVXLZT7BX19H6JZRra6XekYQ4+p8ft5NXV16L+aAP4xoNp6i4TSRdHoaA1kQgwsX9zWkhtMEAORn2V4dWXIAgI56u7xE8D2HF0qNiYeWciTp9NheWYgLl5SBDaeJLIghv+Q1QD+0+lasgb0vVasdsE+8Gmi9UOLDhcStkEg6PfBkXHuwzCfIglhHHABOS1lzxB9GxIVLAy4IAO3MAVPzqEgP8vlRNJoYHkeQ3Kk1KMtugQsXSafHlCPKmdNSaid2KeRMDJAXSvz55SsYYwwAJG+T1xbz8ppN0bVrlEkGwM1aJ9UfFrNl2a2dSAtVQiwLYqaMBwCOA228WpK3YdyPhtOEF0qzNFjS6elM9K1Yl+eupMU6LURWWxuro1/4Dm6FNlgbuwBYZmKib8XIzzJ4oYTkbZK8TftwgPHZFHw2xe9pDFMXdTBBBUhSTlQlQxWWSDlW5hMtPQAgLq5R+A4GXGwN2Gu1kGl4Jas1eBUwy3xCCtjKQSVDqn0EvFAiC+IamFPfmp8EO9rQmLJi0x6wqpkpVjPr31S429BRazFQpCMdeZMiV+khBda+FS/dlwUxvt38qInDnWKAC5fMD+ZnWa0/KFo0y0oZ2k3d2n3qfFwWyM8ycOHq/4mkVNmgrTnAhUsnXyXUftiyWyjSEQ4+pTWDi3QEy25hMFcaOPwIBoCpHZyxR9BBsOxWrdsvDtSePXqpIk/+MCJ/GNHVOajieOLCpVsh9d9ERFUzM5mEVh3GPWreRF4oacAFceGSF0r9rac4wRaVKACc3PVwWv5knyIdgQsXQ7TQtYFvoo9P6emS0FOg9EJJWRDrMlTayujISyqgb8VaSz2mY+sSciz+cypxEOm9cZGO2IAL3QOyIMa7928hkhJZECPp9Fgl7JgyahXgsyCGfeKtmnSwLIjZ5aWtiWChuz+cgcXaXzMPok3od3FfsZiJB56tZWOTTOgMmMavMZIZx71YSjo9XBx91ryfdHq1Hd59ATWz8RiGon9voAGsdLz6562QZB736Rl/GNHN3/9ogJrgfSRlamly33NaSny4kOhbPV3/9omHIh1B8jZ17fpDAziIi2sys6EmcwDw7v1bTcNPGU+qbFh2S8+ceDKmuLhees8bozzIdgAHXDcefxjRHYDGwps/OwDSutE1Mqj2BH0rBiot9JQlklLrpsJ3MEgO0C3SWuB+M1kiH8+x4FgcRTqCY/EaO6mluuqqxnSMPzStXl7az9I7Be40lWdBjNS3tCxfCdSrc5Di4nXax+T1htPEwOqhW0a6A7fLS3OC99wdGCk164USIinRLdLae2ty+vAjcHU+p7CjT9c/Za+q/Uo6JMa1DxcSwFRz+GEABN+3O6lTTiCUQFB/96oPUXhs49o6WppEqFo09wAGZ+9kxDjgggrcIS6umdpEYdOGtElH3MNvAHSfrWyTGlyUzpbdWlmPLz7cXZfCRSyU+UT9+PGixj/GAHrGs6/rdf2f13+l90LSt87xDAAAAABJRU5ErkJggg=='}
+];
+
+/* ---------- tobot (original pixel robots) ---------- */
+const TOBOTS=[
+ {id:'t_x',name:'또봇 X',price:40,c:'#ff8a1e',c2:'#2a3a8f',veh:'🛵',crest:'antenna',mark:'single',desc:'언제나 든든한 주황색 파트너'},
+ {id:'t_y',name:'또봇 Y',price:45,c:'#4fc3f7',c2:'#f4f8ff',veh:'🚙',crest:'fin',mark:'single',desc:'스피드가 제일 빠른 하늘색 또봇'},
+ {id:'t_z',name:'또봇 Z',price:55,c:'#e8382f',c2:'#2a2633',veh:'🚗',crest:'horns',mark:'single',desc:'거침없이 달리는 빨간색 또봇'},
+ {id:'t_d',name:'또봇 D',price:65,c:'#a6d94f',c2:'#ffffff',veh:'🚕',crest:'antenna',mark:'single',desc:'작지만 재빠른 똑똑이 또봇'},
+ {id:'t_c',name:'또봇 C',price:85,c:'#3b7bff',c2:'#f2f4f8',veh:'🚓',crest:'siren',mark:'single',desc:'정의를 지키는 경찰차 또봇'},
+ {id:'t_r',name:'또봇 R',price:110,c:'#e8452f',c2:'#9aa3ad',veh:'🚒',crest:'ladder',mark:'single',desc:'불을 끄는 든든한 소방차 또봇'},
+ {id:'t_w',name:'또봇 W',price:140,c:'#f4f8ff',c2:'#5bc8e8',veh:'✈️',crest:'wing',mark:'single',jet:1,desc:'하늘을 나는 날개 달린 또봇'},
+ {id:'t_titan',name:'또봇 타이탄',price:240,c:'#ff8a1e',c2:'#4fc3f7',veh:'🚐',crest:'horns',mark:'tt',big:1,desc:'X와 Y가 합체한 2단 합체 또봇!'},
+ {id:'t_tri',name:'또봇 트라이탄',price:380,c:'#e8382f',c2:'#3b7bff',c3:'#ff8a1e',veh:'🚚',crest:'crown',mark:'tri',big:1,desc:'X·Y·Z가 합체한 3단 합체 또봇!'},
+ {id:'t_quad',name:'또봇 쿼트란',price:550,c:'#3b7bff',c2:'#e8382f',c3:'#ffe14a',veh:'🚒',crest:'horns',mark:'quad',big:1,desc:'4대가 뭉친 거대 4단 합체 또봇!'},
+ {id:'t_giga',name:'또봇 기가세븐',price:900,c:'#ffc229',c2:'#e8382f',c3:'#3b7bff',veh:'🚀',crest:'crown',mark:'seven',jet:1,big:1,desc:'7대가 하나로! 전설의 최강 또봇'}
+].map(t=>Object.assign(t,{type:'tobot'}));
+const CHARS=MONS.concat(ROBOTS);
+let CUST={};
+function rebuildCust(st){CUST={};((st&&st.kids)||[]).forEach(k=>(k.custom||[]).forEach(c=>{if(!c||typeof c.url!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(c.url))return;CUST[c.id]=Object.assign({type:'custom',price:0,desc:'내가 데려온 친구예요'},c);}));}
+function charById(id){return CHARS.find(c=>c.id===id)||POKES.find(c=>c.id===id)||TOBOTS.find(c=>c.id===id)||CUST[id];}
+function cname(k,ch){return (k&&k.nick&&k.nick[ch.id])||ch.name;}
+
+function monGrid(m){
+ const g=grid(24,24),c=m.c,d=shade(c,-.3),l=shade(c,.55),O=OUT,P='#ff9db5';
+ const rx=m.shape==='wide'?8.6:m.shape==='tall'?6.6:7.6,ry=m.shape==='tall'?8:m.shape==='wide'?6.4:7.2,cy=m.shape==='tall'?14.5:15.2;
+ if(m.wings){ell(g,4,12.5,3,4,l);ell(g,20,12.5,3,4,l);}
+ if(m.tail==='flame'){rect(g,18,16,2,2,d);rect(g,19,14,2,2,d);ell(g,20.5,11,1.8,2.5,'#ff5a36');rect(g,20,10,1,2,'#ffd23b');}
+ if(m.tail==='zig'){[[18,17],[19,16],[20,17],[21,16],[21,15],[22,14],[22,13]].forEach(p=>px(g,p[0],p[1],d));}
+ if(m.ears==='cat'){mirror(g,[[6,6],[6,7],[7,7],[6,8],[7,8],[8,8],[6,9],[7,9],[8,9],[9,9]],c);mirror(g,[[7,8]],P);}
+ if(m.ears==='bunny'){rect(g,8,1,3,9,c);rect(g,13,1,3,9,c);rect(g,9,2,1,6,P);rect(g,14,2,1,6,P);}
+ if(m.ears==='round'){ell(g,6.5,8.5,2.6,2.6,c);ell(g,17.5,8.5,2.6,2.6,c);px(g,6,8,P);px(g,17,8,P);}
+ if(m.horns){mirror(g,[[7,4],[7,5],[8,5],[7,6],[8,6],[8,7],[9,7]],'#fff3cf');}
+ if(m.crest){[[10,6],[10,7],[12,5],[12,6],[12,7],[14,6],[14,7],[11,7],[13,7]].forEach(p=>px(g,p[0],p[1],d));}
+ if(m.top==='fin'){[[14,7],[15,6],[15,7],[16,5],[16,6],[16,7],[17,4],[17,5]].forEach(p=>px(g,p[0],p[1],d));px(g,11,3,'#9fe3ff');px(g,10,2,'#9fe3ff');px(g,12,2,'#9fe3ff');}
+ if(m.top==='drop'){ell(g,12,5.2,2.2,2.4,'#a6e6ff');px(g,12,2,'#a6e6ff');px(g,11,4,'#ffffff');}
+ if(m.top==='flower'){px(g,12,7,'#4caf50');px(g,12,6,'#4caf50');[[11,4],[13,4],[12,3],[12,5],[11,3],[13,5],[11,5],[13,3]].forEach(p=>px(g,p[0],p[1],'#ff8fb8'));px(g,12,4,'#ffd93b');}
+ if(m.top==='leaf'){px(g,12,7,'#3d8b2f');px(g,12,6,'#3d8b2f');ell(g,14.6,4.6,2.6,1.6,'#5fcf45');px(g,14,4,'#9cef7f');}
+ if(m.top==='antenna'){mirror(g,[[9,7],[8,6]],d);mirror(g,[[7,5],[7,4],[6,5],[8,5]],'#ffe14a');}
+ if(m.top==='tuft'){px(g,12,7,d);px(g,11,6,d);px(g,12,5,d);px(g,13,6,d);}
+ ell(g,12,cy,rx,ry,c);
+ rect(g,7,21,3,2,d);rect(g,14,21,3,2,d);
+ ell(g,12,cy+2.6,rx*.55,ry*.5,l);
+ for(let y=0;y<24;y++)for(let x=0;x<24;x++){const dx=(x+.5-12)/rx,dy=(y+.5-cy)/ry;const v=dx*dx+dy*dy;if(v<=1&&v>.72&&y>cy+1&&g[y][x]===c)g[y][x]=d;}
+ px(g,8,cy-4,'#ffffff');px(g,9,cy-4,'#ffffff');px(g,8,cy-3,'#ffffff');
+ if(m.stripes){[cy+3,cy+5].forEach(y=>{const r=g[Math.round(y)];if(r)for(let x=0;x<24;x++){if(r[x]===c||r[x]===l||r[x]===d)r[x]='#4a3a22';}});}
+ if(m.top==='mush'){for(let y=2;y<=9;y++)for(let x=0;x<24;x++){const dx=(x+.5-12)/9.5,dy=(y+.5-9)/6.5;if(dx*dx+dy*dy<=1)g[y][x]='#ff6b6b';}[[8,5],[9,5],[14,4],[15,4],[16,7],[7,8]].forEach(p=>px(g,p[0],p[1],'#ffffff'));}
+ if(m.top==='cloud'){ell(g,9,8.5,2.6,2,'#ffffff');ell(g,12,7.4,3,2.4,'#ffffff');ell(g,15,8.5,2.6,2,'#ffffff');}
+ if(m.crown){rect(g,9,6,7,2,'#ffe14a');[[9,5],[12,4],[12,5],[15,5]].forEach(p=>px(g,p[0],p[1],'#ffe14a'));px(g,12,6,'#ff5f7a');}
+ const ey=Math.round(cy-2);
+ rect(g,8,ey,2,3,O);rect(g,14,ey,2,3,O);px(g,8,ey,'#ffffff');px(g,14,ey,'#ffffff');
+ px(g,6,ey+3,P);px(g,17,ey+3,P);
+ px(g,11,ey+3,O);px(g,12,ey+3,O);px(g,10,ey+2,O);px(g,13,ey+2,O);
+ return outline(g,O);
+}
+function robotGrid(r){
+ const g=grid(24,24),c=r.c,d=shade(c,-.32),l=shade(c,.5),s=r.c2||'#cfd6e0',dk='#3a3f4b',O='#2a2633',Y='#ffe14a';
+ if(r.hat==='wings'){rect(g,0,11,5,3,l);rect(g,19,11,5,3,l);rect(g,1,10,3,1,l);rect(g,20,10,3,1,l);}
+ if(r.hat==='ladder'){rect(g,17,1,1,11,'#d6dbe2');rect(g,19,1,1,11,'#d6dbe2');for(let y=2;y<11;y+=2)rect(g,17,y,3,1,'#d6dbe2');}
+ rect(g,8,18,3,3,s);rect(g,13,18,3,3,s);rect(g,7,21,4,2,dk);rect(g,13,21,4,2,dk);
+ rect(g,6,11,12,7,c);rect(g,6,17,12,1,d);rect(g,6,11,12,1,l);
+ rect(g,7,12,2,2,Y);rect(g,15,12,2,2,Y);
+ rect(g,10,13,4,3,dk);px(g,10,14,s);px(g,12,14,s);px(g,11,13,s);px(g,13,13,s);
+ if(r.hat==='cross'){rect(g,10,12,4,4,'#ffffff');rect(g,11,12,2,4,s);rect(g,10,13,4,2,s);}
+ ell(g,4.5,11.5,2.6,2.6,dk);px(g,4,11,'#9aa3ad');px(g,5,12,'#9aa3ad');ell(g,19.5,11.5,2.6,2.6,dk);px(g,19,11,'#9aa3ad');px(g,20,12,'#9aa3ad');
+ rect(g,3,14,3,3,c);rect(g,18,14,3,3,c);rect(g,3,17,3,2,s);rect(g,18,17,3,2,s);
+ if(r.hat==='shovel'){rect(g,20,8,1,6,dk);rect(g,19,6,4,3,'#ffd23b');px(g,22,9,'#ffd23b');}
+ rect(g,8,4,8,6,c);rect(g,8,9,8,1,d);rect(g,8,4,8,1,l);
+ rect(g,9,6,6,2,'#5ff3ff');px(g,10,6,'#ffffff');
+ rect(g,10,8,4,1,s);
+ switch(r.hat){
+  case 'siren':rect(g,10,2,2,2,'#ff3b3b');rect(g,12,2,2,2,'#3b7bff');px(g,10,2,'#ffb3b3');px(g,12,2,'#b3ccff');break;
+  case 'horns':mirror(g,[[8,3],[7,2],[7,1]],s);break;
+  case 'fin':rect(g,11,1,2,3,d);px(g,11,1,l);break;
+  case 'antenna':px(g,12,3,s);px(g,12,2,s);px(g,12,1,'#ff3b3b');break;
+  case 'v':mirror(g,[[9,3],[10,3],[8,2],[7,1]],Y);px(g,11,3,Y);px(g,12,3,Y);break;
+  case 'sign':rect(g,9,2,6,2,Y);px(g,11,2,O);px(g,12,2,O);break;
+  case 'rotor':rect(g,4,1,16,1,dk);rect(g,11,2,2,2,dk);break;
+  case 'chimney':rect(g,13,0,3,4,'#333a44');rect(g,12,0,5,1,'#333a44');break;
+  case 'crown':rect(g,9,2,6,2,Y);[[9,1],[12,0],[12,1],[14,1]].forEach(p=>px(g,p[0],p[1],Y));px(g,11,2,'#ff5f7a');break;
+  case 'wings':mirror(g,[[9,3],[8,2]],s);break;
+ }
+ return outline(g,O);
+}
+function tobotGrid(t){
+ const g=grid(24,24),c=t.c,c2=t.c2||'#eef2f8',c3=t.c3||'#ffe14a',d=shade(c,-.32),l=shade(c,.5),dk='#39404f',O='#241f2b',G='#5ff3ff',Y='#ffe14a';
+ const big=!!t.big;
+ const hx=big?7:8, hw=big?10:8, hy=big?3:4, hh=big?7:6;
+ if(t.jet){rect(g,0,9,4,6,l);rect(g,20,9,4,6,l);rect(g,0,8,3,1,c2);rect(g,21,8,3,1,c2);px(g,1,15,'#ffb347');px(g,2,15,'#ff9a3c');px(g,21,15,'#ffb347');px(g,22,15,'#ff9a3c');}
+ if(t.crest==='ladder'){rect(g,20,3,1,12,'#d6dbe2');rect(g,23,3,1,12,'#d6dbe2');[5,7,9,11,13].forEach(y=>rect(g,20,y,4,1,'#d6dbe2'));}
+ if(big){rect(g,7,19,4,3,d);rect(g,13,19,4,3,d);rect(g,5,22,6,2,dk);rect(g,13,22,6,2,dk);}
+ else{rect(g,8,19,3,3,d);rect(g,13,19,3,3,d);rect(g,7,22,4,2,dk);rect(g,13,22,4,2,dk);}
+ const tx=big?5:7,tw=big?14:10;
+ rect(g,tx,10,tw,9,c);rect(g,tx,10,tw,1,l);rect(g,tx,18,tw,1,shade(c,-.45));rect(g,tx,17,tw,1,dk);
+ const bx=big?8:9,bw=big?8:6;
+ rect(g,bx,11,bw,5,c2);rect(g,bx,11,bw,1,shade(c2,-.22));
+ const mark=t.mark||'single';
+ if(mark==='single'){rect(g,11,13,2,2,c3);px(g,11,13,'#ffffff');}
+ if(mark==='tt'){rect(g,10,13,2,2,c3);rect(g,12,13,2,2,c3);px(g,10,13,'#ffffff');px(g,12,13,'#ffffff');}
+ if(mark==='tri'){px(g,11,12,c3);px(g,10,14,c3);px(g,13,14,c3);px(g,11,12,'#ffffff');}
+ if(mark==='quad'){px(g,10,12,c3);px(g,13,12,c3);px(g,10,14,c3);px(g,13,14,c3);px(g,10,12,'#ffffff');}
+ if(mark==='seven'){px(g,10,12,c3);px(g,11,12,c3);px(g,12,12,c3);px(g,13,12,c3);px(g,10,14,c3);px(g,12,14,c3);px(g,13,14,c3);px(g,10,12,'#ffffff');}
+ if(big){rect(g,1,10,4,5,c2);rect(g,19,10,4,5,c2);rect(g,1,10,4,1,l);rect(g,19,10,4,1,l);rect(g,2,15,3,5,d);rect(g,19,15,3,5,d);rect(g,1,20,4,2,dk);rect(g,19,20,4,2,dk);}
+ else{rect(g,3,11,4,4,c2);rect(g,17,11,4,4,c2);rect(g,3,11,4,1,l);rect(g,17,11,4,1,l);rect(g,4,15,3,4,d);rect(g,17,15,3,4,d);rect(g,3,19,4,2,dk);rect(g,17,19,4,2,dk);}
+ rect(g,hx,hy,hw,hh,c);rect(g,hx,hy,hw,1,l);
+ rect(g,hx-1,hy+1,1,3,c2);rect(g,hx+hw,hy+1,1,3,c2);
+ rect(g,hx+1,hy+2,hw-2,2,G);px(g,hx+1,hy+2,'#ffffff');px(g,hx+hw-2,hy+3,G);px(g,hx+2,hy+3,dk);px(g,hx+hw-3,hy+2,dk);
+ rect(g,hx+2,hy+hh-1,hw-4,1,shade(c,-.5));
+ switch(t.crest){
+  case 'antenna':px(g,12,hy-1,c2);px(g,12,hy-2,c2);px(g,12,hy-3,'#ff3b3b');break;
+  case 'fin':[[12,hy-3],[11,hy-2],[12,hy-2],[13,hy-2],[11,hy-1],[12,hy-1],[13,hy-1]].forEach(p=>px(g,p[0],p[1],c2));break;
+  case 'horns':rect(g,hx-1,hy-2,1,4,c2);rect(g,hx+hw,hy-2,1,4,c2);px(g,hx-1,hy-3,c2);px(g,hx+hw,hy-3,c2);break;
+  case 'siren':rect(g,9,hy-3,3,2,'#ff3b3b');rect(g,12,hy-3,3,2,'#3b7bff');px(g,9,hy-3,'#ffd6d6');px(g,12,hy-3,'#cfe0ff');rect(g,hx,hy-1,hw,1,dk);break;
+  case 'wing':rect(g,hx,hy-2,hw,1,c2);px(g,hx-1,hy-2,c2);px(g,hx+hw,hy-2,c2);px(g,hx+2,hy-3,c2);px(g,hx+3,hy-3,c2);break;
+  case 'crown':rect(g,hx,hy-2,hw,2,Y);px(g,hx,hy-3,Y);px(g,hx+3,hy-3,Y);px(g,hx+hw-1,hy-3,Y);px(g,11,hy-1,'#ff5f7a');px(g,13,hy-1,'#6c8cff');break;
+ }
+ return outline(g,O);
+}
+function charURL(ch){if(ch&&(ch.type==='custom'||ch.type==='poke'))return ch.url||'';return ch?gridURL('c'+ch.id,ch.type==='robot'?robotGrid(ch):ch.type==='tobot'?tobotGrid(ch):monGrid(ch)):'';}
+function eggURL(color){const g=grid(20,20),d=shade(color,-.2);ell(g,10,11,6.5,8,'#fffaf0');ell(g,10,14,5.8,4.6,'#fff3e0');[[4,10],[5,9],[6,10],[7,11],[8,10],[9,9],[10,10],[11,11],[12,10],[13,9],[14,10],[15,11],[16,10]].forEach(p=>px(g,p[0],p[1],color));px(g,8,6,d);px(g,12,15,d);px(g,13,6,d);px(g,7,5,'#ffffff');px(g,7,6,'#ffffff');return gridURL('egg'+color,outline(g,OUT));}
+
+/* ---------- items ---------- */
+const CATS=[['house','🏠 집'],['nature','🌳 자연'],['furn','🛋️ 가구'],['toy','🧸 장난감'],['food','🍰 먹거리'],['ride','🚲 탈것'],['pet','🐶 동물'],['special','💎 특별']];
+const ITEMS=[];
+function addItems(cat,list){list.forEach(a=>ITEMS.push({id:cat+'_'+a[1],cat,em:a[0],name:a[1],price:a[2],sz:a[3]||1}));}
+addItems('house',[['⛺','텐트',60,2],['🏠','작은 집',250,2.4],['🏪','편의점',400,2.4],['🏡','정원 있는 집',450,2.6],['🏫','학교',700,2.8],['🏰','성',1200,3]]);
+addItems('nature',[['🌷','튤립',5,.8],['🌼','데이지',5,.8],['🌹','장미',8,.8],['🌻','해바라기',8],['🍀','네잎클로버',12,.7],['🍄','버섯',10,.8],['🍁','단풍잎',15,.8],['🌵','선인장',20],['🌸','벚꽃',25],['🌳','큰 나무',40,1.8],['🌲','소나무',40,1.8],['🌴','야자나무',60,1.9],['⛄','눈사람',70,1.3],['🎄','크리스마스 트리',90,1.8],['🌈','무지개',150,1.8],['⛲','분수',300,1.8]]);
+addItems('furn',[['🗑️','휴지통',10,.8],['🕯️','촛불',10,.7],['💡','전구',15,.7],['⏰','시계',15,.8],['🪑','의자',15],['☂️','우산',15],['📚','책',20,.8],['🖼️','그림 액자',25],['🚽','변기',30],['📫','우체통',35],['🛏️','침대',60,1.5],['🛋️','소파',80,1.5],['📺','텔레비전',90,1.2],['🛁','욕조',110,1.5]]);
+addItems('toy',[['🎈','풍선',5,.9],['🎲','주사위',8,.7],['⚽','축구공',10,.7],['🏀','농구공',10,.7],['🧩','퍼즐',15,.8],['🪀','요요',15,.7],['🧸','곰인형',20],['🎨','물감',20,.8],['🪁','연',25],['🤖','로봇 장난감',60],['🎮','게임기',70,.9],['🥁','북',70],['🎸','기타',100,1.2],['🎹','피아노',150,1.5],['🎠','회전목마',400,2.2],['🎡','관람차',700,2.8],['🎢','롤러코스터',900,2.8]]);
+addItems('food',[['🍎','사과',5,.7],['🍓','딸기',5,.7],['🍌','바나나',5,.7],['🍉','수박',8,.8],['🍫','초콜릿',8,.7],['🍪','쿠키',8,.7],['🍙','주먹밥',10,.7],['🍦','아이스크림',10,.8],['🍩','도넛',10,.7],['🍭','막대사탕',10,.8],['🍰','조각 케이크',15,.8],['🍕','피자',20,.9],['🍔','햄버거',20,.9],['🍜','라면',20,.9],['🍗','치킨',25,.9],['🎂','생일 케이크',40,1.1]]);
+addItems('ride',[['🛴','킥보드',30],['🚲','자전거',50,1.2],['🛵','스쿠터',90,1.3],['🚗','자동차',150,1.6],['🚕','택시',160,1.6],['⛵','돛단배',220,1.7],['🚌','버스',250,1.9],['🚂','기차',350,1.9],['🚁','헬리콥터',450,1.9],['✈️','비행기',600,2],['🚀','로켓',900,2]]);
+addItems('pet',[['🐞','무당벌레',15,.6],['🐌','달팽이',15,.7],['🦋','나비',20,.7],['🐥','병아리',25,.7],['🐠','물고기',35,.8],['🐢','거북이',40,.9],['🐹','햄스터',50,.8],['🐰','토끼',60],['🐱','고양이',80],['🐶','강아지',80],['🦊','여우',120],['🐼','판다',200,1.2],['🦕','공룡',350,1.8],['🦄','유니콘',500,1.5]]);
+addItems('special',[['⭐','별',15,.8],['🎁','선물상자',20,.9],['🏆','트로피',200],['🔮','수정 구슬',250,.9],['🌙','달',300,1.2],['👑','왕관',300,.9],['🎪','서커스 천막',600,2.6],['🛸','UFO',800,1.8],['💎','다이아몬드',999,1]]);
+function itemById(id){return ITEMS.find(i=>i.id===id);}
+function tierOf(p){return p>=500?['t4','전설']:p>=200?['t3','희귀']:p>=60?['t2','특별']:['t1','보통'];}
+function tierIdx(p){return p>=500?3:p>=200?2:p>=60?1:0;}
+function lvOf(k,id){const v=((k&&k.lv)||{})[id]||1;return Math.max(1,Math.min(10,v));}
+function upCost(lv){return 10+(lv-1)*5;}
+function statsFor(ch,lv){const ti=tierIdx((ch&&ch.price)||0);return {hp:22+lv*5+ti*4,atk:3+Math.round(lv*1.4)+ti*2};}
+
+/* ---------- island themes ---------- */
+const THEMES=[
+ {id:'spring',name:'봄 섬',price:0,sky:['#8fd3ff','#a6dcff','#c0e7ff'],grass:['#86d26f','#7bc964'],tree:'#3f9a4a',flow:['#ffffff','#ffd84d','#ff8fb8'],sand:'#f3dfa2',sea:'#4cb3e6'},
+ {id:'cherry',name:'벚꽃 섬',price:150,sky:['#9fd8ff','#bfe3ff','#ffe0ef'],grass:['#8fd47a','#84cb6e'],tree:'#ff9fc6',flow:['#ffc2dc','#ffffff','#ff8fb8'],sand:'#f6e2b0',sea:'#5bbbe8'},
+ {id:'summer',name:'여름 바다',price:250,sky:['#3fb5ff','#6cc8ff','#9ad9ff'],grass:['#6fcb55','#63c04a'],tree:'#2e8f3e',flow:['#ff5f5f','#ffd84d','#ffffff'],sand:'#ffe7a8',sea:'#1fa2e0',sun:1,bigsea:1},
+ {id:'autumn',name:'가을 숲',price:350,sky:['#ffcf9e','#ffdcb5','#ffe9cf'],grass:['#cdb35a','#c2a84f'],tree:'#e8833a',flow:['#e8452f','#ffb21e','#a0522d'],sand:'#ead39a',sea:'#5aa5c9'},
+ {id:'winter',name:'겨울 눈섬',price:450,sky:['#b9d3ec','#cddff2','#e1ecf8'],grass:['#f4f8ff','#e8eff9'],tree:'#2f6b4f',flow:['#cfe3ff','#ffffff','#b3d1f0'],sand:'#dfe8f2',sea:'#5d8fb8',snow:1},
+ {id:'night',name:'별빛 밤섬',price:600,sky:['#1d2150','#262b63','#30367a'],grass:['#3b7350','#346a48'],tree:'#1f4d34',flow:['#ffe866','#c9f0ff','#ffe866'],sand:'#b9a98a',sea:'#1f3f73',stars:1}
+];
+function themeById(id){return THEMES.find(t=>t.id===id);}
+function islandURL(th,W,H){return canvasURL('i'+th.id+W+'x'+H,W,H,(x)=>{
+ const r=rng(7+th.id.length*13);const f=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h);};
+ const hz=Math.round(H*.3),shore=Math.round(H*(th.bigsea?.8:.86));
+ for(let i=0;i<3;i++)f(th.sky[i],0,Math.round(hz*i/3),W,Math.ceil(hz/3)+1);
+ if(th.stars){for(let i=0;i<W*.6;i++)f(r()<.7?'#ffffff':'#ffe866',Math.floor(r()*W),Math.floor(r()*hz*.9),1,1);f('#fff7c2',W-12,3,5,5);f(th.sky[0],W-10,3,3,3);}
+ else{for(let k=0;k<3;k++){const cx=Math.floor(r()*(W-14)),cy=2+Math.floor(r()*(hz*.5));f('#ffffff',cx,cy+1,12,3);f('#ffffff',cx+3,cy,6,1);f('#eef7ff',cx,cy+3,12,1);}}
+ if(th.sun){f('#ffe14a',W-13,3,7,7);f('#fff3a0',W-12,4,3,3);}
+ if(th.snow){for(let i=0;i<W*.5;i++)f('#ffffff',Math.floor(r()*W),Math.floor(r()*hz),1,1);}
+ for(let xx=-2;xx<W;xx+=6){const h=4+Math.floor(r()*4);f(th.tree,xx,hz-h,7,h+1);f(shade(th.tree,-.25),xx,hz,7,1);f(shade(th.tree,.25),xx+1,hz-h,3,1);}
+ for(let y=hz;y<shore;y+=4)for(let xx=0;xx<W;xx+=4)f(th.grass[((xx+y)/4)%2],xx,y,4,4);
+ const n=Math.round(W*H/90);for(let i=0;i<n;i++){const a=Math.floor(r()*W),b=hz+3+Math.floor(r()*(shore-hz-5));if(r()<.5){const gc=shade(th.grass[0],-.18);f(gc,a,b,1,2);f(gc,a+2,b,1,2);f(gc,a+1,b+1,1,1);}else{f(th.flow[Math.floor(r()*3)],a,b,1,1);}}
+ f(th.sand,0,shore,W,3);f(shade(th.sand,-.12),0,shore+3,W,1);
+ for(let y=shore+4;y<H;y++)f(y%3?th.sea:shade(th.sea,.12),0,y,W,1);
+ for(let i=0;i<W/3;i++)f('#ffffff',Math.floor(r()*W),shore+5+Math.floor(r()*Math.max(1,H-shore-6)),2,1);
+ });}
+
+/* ---------- task emoji ---------- */
+const EMOJI=[
+ [/양치|이\s?닦/,'🪥'],[/세수|씻|샤워|목욕/,'🛁'],[/숙제|과제/,'📝'],[/학습지|문제집|공부|받아쓰기|연산/,'✏️'],
+ [/수학|계산/,'➕'],[/영어|단어|파닉스/,'🔤'],[/한자|한글|국어|일기|글쓰기/,'📒'],[/책|독서|읽/,'📖'],
+ [/정리|치우|청소/,'🧹'],[/빨래|옷|양말/,'👕'],[/가방|준비물|알림장/,'🎒'],[/피아노/,'🎹'],[/바이올린|첼로|악기|리코더/,'🎻'],
+ [/줄넘기|운동|체조|스트레칭|달리기|자전거/,'🤸'],[/축구|공놀이/,'⚽'],[/수영/,'🏊'],[/태권도/,'🥋'],[/밥|식사|먹|편식|반찬/,'🍚'],
+ [/물\s?마시|우유/,'🥛'],[/과일|채소|야채/,'🥕'],[/잠|자기|낮잠|취침/,'😴'],[/일어나|기상/,'⏰'],[/설거지|수저|식탁/,'🍽️'],
+ [/화분|식물|물\s?주/,'🌱'],[/강아지|고양이|산책|먹이/,'🐾'],[/동생|도와|심부름|돕/,'🤝'],[/인사|감사|사랑해|안아/,'💛'],
+ [/그림|색칠|미술|만들기/,'🎨'],[/노래|음악/,'🎵'],[/영상|유튜브|tv|티비|게임|휴대폰|핸드폰/i,'📵'],[/약/,'💊'],[/신발/,'👟'],[/이불|침대/,'🛏️']
+];
+function taskEmoji(t){for(const [re,e] of EMOJI) if(re.test(t)) return e; return '⭐';}
+function taskImg(t){return img(emojiURL(t.em||taskEmoji(t.text),22),'',t.text);}
+
+/* ---------- state ---------- */
+function freshKid(name,color,col){return {id:uid(),name,color,col:col||'mon',coins:0,total:0,tasks:[],day:{date:today(),done:[],bonus:false,battleWins:0},chars:[],partner:null,items:{},themes:['spring'],room:{theme:'spring',placed:[]},streak:0,lastAll:null,goal:null,nick:{},custom:[],lv:{}};}
+function fresh(){return {v:2,kids:DEFAULT_KIDS.map(a=>freshKid(a[0],a[1],a[2])),set:{pin:null,def:10,bonus:20,sound:true},log:[]};}
+function migrateV1(o){
+ const s=fresh();s.set=Object.assign(s.set,o.set||{});s.log=o.log||[];
+ s.kids=(o.kids||[]).map((k,i)=>{const n=freshKid(k.name||'아이',k.color||COLORS[i%6],/훤/.test(k.name||'')?'robot':'mon');
+  n.id=k.id||n.id;n.coins=k.coins||0;n.total=k.total||0;n.tasks=(k.tasks||[]).map(t=>({id:t.id||uid(),text:t.text,coins:t.coins,em:t.em}));
+  if(k.day&&k.day.date===today())n.day={date:k.day.date,done:k.day.done||[],bonus:!!k.day.bonus};n.streak=k.streak||0;n.lastAll=k.lastAll||null;return n;});
+ if(!s.kids.length)return fresh();return s;}
+function load(){
+ try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.kids)&&s.kids.length)return fix(s);}catch(e){}
+ try{const o=JSON.parse(localStorage.getItem(OLDKEY));if(o&&Array.isArray(o.kids)&&o.kids.length){const s=migrateV1(o);localStorage.setItem(KEY,JSON.stringify(s));return s;}}catch(e){}
+ return fresh();}
+function fix(s){s.set=Object.assign({pin:null,def:10,bonus:20,sound:true},s.set||{});s.log=s.log||[];s.kids.forEach(k=>{const f=freshKid(k.name||'아이',k.color||COLORS[0],k.col);for(const key in f) if(k[key]===undefined) k[key]=f[key];});rebuildCust(s);s.kids.forEach(k=>{const f=freshKid('x',COLORS[0],'mon');
+  k.room=k.room&&k.room.placed?k.room:f.room;k.room.placed=k.room.placed.filter(p=>p.t==='char'?charById(p.id):itemById(p.id));if(!themeById(k.room.theme))k.room.theme='spring';
+  k.chars=(k.chars||[]).filter(id=>charById(id));if(k.partner&&!charById(k.partner))k.partner=null;if(!k.themes.includes('spring'))k.themes.unshift('spring');
+  k.lv=(k.lv&&typeof k.lv==='object')?k.lv:{};if(k.day)k.day.battleWins=k.day.battleWins||0;});return s;}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('저장 공간이 부족해요');}}
+function roll(k){if(k.day.date!==today()) k.day={date:today(),done:[],bonus:false};}
+function kid(id){return S.kids.find(k=>k.id===id);}
+function streakOf(k){return (k.lastAll===today()||k.lastAll===yesterday())?k.streak:0;}
+function addLog(k,a,m){S.log.unshift({t:Date.now(),k:k.id,a,m});if(S.log.length>300)S.log.length=300;}
+function addCoins(k,a,m){k.coins=Math.max(0,k.coins+a);if(a>0)k.total+=a;addLog(k,a,m);}
+function ownedCount(k,id){return k.items[id]||0;}
+function placedCount(k,id){return k.room.placed.filter(p=>p.t==='item'&&p.id===id).length;}
+function avatarURL(k){const c=k.partner&&charById(k.partner);return c?charURL(c):eggURL(k.color);}
+function goalObj(k){if(!k.goal)return null;const g=k.goal;return g.kind==='char'?charById(g.id):g.kind==='item'?itemById(g.id):themeById(g.id);}
+function objURL(kind,o){return kind==='char'?charURL(o):kind==='item'?emojiURL(o.em,22):islandURL(o,40,30);}
+
+/* ---------- sound / fx ---------- */
+let AC=null;
+function ding(kind){if(!S.set.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const notes=kind==='big'?[523,659,784,1047]:kind==='buy'?[659,880,1319]:kind==='trans'?[392,523,784]:[988,1319];notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;const t=AC.currentTime+i*.08;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.2);});}catch(e){}}
+function buzz(){if(navigator.vibrate)navigator.vibrate(25);}
+function floatAt(el,text){if(!el)return;const r=el.getBoundingClientRect();const f=document.createElement('div');f.className='float';f.textContent=text;f.style.left=(r.left+r.width/2-30)+'px';f.style.top=(r.top-6)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000);}
+function confetti(list){const em=list||['🎉','⭐','✨','🎈','💛','🌸'];for(let i=0;i<34;i++){const s=document.createElement('div');s.className='conf';s.textContent=em[i%em.length];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(1.8+Math.random()*1.6)+'s';s.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),4200);}}
+function toast(t){const o=$('.toast');if(o)o.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
+function bumpCoins(){const p=$('.coinpill');if(p){p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');}}
+
+/* ---------- modal ---------- */
+function modal(html,onAct){closeModal();const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="sheet">${html}</div>`;ov.addEventListener('click',e=>{if(e.target===ov){closeModal();return;}const b=e.target.closest('[data-m]');if(b&&onAct)onAct(b.dataset.m,b,ov);});const kc=app.firstElementChild&&app.firstElementChild.getAttribute('style');if(kc)ov.setAttribute('style',kc);document.body.appendChild(ov);return ov;}
+function closeModal(){document.querySelectorAll('.ov').forEach(o=>o.remove());}
+
+/* ---------- routing / render ---------- */
+let V={s:'home'};
+const app=$('#app');
+function go(v){V=v;closeModal();render();window.scrollTo(0,0);}
+function kstyle(k){return `--kc:${k.color};--kcL:${light(k.color)}`;}
+function render(){
+ S.kids.forEach(roll);
+ if(V.s==='kid'&&!kid(V.k)) V={s:'home'};
+ app.innerHTML=V.s==='home'?homeView():V.s==='kid'?kidView():parentView();
+ if(V.s==='kid'&&V.t==='room') bindRoom();
+ if(V.s==='parent'&&(V.p||'paste')==='paste') updatePreview();
+}
+function coinPill(n){return `<div class="coinpill">${COIN()}<span>${n}</span></div>`;}
+function doneCount(k){return k.day.done.filter(id=>k.tasks.some(t=>t.id===id)).length;}
+
+function homeView(){
+ const h=new Date().getHours();
+ const hi=h<11?'좋은 아침이에요! 오늘 할일을 시작해 볼까요?':h<17?'오늘 할일, 어디까지 했나요?':'오늘 하루도 수고했어요. 남은 할일을 마무리해요.';
+ const cards=S.kids.map(k=>{
+  const n=k.tasks.length,dn=doneCount(k),st=streakOf(k),all=n>0&&dn===n;
+  return `<button class="kidcard" style="${kstyle(k)}" data-act="openKid" data-id="${k.id}">
+   ${all?'<span class="alldone-badge">오늘 끝! 🎉</span>':''}
+   <div class="av">${img(avatarURL(k),'',k.name)}</div>
+   <div class="info"><div class="nm">${esc(k.name)}</div>
+    <div class="meta">${COINS()}${k.coins}${st>1?`<span class="streak">🔥 ${st}일 연속</span>`:''}</div>
+    <div class="bar"><i style="width:${n?Math.round(dn/n*100):0}%"></i></div>
+    <div class="prog">${n?`오늘의 할일 ${dn} / ${n}`:'아직 오늘 할일이 없어요'}</div>
+   </div></button>`;}).join('');
+ return `<div><div class="top"><div class="title">할일 코인 섬<small>${niceDate()}</small></div>
+  <button class="icon-btn" data-act="openParent" aria-label="부모 설정">⚙️</button></div>
+  <p class="hello">${hi}</p><div class="kids">${cards}</div></div>`;
+}
+
+function kidView(){
+ const k=kid(V.k),t=V.t||'todo';
+ const body=t==='todo'?todoView(k):t==='shop'?shopView(k):t==='battle'?battleView(k):roomView(k);
+ return `<div style="${kstyle(k)}"><div class="kidhead"><button class="icon-btn" data-act="home" aria-label="처음으로">🏠</button>
+  <div class="av">${img(avatarURL(k),'',k.name)}</div><div class="nm">${esc(k.name)}</div>${coinPill(k.coins)}</div>
+  ${body}
+  <nav class="tabs">${[['todo','✅','할일'],['shop','🛍️','상점'],['room','🏝️','내 섬'],['battle','⚔️','배틀']].map(a=>`<button class="${t===a[0]?'on':''}" data-act="tab" data-t="${a[0]}"><b>${a[1]}</b>${a[2]}</button>`).join('')}</nav></div>`;
+}
+
+function goalBox(k){
+ const o=goalObj(k);if(!o)return '';const kind=k.goal.kind;
+ const own=kind==='char'?k.chars.includes(o.id):kind==='theme'?k.themes.includes(o.id):false;
+ if(own)return '';
+ const pct=Math.min(100,Math.round(k.coins/Math.max(1,o.price)*100));
+ return `<div class="goal">${img(objURL(kind,o),'',o.name)}<div class="g">목표: ${esc(o.name)} ${k.coins>=o.price?'· 지금 살 수 있어요! 🎉':`· ${o.price-k.coins}개 남았어요`}<div class="bar"><i style="width:${pct}%"></i></div></div></div>`;
+}
+function todoView(k){
+ const n=k.tasks.length;
+ if(!n){const gb=goalBox(k);return `<div class="empty"><div class="e">📋</div>아직 오늘 할일이 없어요<div class="s">엄마 아빠가 ⚙️ 부모 설정에서 할일을 넣어 주면 여기에 나타나요.</div></div>${gb?`<div class="daycard">${gb}</div>`:''}`;}
+ const dn=doneCount(k),left=n-dn,sum=k.tasks.reduce((a,t)=>a+t.coins,0)+(S.set.bonus||0);
+ const rows=k.tasks.map(tk=>{const d=k.day.done.includes(tk.id);
+  return `<button class="task ${d?'done':''}" data-act="toggle" data-id="${tk.id}"><span class="em">${taskImg(tk)}</span><span class="tx">${esc(tk.text)}</span><span class="rw">+${tk.coins}${COINS()}</span><span class="ck">${d?'✓':''}</span></button>`;}).join('');
+ return `<div class="daycard"><div class="row"><span class="big">${left?`할일 ${left}개 남았어요`:'오늘 할일 다 했어요! 🎉'}</span><span class="sub">${niceDate()}</span></div>
+  <div class="bar"><i style="width:${Math.round(dn/n*100)}%"></i></div>
+  ${S.set.bonus?`<div class="bonusline">${k.day.bonus?'✅ 오늘 보너스 받았어요':'🎁 다 하면 보너스'} +${S.set.bonus}${COINS()}</div>`:''}
+  <div class="sub" style="margin-top:6px">오늘 모을 수 있는 코인: ${sum}개</div>${goalBox(k)}</div>${rows}`;
+}
+
+function charLabel(k){return k.col==='robot'?'🤖 변신로봇':'⚡ 포켓몬';}
+function priceTag(k,p){return `<span class="price ${k.coins<p?'no':''}">${COINS()}${p}</span>`;}
+function charCard(k,ch,isGoal){const own=k.chars.includes(ch.id),tr=tierOf(ch.price);
+ return `<button class="item" data-act="${own?'charInfo':'buy'}" data-kind="char" data-id="${ch.id}"><span class="tier ${tr[0]}">${tr[1]}</span>${isGoal('char',ch.id)?'<span class="goalmark">🎯</span>':''}
+  <div class="art">${img(charURL(ch),ch.type==='poke'?'pokeart':'',ch.name)}</div><div class="nm">${esc(own?cname(k,ch):ch.name)}</div><div class="ds">${esc(ch.desc)}</div>
+  ${own?`<span class="owned">${k.partner===ch.id?'내 짝꿍 💛':'내 섬에 있어요'}</span><span class="lvbadge">Lv.${lvOf(k,ch.id)}</span>`:priceTag(k,ch.price)}</button>`;}
+function customCards(k,isGoal){
+ return `<button class="item" data-act="addCustom"><div class="art" style="font-size:44px">📷</div><div class="nm">그림으로 친구 만들기</div><div class="ds">사진이나 그림을 고르면 픽셀 친구가 돼요</div><span class="owned" style="background:#6c8cff">무료</span></button>`+
+  (k.custom||[]).map(c=>{const ch=charById(c.id);return ch?`<button class="item" data-act="charInfo" data-id="${ch.id}"><span class="tier" style="background:#6c8cff">내 그림</span><div class="art">${img(charURL(ch),'',ch.name)}</div><div class="nm">${esc(cname(k,ch))}</div><div class="ds">${esc(ch.desc)}</div><span class="owned">${k.partner===ch.id?'내 짝꿍 💛':'내 섬에 있어요'}</span></button>`:'';}).join('');
+}
+function shopView(k){
+ let st=V.st||(k.col==='robot'?'char':'poke');
+ if(st==='char'&&k.col!=='robot')st='poke';
+ const isGoal=(kind,id)=>k.goal&&k.goal.kind===kind&&k.goal.id===id;
+ const withCustom=(k.col==='robot')?st==='char':st==='poke';
+ let html='';
+ if(st==='char') html=(withCustom?customCards(k,isGoal):'')+ROBOTS.map(ch=>charCard(k,ch,isGoal)).join('');
+ else if(st==='poke') html=(withCustom?customCards(k,isGoal):'')+POKES.filter(ch=>!ch.evoOnly||k.chars.includes(ch.id)).map(ch=>charCard(k,ch,isGoal)).join('');
+ else if(st==='tobot') html=TOBOTS.map(ch=>charCard(k,ch,isGoal)).join('');
+ else if(st==='theme') html=THEMES.map(th=>{const own=k.themes.includes(th.id),on=k.room.theme===th.id;
+  return `<button class="item" data-act="${own?'useTheme':'buy'}" data-kind="theme" data-id="${th.id}">${isGoal('theme',th.id)?'<span class="goalmark">🎯</span>':''}<div class="themeprev">${img(islandURL(th,40,30),'',th.name)}</div><div class="nm">${th.name}</div>${own?`<span class="owned">${on?'지금 여기 살아요':'이 섬으로 가기'}</span>`:priceTag(k,th.price)}</button>`;}).join('');
+ else html=ITEMS.filter(i=>i.cat===st).map(it=>{const c=ownedCount(k,it.id),tr=tierOf(it.price);
+  return `<button class="item" data-act="buy" data-kind="item" data-id="${it.id}"><span class="tier ${tr[0]}">${tr[1]}</span>${c?`<span class="cnt">${c}개</span>`:isGoal('item',it.id)?'<span class="goalmark">🎯</span>':''}<div class="art">${img(emojiURL(it.em,22),'',it.name)}</div><div class="nm">${it.name}</div>${priceTag(k,it.price)}</button>`;}).join('');
+ const tabs=(k.col==='robot'?[['char',charLabel(k)]]:[]).concat([['poke','⚡ 포켓몬'],['tobot','🤖 또봇']]).concat(CATS).concat([['theme','🏝️ 섬 바꾸기']]);
+ return `<div class="chips">${tabs.map(a=>`<button class="chip ${st===a[0]?'on':''}" data-act="shopTab" data-st="${a[0]}">${a[1]}</button>`).join('')}</div><div class="grid">${html}</div>`;
+}
+
+function roomView(k){
+ const th=themeById(k.room.theme)||THEMES[0];
+ const sorted=k.room.placed.slice().sort((a,b)=>a.y-b.y);
+ const placed=sorted.map(p=>{let src='',cls='',sz=1,lvb='';
+  if(p.t==='char'){const ch=charById(p.id);if(!ch)return '';if((ch.type==='robot'||ch.type==='tobot')&&p.v){src=emojiURL(ch.veh,22);sz=1.5;}else{src=charURL(ch);cls='char';}
+   if(ch.type!=='custom'||true)lvb=`<span class="lvmini">Lv.${lvOf(k,ch.id)}</span>`;}
+  else{const it=itemById(p.id);if(!it)return '';src=emojiURL(it.em,22);sz=it.sz;}
+  return `<div class="placed ${cls}" data-u="${p.u}" style="left:${p.x}%;top:${p.y}%;z-index:${Math.round(p.y*10)};--sz:${sz}">${img(src)}${lvb}</div>`;}).join('');
+ const bag=[];
+ k.chars.forEach(id=>{if(!k.room.placed.some(p=>p.t==='char'&&p.id===id)){const ch=charById(id);if(ch)bag.push(`<button data-act="place" data-t="char" data-id="${id}">${img(charURL(ch))}${esc(cname(k,ch))}</button>`);}});
+ ITEMS.forEach(it=>{const left=ownedCount(k,it.id)-placedCount(k,it.id);if(left>0)bag.push(`<button data-act="place" data-t="item" data-id="${it.id}">${left>1?`<span class="n">${left}</span>`:''}${img(emojiURL(it.em,22))}${it.name}</button>`);});
+ const empty=!k.room.placed.length&&!bag.length;
+ const land=window.matchMedia&&matchMedia('(min-aspect-ratio:1/1)').matches;
+ const bg=land?islandURL(th,112,70):islandURL(th,64,80);
+ const hasRobot=k.chars.some(id=>{const c=charById(id)||{};return c.type==='robot'||c.type==='tobot';});
+ const hasPoke=k.chars.some(id=>(charById(id)||{}).type==='poke');
+ return `<div class="scene" id="scene" style="${bg?`background-image:url(${bg})`:''}">${placed}<div class="bin" id="bin">🎒 여기에 놓으면 가방에 넣어요</div></div>
+  <p class="roomhint">${empty?'상점에서 친구와 물건을 사면 내 섬에 생겨요!':'끌어서 옮겨 보세요. 아래 가방 칸으로 끌어 놓으면 가방에 넣어요.'+(hasPoke?'<br>포켓몬을 두 번 톡톡 누르면 이름 짓고 진화할 수 있어요!':'')+(hasRobot?'<br>로봇을 톡 누르면 탈것으로 변신해요!':'')}</p>
+  ${bag.length?`<div class="sectitle">🎒 가방 (눌러서 섬에 꺼내기)</div><div class="bag">${bag.join('')}</div>`:''}`;
+}
+
+function bindRoom(){
+ const k=kid(V.k),scene=$('#scene'),bin=$('#bin');if(!scene)return;
+ scene.querySelectorAll('.placed').forEach(el=>{
+  el.addEventListener('pointerdown',ev=>{
+   ev.preventDefault();const p=k.room.placed.find(x=>x.u===el.dataset.u);if(!p)return;
+   try{el.setPointerCapture(ev.pointerId);}catch(e){}
+   const rect=scene.getBoundingClientRect();let moved=false;const sx=ev.clientX,sy=ev.clientY,ox=p.x,oy=p.y;
+   const move=e=>{if(!moved&&Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>6){moved=true;el.classList.add('drag');bin.classList.add('show');}if(!moved)return;
+    p.x=+Math.max(4,Math.min(96,ox+(e.clientX-sx)/rect.width*100)).toFixed(1);p.y=+Math.max(30,Math.min(97,oy+(e.clientY-sy)/rect.height*100)).toFixed(1);
+    el.style.left=p.x+'%';el.style.top=p.y+'%';const b=bin.getBoundingClientRect();bin.classList.toggle('hot',e.clientX>b.left-10&&e.clientX<b.right+10&&e.clientY>b.top-24&&e.clientY<b.bottom+12);};
+   const up=()=>{el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);
+    const hot=bin.classList.contains('hot');el.classList.remove('drag');bin.classList.remove('show','hot');
+    if(!moved){tapPlaced(k,p,el);return;}
+    if(hot){k.room.placed.splice(k.room.placed.indexOf(p),1);toast('가방에 넣었어요 🎒');}
+    save();render();};
+   el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  });
+ });
+}
+let LASTTAP={u:'',t:0};
+function tapPlaced(k,p,el){
+ if(p.t==='char'){const ch=charById(p.id),now=Date.now();
+  const robot=ch&&(ch.type==='robot'||ch.type==='tobot');
+  if(!robot&&LASTTAP.u===p.u&&now-LASTTAP.t<420){LASTTAP={u:'',t:0};ACT.charInfo({dataset:{id:p.id}});return;}
+  LASTTAP={u:p.u,t:now};
+  if(robot){p.v=!p.v;save();ding('trans');buzz();render();const n=document.querySelector(`.placed[data-u="${p.u}"]`);floatAt(n,p.v?'변신!':'로봇 모드!');return;}
+  floatAt(el,ch&&ch.type==='poke'?['⚡','💛','✨'][Math.floor(Math.random()*3)]:'💛');}
+ el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump');buzz();
+}
+function randSpot(){return {x:+(12+Math.random()*76).toFixed(1),y:+(48+Math.random()*30).toFixed(1)};}
+
+/* ---------- battle ---------- */
+let B={k:null,stage:'setup',pick:null,mode:null,owner:'me',me:null,foe:null,foeKid:null,log:'',end:null};
+function newB(kidId){return {k:kidId,stage:'setup',pick:null,mode:null,owner:'me',me:null,foe:null,foeKid:null,log:'',end:null};}
+function fighterFor(k,ch,lv){const s=statsFor(ch,lv);return {id:ch.id,name:cname(k,ch),lv,hp:s.hp,max:s.hp,atk:s.atk,gauge:0,guard:false};}
+function battleView(k){
+ if(!k.chars.length){B=newB(k.id);return `<div class="empty"><div class="e">⚔️</div>아직 배틀할 친구가 없어요<div class="s">상점에서 포켓몬이나 또봇을 먼저 데려오면 배틀할 수 있어요!</div><div class="btns"><button class="btn pri" data-act="tab" data-t="shop">🛍️ 상점 가기</button></div></div>`;}
+ if(B.k!==k.id)B=newB(k.id);
+ if(!B.pick||!k.chars.includes(B.pick))B.pick=(k.partner&&k.chars.includes(k.partner))?k.partner:k.chars[0];
+ if(B.stage==='fight'&&B.me&&B.foe)return battleArena(k);
+ return battleSetup(k);
+}
+function battleSetup(k){
+ const wins=k.day.battleWins||0;
+ const mine=k.chars.map(id=>{const ch=charById(id);if(!ch)return '';return `<button class="chip ${B.pick===id?'on':''}" data-act="battlePick" data-id="${id}">${esc(cname(k,ch))} Lv.${lvOf(k,id)}</button>`;}).join('');
+ const pch=charById(B.pick),ps=pch?statsFor(pch,lvOf(k,B.pick)):null;
+ const others=S.kids.filter(o=>o.id!==k.id&&o.chars.length>0).map(o=>{const fid=(o.partner&&o.chars.includes(o.partner))?o.partner:o.chars[0];const ch=charById(fid);if(!ch)return '';
+  return `<button class="bsel" data-act="battleStart" data-mode="pvp" data-k="${o.id}"><span class="em">🤝</span><span class="t"><b>${esc(o.name)}와 대결</b><small>${esc(cname(o,ch))} Lv.${lvOf(o,ch.id)} · 한 기기에서 둘이 번갈아 눌러요</small></span><span>⚔️</span></button>`;}).join('');
+ return `<div class="bpanel"><div class="brow"><div><b style="font-size:17px">누구와 싸울까요?</b><div class="sub">내 출전 친구를 먼저 골라요</div></div>${ps?`<div class="sub">❤️ ${ps.hp} · ⚔️ ${ps.atk}</div>`:''}</div>
+   <div class="chips" style="margin:10px 0 0">${mine}</div></div>
+  <div class="sectitle">🌿 야생 배틀</div>
+  <button class="bsel" data-act="battleStart" data-mode="wild"><span class="em">🌿</span><span class="t"><b>야생 친구와 대결</b><small>이기면 코인! 오늘 ${wins}/3번 받았어요</small></span><span>⚔️</span></button>
+  ${others?`<div class="sectitle">🤝 친구와 대결 (2인용)</div>${others}`:''}
+  <p class="roomhint">상점에서 친구를 눌러 💪 강화하면 더 강해져요!</p>`;
+}
+function battleArena(k){
+ const me=B.me,foe=B.foe,A=B.owner==='me'?me:foe;
+ const pct=x=>Math.max(0,Math.round(x.hp/x.max*100));
+ const col=x=>pct(x)>50?'#5cbf6a':pct(x)>22?'#ffb21e':'#e45b5b';
+ const side=(f,cls)=>{const ch=charById(f.id);return `<div class="fighter ${cls}"><div class="fnm">${esc(f.name)}</div><div class="lvmini2">Lv.${f.lv}</div><div class="art">${ch?img(charURL(ch),'',''):''}</div><div class="hpbar"><i style="width:${pct(f)}%;background:${col(f)}"></i></div><div class="sub" style="font-size:11px">${f.hp} / ${f.max}</div></div>`;};
+ const tag=B.mode==='pvp'?`<div class="turnbar">${B.owner==='me'?esc(me.name)+' 차례!':esc(foe.name)+' 차례!'}</div>`:'';
+ return `<div class="arena">${side(me,'me')}<div class="vs">VS</div>${side(foe,'foe')}</div>${tag}
+  <div class="blog">${esc(B.log||'배틀 시작!')}</div>
+  <div class="skills">
+   <button data-act="battleAct" data-a="attack">⚡<span>공격</span></button>
+   <button class="skill-pri" data-act="battleAct" data-a="skill" ${A.gauge>=2?'':'disabled'}>💥<span>필살기 ${A.gauge}/2</span></button>
+   <button data-act="battleAct" data-a="guard">🛡️<span>방어</span></button>
+  </div>
+  <p class="roomhint">공격을 2번 하면 필살기를 쓸 수 있어요!</p>
+  <div class="btns"><button class="btn" data-act="battleQuit" style="max-width:200px;margin:0 auto">🏳️ 그만두기</button></div>`;
+}
+function battleAct(act){
+ if(B.stage!=='fight'||B.end)return;
+ const meTurn=B.owner==='me';
+ const A=meTurn?B.me:B.foe,D=meTurn?B.foe:B.me;
+ if(act==='ai')act=(A.gauge>=2?'skill':(A.hp<A.max*.35&&Math.random()<.4?'guard':'attack'));
+ if(act!=='attack'&&act!=='skill'&&act!=='guard')return;
+ if(act==='skill'&&A.gauge<2)return;
+ let dmg=0,log='';
+ if(act==='guard'){A.guard=true;const heal=3+A.lv;A.hp=Math.min(A.max,A.hp+heal);log=`🛡️ ${A.name} 방어! ${heal} 회복`;}
+ else if(act==='skill'){A.gauge=0;dmg=Math.max(1,Math.round(A.atk*2.1)+Math.floor(Math.random()*3));if(D.guard){dmg=Math.max(1,Math.round(dmg*.5));D.guard=false;}D.hp=Math.max(0,D.hp-dmg);log=`💥 ${A.name}의 필살기! ${dmg} 데미지`;}
+ else {A.gauge=Math.min(3,A.gauge+1);dmg=Math.max(1,A.atk+Math.floor(Math.random()*3));if(D.guard){dmg=Math.max(1,Math.round(dmg*.5));D.guard=false;}D.hp=Math.max(0,D.hp-dmg);log=`⚡ ${A.name}의 공격! ${dmg} 데미지`;}
+ B.log=log;render();
+ const dEl=document.querySelector('.fighter.'+(meTurn?'foe':'me'));
+ if(dmg>0&&dEl){floatAt(dEl,'-'+dmg);dEl.classList.add('hit');setTimeout(()=>{dEl.classList.remove('hit');},420);}
+ ding(dmg>=10?'buy':'');
+ if(D.hp<=0){B.end=meTurn?'win':'lose';setTimeout(()=>battleEnd(meTurn),640);return;}
+ B.owner=meTurn?'foe':'me';
+ if(B.mode==='wild'&&B.owner==='foe'){setTimeout(()=>battleAct('ai'),980);return;}
+ render();
+}
+function battleEnd(win){
+ const k=kid(V.k);B.stage='over';B.end=win?'win':'lose';
+ let reward=0,cap=false;
+ if(win&&B.mode==='wild'){const w=k.day.battleWins||0;if(w<3){reward=5+Math.floor(Math.random()*6);addCoins(k,reward,'배틀 승리 보너스');k.day.battleWins=w+1;}else cap=true;}
+ save();render();ding(win?'big':'');
+ if(win)confetti(['⚡','✨','🎉','💛']);
+ const wch=charById(win?B.me.id:B.foe.id);
+ modal(`<div class="bigart">${wch?img(charURL(wch)):'🏆'}</div><h2>${win?esc(B.me.name)+' 승리! 🎉':'아쉬워요! 😢'}</h2>
+  <p>${win?esc(B.foe.name)+josa(B.foe.name,'과','와')+'의 배틀에서 이겼어요!':esc(B.foe.name)+josa(B.foe.name,'이','가')+' 더 강했어요.<br>강화해서 다시 도전해 봐요!'}${reward?'<br>코인 '+reward+'개를 받았어요!':''}${cap?'<br>오늘 배틀 코인은 다 모았어요! 연습 대결!':''}</p>
+  <div class="btns"><button class="btn" data-m="x">좋아요</button><button class="btn pri" data-m="again">다시 싸우기</button></div>`,
+  m=>{if(m==='x')closeModal();if(m==='again'){B=newB(k.id);closeModal();render();}});
+}
+/* ---------- parent ---------- */
+function parentView(){
+ const p=V.p||'paste';
+ const body=p==='paste'?pasteView():p==='list'?listView():p==='coins'?coinsView():settingsView();
+ return `<div class="parent"><div class="top"><button class="icon-btn" data-act="home" aria-label="나가기">🏠</button><div class="title">부모 설정<small>아이들 화면으로 가려면 🏠</small></div></div>
+  <div class="chips">${[['paste','📋 할일 넣기'],['list','✏️ 할일 고치기'],['coins','🪙 코인'],['set','⚙️ 설정']].map(a=>`<button class="chip ${p===a[0]?'on':''}" data-act="ptab" data-p="${a[0]}">${a[1]}</button>`).join('')}</div>${body}</div>`;
+}
+let PASTE={text:'',target:'auto',mode:'replace'};
+function pasteView(){
+ const targets=[['auto','이름 보고 나누기']].concat(S.kids.map(k=>[k.id,k.name])).concat([['all','모두에게']]);
+ return `<div class="panel"><h3>할일 한 번에 넣기</h3>
+  <p class="help">메모나 카톡에 적어 둔 할일을 그대로 붙여넣으세요. 한 줄이 할일 하나예요.<br>
+  아이 이름만 쓴 줄 아래는 그 아이 할일이 되고, <code>모두</code> 아래는 모두의 할일이 돼요. <code>결이: 양치, 숙제</code>처럼 한 줄에 써도 돼요.<br>
+  코인은 기본 ${S.set.def}개예요. 바꾸려면 끝에 <code>(20)</code> 또는 <code>20코인</code>을 붙여요.</p>
+  <div class="lab">누구 할일인가요?</div><div class="seg">${targets.map(t=>`<button class="${PASTE.target===t[0]?'on':''}" data-act="pTarget" data-v="${t[0]}">${esc(t[1])}</button>`).join('')}</div>
+  <div class="lab">넣는 방법</div><div class="seg"><button class="${PASTE.mode==='replace'?'on':''}" data-act="pMode" data-v="replace">새 목록으로 바꾸기</button><button class="${PASTE.mode==='add'?'on':''}" data-act="pMode" data-v="add">지금 목록 뒤에 더하기</button></div>
+  <textarea id="pasteBox" placeholder="${esc(examplePaste())}">${esc(PASTE.text)}</textarea>
+  <div class="btns"><button class="btn" data-act="pasteClip">📋 복사한 글 붙여넣기</button><button class="btn" data-act="pasteExample">예시 넣어 보기</button></div>
+  <div class="prev" id="prev"></div>
+  <div class="btns"><button class="btn pri" data-act="pasteSave" id="pasteSave">저장하기</button></div></div>`;
+}
+function examplePaste(){const n=S.kids.map(k=>k.name);return `${n[0]||'결이'}\n- 양치하기\n- 수학 학습지 2장 (20)\n${n[1]||'도이'}\n- 책 한 권 읽기\n- 장난감 정리\n모두\n- 신발 정리하기 5코인`;}
+
+function parseTasks(text,target){
+ const out={};S.kids.forEach(k=>out[k.id]=[]);
+ const names=S.kids.map(k=>({k,n:k.name.replace(/\s/g,'')}));
+ const findKid=s=>{const c=s.replace(/\s/g,'').replace(/(이|가|는|의)?(할일|투두|todo|오늘|해야할일|숙제)*$/i,'');if(!c)return null;for(const x of names){if(c===x.n||c===x.n.replace(/이$/,'')||c+'이'===x.n)return x.k.id;}return null;};
+ const isAll=s=>{const c=s.replace(/\s/g,'').replace(/(의)?(할일|투두|todo)*$/i,'');return ALL_WORDS.includes(c);};
+ let cur=target==='auto'?'all':target;
+ const push=(who,raw)=>{let t=raw.replace(/^(\s*([-–—•·*▪▫◦○●□■☐☑✔✓✅♡♥🔹🔸▶►➡]|\d{1,2}\s*[.)]|[①-⑳]|\[\s*[xX ]?\s*\])\s*)+/u,'').replace(/️/g,'').trim();
+  if(!t)return;let coins=S.set.def;
+  const m=t.match(/\s*(?:[(\[（]\s*\+?\s*(\d{1,4})\s*(?:코인|개|c|C|점)?\s*[)\]）]|\+\s*(\d{1,4})\s*(?:코인|개|c|C|점)?|(\d{1,4})\s*(?:코인|c|C))\s*$/);
+  if(m){coins=parseInt(m[1]||m[2]||m[3],10);t=t.slice(0,m.index).trim();}
+  if(!t)return;const item={text:t.slice(0,60),coins:Math.max(0,Math.min(999,coins))};
+  if(who==='all')S.kids.forEach(k=>out[k.id].push(Object.assign({},item)));else if(out[who])out[who].push(item);};
+ text.split(/\r?\n/).forEach(line=>{
+  const s=line.trim();if(!s)return;
+  const head=s.replace(/^[\s#*\-•·=\[\]【】<>《》「」『』()]+|[\s#*\-•·=\[\]【】<>《》「」『』():：]+$/g,'');
+  if(target==='auto'){
+   const kk=findKid(head);if(kk&&head.length<=12){cur=kk;return;}
+   if(isAll(head)){cur='all';return;}
+   const m=s.match(/^[\s\-•·*]*([^:：]{1,10})\s*[:：]\s*(.+)$/);
+   if(m){const who=findKid(m[1])||(isAll(m[1])?'all':null);if(who){cur=who;m[2].split(/\s*[,，、\/]\s*/).forEach(x=>push(who,x));return;}}
+  }
+  push(cur,s);
+ });
+ return out;
+}
+function updatePreview(){
+ const box=$('#pasteBox'),pv=$('#prev'),btn=$('#pasteSave');if(!box||!pv)return;
+ PASTE.text=box.value;
+ if(!box.value.trim()){pv.innerHTML='';btn.disabled=true;btn.textContent='저장하기';return;}
+ const r=parseTasks(box.value,PASTE.target);let total=0;
+ pv.innerHTML=S.kids.map(k=>{const L=r[k.id];total+=L.length;if(!L.length)return '';
+  return `<div class="prevk"><b style="color:${k.color}">${esc(k.name)}</b> · ${L.length}개 ${PASTE.mode==='replace'?'(새 목록)':'(더하기)'}<ul>${L.map(t=>`<li>${taskImg(t)}<span>${esc(t.text)}</span><span>+${t.coins}</span></li>`).join('')}</ul></div>`;}).join('')||'<div class="prevk">알아본 할일이 없어요. 한 줄에 하나씩 적어 주세요.</div>';
+ btn.disabled=!total;btn.textContent=total?`할일 ${total}개 저장하기`:'저장하기';
+}
+function listView(){
+ return S.kids.map(k=>`<div class="panel"><h3 style="color:${k.color}">${esc(k.name)}의 할일 (${k.tasks.length}개)</h3>
+  ${k.tasks.map((t,i)=>`<div class="trow">${taskImg(t)}<span class="t">${esc(t.text)}</span>
+   <input class="inp num" type="number" inputmode="numeric" min="0" max="999" value="${t.coins}" data-chg="coins" data-k="${k.id}" data-id="${t.id}" aria-label="코인">
+   <button class="mini" data-act="mvTask" data-k="${k.id}" data-i="${i}" aria-label="위로">▲</button>
+   <button class="mini del" data-act="delTask" data-k="${k.id}" data-id="${t.id}" aria-label="지우기">✕</button></div>`).join('')||'<p class="help">아직 할일이 없어요. 할일 넣기에서 붙여넣으세요.</p>'}
+  <div class="trow"><input class="inp" id="add_${k.id}" placeholder="할일 하나 더하기" style="flex:1"><button class="mini" style="width:auto;padding:0 12px" data-act="addOne" data-k="${k.id}">더하기</button></div>
+  ${k.tasks.length?`<div class="btns"><button class="btn" data-act="resetDay" data-k="${k.id}">오늘 체크 다시 하기</button><button class="btn danger" data-act="clearTasks" data-k="${k.id}">할일 모두 지우기</button></div>`:''}</div>`).join('');
+}
+function coinsView(){
+ const name=id=>{const k=kid(id);return k?k.name:'(지운 아이)';};
+ return `<div class="panel"><h3>코인 주기 / 빼기</h3><p class="help">칭찬할 일이 있거나 약속을 어겼을 때 직접 조절할 수 있어요.</p>
+  ${S.kids.map(k=>`<div class="krow"><span class="n" style="color:${k.color}">${esc(k.name)}</span><span class="c">${COINS()}${k.coins}</span>
+   <span class="adj">${[-10,-1,1,10,50].map(a=>`<button data-act="adj" data-k="${k.id}" data-a="${a}">${a>0?'+':''}${a}</button>`).join('')}</span></div>`).join('')}</div>
+  <div class="panel"><h3>최근 기록</h3><div class="log">${S.log.slice(0,80).map(l=>{const d=new Date(l.t);return `<div><span>${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><span>${esc(name(l.k))} · ${esc(l.m)}</span><span class="${l.a>=0?'plus':'minus'}">${l.a>=0?'+':''}${l.a}</span></div>`;}).join('')||'아직 기록이 없어요.'}</div></div>`;
+}
+function settingsView(){
+ return `<div class="panel"><h3>아이들</h3><p class="help">이름, 색, 모으는 캐릭터(몬스터 또는 변신로봇)를 고를 수 있어요.</p>
+  ${S.kids.map(k=>`<div class="krow"><input class="inp" style="flex:1;min-width:110px" value="${esc(k.name)}" maxlength="8" data-chg="name" data-k="${k.id}">
+   <select class="inp" style="width:auto" data-chg="col" data-k="${k.id}"><option value="mon" ${k.col==='mon'?'selected':''}>⚡ 포켓몬</option><option value="robot" ${k.col==='robot'?'selected':''}>🤖 변신로봇</option></select>
+   <span style="display:flex;gap:5px;flex-wrap:wrap">${COLORS.map(c=>`<button class="swatch ${k.color===c?'on':''}" style="background:${c}" data-act="color" data-k="${k.id}" data-c="${c}" aria-label="색"></button>`).join('')}</span>
+   ${S.kids.length>1?`<button class="mini del" data-act="delKid" data-k="${k.id}" aria-label="아이 지우기">✕</button>`:''}</div>`).join('')}
+  ${S.kids.length<6?`<div class="btns"><button class="btn" data-act="addKid">+ 아이 더하기</button></div>`:''}</div>
+  <div class="panel"><h3>코인 규칙</h3>
+   <div class="krow"><span style="flex:1">할일 하나 기본 코인</span><input class="inp" style="width:90px;text-align:center" type="number" inputmode="numeric" min="0" max="999" value="${S.set.def}" data-chg="def"></div>
+   <div class="krow"><span style="flex:1">하루 할일을 다 하면 보너스</span><input class="inp" style="width:90px;text-align:center" type="number" inputmode="numeric" min="0" max="999" value="${S.set.bonus}" data-chg="bonus"></div>
+   <div class="toggle"><span>효과음</span><button class="sw ${S.set.sound?'on':''}" data-act="sound" aria-label="소리"></button></div></div>
+  <div class="panel"><h3>비밀번호</h3><p class="help">부모 설정에 들어올 때 쓰는 4자리 숫자예요.</p><div class="btns"><button class="btn" data-act="newPin">비밀번호 바꾸기</button></div></div>
+  <div class="panel"><h3>백업과 옮기기</h3><p class="help">모든 기록은 이 기기 안에만 저장돼요. 다른 기기로 옮기거나 보관하려면 백업 글을 복사해 메모에 붙여 두세요. 불러오면 지금 기록은 백업 내용으로 바뀌어요.</p>
+   <div class="btns"><button class="btn" data-act="backup">백업 글 복사</button><button class="btn" data-act="restore">백업 불러오기</button></div></div>
+  <div class="panel"><h3 class="danger">처음부터 다시</h3><p class="help">코인, 할일, 산 물건이 모두 지워져요.</p><div class="btns"><button class="btn danger" data-act="wipe">모두 지우기</button></div></div>`;
+}
+
+/* ---------- PIN ---------- */
+function pinPad(title,sub,cb,extra){
+ let v='';
+ return modal(`<div class="bigart" style="font-size:50px">🔒</div><h2>${title}</h2><p>${sub}</p><div class="dots">${'<i></i>'.repeat(4)}</div>
+  <div class="pad">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(x=>x===''?'<span></span>':`<button data-m="k" data-v="${x}">${x}</button>`).join('')}</div>${extra||''}`,
+  (m,b,ov)=>{if(m==='k'){const x=b.dataset.v;if(x==='⌫')v=v.slice(0,-1);else if(v.length<4)v+=x;
+    ov.querySelectorAll('.dots i').forEach((d,i)=>d.classList.toggle('f',i<v.length));
+    if(v.length===4){const val=v;v='';setTimeout(()=>{const ok=cb(val,ov);if(ok===false){const dd=ov.querySelector('.dots');dd.classList.add('shake');ov.querySelectorAll('.dots i').forEach(d=>d.classList.remove('f'));setTimeout(()=>dd.classList.remove('shake'),400);}},120);}}
+   else if(m==='forgot')forgotPin();});
+}
+function enterParent(){
+ if(!S.set.pin){setPin(()=>go({s:'parent',p:'paste'}));return;}
+ pinPad('부모님 확인','비밀번호 4자리를 눌러 주세요',v=>{if(v===S.set.pin){go({s:'parent',p:'paste'});return true;}buzz();return false;},'<button class="linkbtn" data-m="forgot">비밀번호를 잊었어요</button>');
+}
+function setPin(done){
+ pinPad('비밀번호 만들기','부모 설정에 쓸 4자리 숫자를 정해 주세요',v1=>{
+  pinPad('한 번 더','같은 숫자를 한 번 더 눌러 주세요',v2=>{if(v1!==v2){toast('숫자가 달라요. 처음부터 다시 해 주세요');setTimeout(()=>setPin(done),300);return true;}
+   S.set.pin=v1;save();toast('비밀번호를 정했어요');if(done)done();return true;});return true;});
+}
+function forgotPin(){
+ const a=12+Math.floor(Math.random()*18),b=6+Math.floor(Math.random()*7);
+ modal(`<div class="bigart" style="font-size:50px">🧮</div><h2>어른 확인 문제</h2><p>${a} × ${b} = ?<br>맞히면 새 비밀번호를 정할 수 있어요.</p><input class="inp" id="fq" type="number" inputmode="numeric" style="text-align:center;font-size:22px"><div class="btns"><button class="btn" data-m="x">닫기</button><button class="btn pri" data-m="ok" style="--kc:#ff9a3c">확인</button></div>`,
+  m=>{if(m==='x')closeModal();if(m==='ok'){if(parseInt($('#fq').value,10)===a*b)setPin(()=>go({s:'parent',p:'paste'}));else toast('다시 생각해 보세요');}});
+}
+
+/* ---------- actions ---------- */
+function confirmBox(t,sub,yes){modal(`<h2>${t}</h2><p>${sub}</p><div class="btns"><button class="btn" data-m="x">아니요</button><button class="btn pri" data-m="ok" style="--kc:#e45b5b">네</button></div>`,m=>{closeModal();if(m==='ok')yes();});}
+const ACT={
+ home:()=>go({s:'home'}),
+ openKid:el=>go({s:'kid',k:el.dataset.id,t:'todo'}),
+ openParent:()=>enterParent(),
+ tab:el=>go({s:'kid',k:V.k,t:el.dataset.t,st:V.st}),
+ shopTab:el=>{V.st=el.dataset.st;render();},
+ toggle:el=>{
+  const k=kid(V.k);roll(k);const id=el.dataset.id,tk=k.tasks.find(t=>t.id===id);if(!tk)return;
+  const i=k.day.done.indexOf(id);
+  if(i<0){
+   k.day.done.push(id);addCoins(k,tk.coins,tk.text);buzz();ding();floatAt(el.querySelector('.ck'),'+'+tk.coins);
+   if(k.tasks.every(t=>k.day.done.includes(t.id))&&!k.day.bonus){
+    k.day.bonus=true;if(S.set.bonus)addCoins(k,S.set.bonus,'오늘 할일 다 함 보너스');
+    if(k.lastAll!==today()){k.streak=(k.lastAll===yesterday()?k.streak:0)+1;k.lastAll=today();}
+    save();render();bumpCoins();
+    setTimeout(()=>{ding('big');confetti();modal(`<div class="bigart">${img(avatarURL(k))}</div><h2>오늘 할일 끝! 정말 멋져요 🎉</h2><p>${S.set.bonus?`보너스 코인 ${S.set.bonus}개를 받았어요.`:''}${k.streak>1?`<br>🔥 ${k.streak}일 연속으로 다 했어요!`:''}</p><div class="btns"><button class="btn" data-m="x">좋아요</button><button class="btn pri" data-m="shop">상점 가기</button></div>`,m=>{if(m==='x')closeModal();if(m==='shop')go({s:'kid',k:k.id,t:'shop'});});},350);
+    return;}
+  }else{
+   k.day.done.splice(i,1);addCoins(k,-tk.coins,'취소: '+tk.text);
+   if(k.day.bonus){k.day.bonus=false;if(S.set.bonus)addCoins(k,-S.set.bonus,'보너스 취소');if(k.lastAll===today()){k.streak=Math.max(0,k.streak-1);k.lastAll=k.streak>0?yesterday():null;}}
+  }
+  save();render();bumpCoins();
+ },
+ buy:el=>{
+  const k=kid(V.k),kind=el.dataset.kind,id=el.dataset.id;
+  const obj=kind==='char'?charById(id):kind==='item'?itemById(id):themeById(id);if(!obj)return;
+  const art=kind==='theme'?`<div class="themeprev" style="height:130px">${img(islandURL(obj,40,30))}</div>`:img(objURL(kind,obj));
+  const can=k.coins>=obj.price;
+  const q=kind==='char'?`${obj.name}${josa(obj.name,'을','를')} 데려올까요?`:kind==='item'?`${obj.name}${josa(obj.name,'을','를')} 살까요?`:`${obj.name}${josa(obj.name,'으로','로')} 이사할까요?`;
+  const isGoal=k.goal&&k.goal.kind===kind&&k.goal.id===id;
+  modal(`<div class="bigart">${art}</div><h2>${can?esc(q):esc(obj.name)}</h2>
+   <p>${obj.desc?esc(obj.desc)+'<br>':''}${can?`코인 ${obj.price}개를 써요. 사고 나면 ${k.coins-obj.price}개가 남아요.`:`코인이 ${obj.price-k.coins}개 더 필요해요.<br>할일을 하고 코인을 모아 봐요!`}</p>
+   <div class="btns">${can?`<button class="btn" data-m="x">안 살래요</button><button class="btn pri" data-m="ok">${COINS()} ${obj.price} 살래요</button>`:`<button class="btn" data-m="x">알겠어요</button>${isGoal?'':'<button class="btn pri" data-m="goal">🎯 목표로 정하기</button>'}`}</div>`,
+   m=>{if(m==='x'){closeModal();return;}
+    if(m==='goal'){k.goal={kind,id};save();closeModal();render();toast('목표로 정했어요! 할일 화면에서 볼 수 있어요');return;}
+    if(m!=='ok'||k.coins<obj.price)return;
+    addCoins(k,-obj.price,'샀어요: '+obj.name);
+    if(kind==='char'){k.chars.push(id);if(!k.partner)k.partner=id;k.room.placed.push(Object.assign({u:uid(),t:'char',id},randSpot()));}
+    else if(kind==='item'){k.items[id]=(k.items[id]||0)+1;k.room.placed.push(Object.assign({u:uid(),t:'item',id},randSpot()));}
+    else{k.themes.push(id);k.room.theme=id;}
+    if(isGoal)k.goal=null;
+    save();ding('buy');confetti(kind==='char'?['💛','⭐','✨']:['✨','⭐','🎁']);
+    render();
+    modal(`<div class="bigart">${art}</div><h2>${kind==='char'?`${esc(obj.name)}${josa(obj.name,'이','가')} 내 섬에 왔어요!`:kind==='item'?`${esc(obj.name)}${josa(obj.name,'을','를')} 샀어요!`:'새 섬으로 이사했어요!'}</h2><p>${kind==='theme'?'내 섬에서 새 풍경을 볼 수 있어요.':'내 섬에 놓아 두었어요. 끌어서 옮길 수 있어요.'}</p><div class="btns"><button class="btn" data-m="x">계속 구경하기</button><button class="btn pri" data-m="room">내 섬 보기</button></div>`,
+     m2=>{if(m2==='x')closeModal();if(m2==='room')go({s:'kid',k:k.id,t:'room'});});
+   });
+ },
+ charInfo:el=>{const k=kid(V.k),ch=charById(el.dataset.id);if(!ch)return;const nm=cname(k,ch);
+  const lv=lvOf(k,ch.id),mySt=statsFor(ch,lv),uc=upCost(lv),canUp=lv<10&&k.coins>=uc;
+  const upHTML=`<div class="lvbox"><div class="lvhead"><b>Lv.${lv}</b><span>${lv>=10?'최고 레벨!':'다음 Lv.'+(lv+1)}</span></div><div class="statrow"><span>❤️ 체력 ${mySt.hp}</span><span>⚔️ 공격 ${mySt.atk}</span></div>${lv<10?`<button class="btn pri" data-m="up" ${canUp?'':'disabled'} style="width:100%;margin-top:8px">💪 강화하기 (${uc} 코인)${canUp?'':` · ${uc-k.coins}개 더 필요`}</button>`:'<div class="evook">Lv.10 최강이에요! 💛</div>'}</div>`;
+  const to=ch.evo?charById(ch.evo.to):null;
+  let evoHTML='';
+  if(to){
+   if(k.chars.includes(to.id)){
+    evoHTML=`<div class="evo"><div class="lab">✨ 진화</div><div class="evorow">${img(charURL(ch),'pokeart')}<span class="earrow">→</span>${img(charURL(to),'pokeart')}</div><div class="evonm">${esc(to.name)}</div><div class="evook">이미 진화한 친구예요 💛</div></div>`;
+   }else{
+    const can=k.coins>=ch.evo.cost;
+    evoHTML=`<div class="evo"><div class="lab">✨ 진화</div><div class="evorow">${img(charURL(ch),'pokeart')}<span class="earrow">→</span>${img(charURL(to),'pokeart')}</div><div class="evonm">${esc(to.name)}</div><div class="evocost ${can?'':'need'}">${can?`코인 ${ch.evo.cost}개를 써요`:`코인이 ${ch.evo.cost-k.coins}개 더 필요해요`}</div><button class="btn pri" data-m="evo" ${can?'':'disabled'} style="width:100%;margin-top:8px">✨ 진화하기 (${ch.evo.cost} 코인)</button></div>`;
+   }
+  }
+  modal(`<div class="bigart">${img(charURL(ch))}</div><h2>${esc(nm)}</h2><p>${nm!==ch.name?esc(ch.name)+' · ':''}${esc(ch.desc)}</p>${evoHTML}${upHTML}
+   <div class="lab" style="text-align:left">이름 지어 주기</div><input class="inp" id="nick" maxlength="10" value="${esc(nm)}">
+   <div class="btns"><button class="btn" data-m="name">이름 바꾸기</button>${k.partner===ch.id?'':`<button class="btn pri" data-m="p">내 짝꿍으로 하기</button>`}</div><div class="btns">${ch.type==='custom'?'<button class="btn danger" data-m="bye">섬에서 보내기</button>':''}<button class="btn" data-m="x">닫기</button></div>`,
+   m=>{if(m==='x')closeModal();
+    if(m==='bye'){confirmBox(`${esc(cname(k,ch))}${josa(cname(k,ch),'을','를')} 보낼까요?`,'섬과 가방에서 사라져요. 같은 그림으로 다시 만들 수 있어요.',()=>{k.custom=(k.custom||[]).filter(c=>c.id!==ch.id);k.chars=k.chars.filter(id=>id!==ch.id);k.room.placed=k.room.placed.filter(p=>!(p.t==='char'&&p.id===ch.id));if(k.partner===ch.id)k.partner=k.chars[0]||null;if(k.nick)delete k.nick[ch.id];rebuildCust(S);save();render();toast('잘 가! 👋');});return;}
+    if(m==='name'){const v=($('#nick').value||'').trim().slice(0,10);k.nick=k.nick||{};if(!v||v===ch.name)delete k.nick[ch.id];else k.nick[ch.id]=v;save();closeModal();render();toast(`이름을 ${cname(k,ch)}${josa(cname(k,ch),'으로','로')} 바꿨어요`);}
+    if(m==='evo'){const t2=ch.evo&&charById(ch.evo.to);if(!t2||k.chars.includes(t2.id))return;
+     if(k.coins<ch.evo.cost){toast('코인이 조금 더 필요해요');return;}
+     const oldNm=cname(k,ch);
+     addCoins(k,-ch.evo.cost,'진화: '+ch.name+' → '+t2.name);
+     k.chars=k.chars.map(id=>id===ch.id?t2.id:id);
+     k.room.placed.forEach(p=>{if(p.t==='char'&&p.id===ch.id)p.id=t2.id;});
+     if(k.partner===ch.id)k.partner=t2.id;
+     if(k.lv&&k.lv[ch.id]){k.lv[t2.id]=k.lv[ch.id];delete k.lv[ch.id];}
+     if(k.nick&&k.nick[ch.id]){k.nick[t2.id]=k.nick[ch.id];delete k.nick[ch.id];}
+     if(k.goal&&k.goal.kind==='char'&&k.goal.id===ch.id)k.goal=null;
+     save();ding('big');confetti(['✨','⚡','🎉','💛']);render();
+     modal(`<div class="bigart">${img(charURL(t2))}</div><h2>✨ ${esc(oldNm)} → ${esc(t2.name)}!</h2><p>축하해요! 멋진 모습으로 진화했어요.<br>${esc(t2.desc)}</p><div class="btns"><button class="btn" data-m="x">좋아요</button><button class="btn pri" data-m="room">내 섬 보기</button></div>`,
+      m2=>{if(m2==='x')closeModal();if(m2==='room')go({s:'kid',k:k.id,t:'room'});});
+     return;}
+    if(m==='up'){const lv2=lvOf(k,ch.id);if(lv2>=10)return;const c2=upCost(lv2);if(k.coins<c2){toast('코인이 조금 더 필요해요');return;}
+     addCoins(k,-c2,'강화: '+ch.name+' Lv.'+(lv2+1));k.lv=k.lv||{};k.lv[ch.id]=lv2+1;save();ding('buy');confetti(['✨','⭐']);
+     render();ACT.charInfo({dataset:{id:ch.id}});toast(`${cname(k,ch)}${josa(cname(k,ch),'이','가')} Lv.${lv2+1}${josa(String(lv2+1),'으로','로')} 강해졌어요!`);return;}
+    if(m==='p'){k.partner=ch.id;save();closeModal();render();toast(`${cname(k,ch)}${josa(cname(k,ch),'이','가')} 내 짝꿍이 됐어요 💛`);}});},
+ addCustom:()=>{const k=kid(V.k);if((k.custom||[]).length>=12){toast('그림 친구는 12명까지 데려올 수 있어요');return;}
+  let src=null,url='';
+  const ov=modal(`<div class="bigart" id="cpv" style="font-size:60px">📷</div><h2>그림으로 친구 만들기</h2><p>종이에 그린 그림이나 사진을 고르면 픽셀 친구로 바꿔 줘요.<br>흰 종이에 크게 그리면 가장 예뻐요.</p>
+   <label class="btn pri" style="cursor:pointer">🖼️ 사진 고르기<input type="file" accept="image/*" id="cf" style="display:none"></label>
+   <div class="toggle" style="margin-top:8px"><span>배경 지우기</span><button class="sw on" data-m="bg" id="cbg" aria-label="배경 지우기"></button></div>
+   <div class="lab" style="text-align:left">친구 이름</div><input class="inp" id="cn" maxlength="10" placeholder="이름을 지어 주세요">
+   <div class="btns"><button class="btn" data-m="x">닫기</button><button class="btn pri" data-m="ok" id="cok" disabled>섬에 데려오기</button></div>`,
+   m=>{if(m==='x'){closeModal();return;}
+    if(m==='bg'){const b=$('#cbg');b.classList.toggle('on');if(src)redo();return;}
+    if(m==='ok'){if(!url)return;const nm=(($('#cn').value||'').trim()||'내 그림 친구').slice(0,10);const id='u_'+uid();
+     k.custom=k.custom||[];k.custom.push({id,name:nm,url});rebuildCust(S);k.chars.push(id);if(!k.partner)k.partner=id;k.room.placed.push(Object.assign({u:uid(),t:'char',id},randSpot()));
+     save();ding('buy');confetti(['💛','⭐','✨']);render();toast(`${nm}${josa(nm,'이','가')} 내 섬에 왔어요!`);closeModal();}});
+  const redo=()=>{url=pixelize(src,$('#cbg').classList.contains('on'));const pv=$('#cpv');if(pv)pv.innerHTML=url?img(url):'😢';const ok=$('#cok');if(ok)ok.disabled=!url;if(!url)toast('이 그림은 바꾸지 못했어요. 다른 그림을 골라 주세요');};
+  ov.querySelector('#cf').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{src=im;redo();};im.onerror=()=>toast('사진을 열지 못했어요');im.src=r.result;};r.readAsDataURL(f);});
+ },
+ useTheme:el=>{const k=kid(V.k);k.room.theme=el.dataset.id;save();render();toast('섬을 바꿨어요');},
+ place:el=>{const k=kid(V.k),t=el.dataset.t,id=el.dataset.id;k.room.placed.push({u:uid(),t,id,x:50,y:70});save();render();},
+ battlePick:el=>{B.pick=el.dataset.id;B.stage='setup';render();},
+ battleStart:el=>{const k=kid(V.k);if(!k.chars.length)return;
+  if(!B.pick||!k.chars.includes(B.pick))B.pick=(k.partner&&k.chars.includes(k.partner))?k.partner:k.chars[0];
+  const my=charById(B.pick);if(!my)return;
+  const mode=el.dataset.mode,myLv=lvOf(k,B.pick);
+  let foeCh=null,foeLv=1,foeKid=null;
+  if(mode==='pvp'){foeKid=kid(el.dataset.k);if(!foeKid||!foeKid.chars.length)return;
+   const fid=(foeKid.partner&&foeKid.chars.includes(foeKid.partner))?foeKid.partner:foeKid.chars[0];
+   foeCh=charById(fid);foeLv=lvOf(foeKid,fid);}
+  else{const pool=POKES.filter(c=>!c.evoOnly).concat(TOBOTS);foeCh=pool[Math.floor(Math.random()*pool.length)];foeLv=Math.max(1,Math.min(10,myLv+[-1,0,0,1][Math.floor(Math.random()*4)]));}
+  if(!foeCh)return;
+  B.mode=mode;B.stage='fight';B.owner='me';B.end=null;foeKid=foeKid||null;B.foeKid=foeKid?foeKid.id:null;
+  B.log=mode==='pvp'?foeKid.name+'의 도전! '+cname(k,my)+'부터 시작!':'야생 '+cname({nick:{}},foeCh)+'가 나타났다!';
+  B.me=fighterFor(k,my,myLv);
+  B.foe=fighterFor(foeKid||{nick:{}},foeCh,foeLv);
+  if(mode==='wild'){const hpr=.72+Math.random()*.2,atkr=.7+Math.random()*.2;
+   B.foe.max=Math.max(14,Math.round(B.me.max*hpr));B.foe.hp=B.foe.max;B.foe.atk=Math.max(2,Math.round(B.me.atk*atkr));}
+  render();},
+ battleAct:el=>battleAct(el.dataset.a),
+ battleQuit:()=>{B=newB(V.k);render();},
+ ptab:el=>{V.p=el.dataset.p;render();},
+ pTarget:el=>{const b=$('#pasteBox');if(b)PASTE.text=b.value;PASTE.target=el.dataset.v;render();},
+ pMode:el=>{const b=$('#pasteBox');if(b)PASTE.text=b.value;PASTE.mode=el.dataset.v;render();},
+ pasteExample:()=>{$('#pasteBox').value=examplePaste();updatePreview();},
+ pasteClip:async()=>{try{const t=await navigator.clipboard.readText();if(t){$('#pasteBox').value=t;updatePreview();}else toast('복사한 글이 없어요');}catch(e){toast('글 상자를 길게 눌러 붙여넣기를 해 주세요');$('#pasteBox').focus();}},
+ pasteSave:()=>{const r=parseTasks($('#pasteBox').value,PASTE.target);let n=0;
+  S.kids.forEach(k=>{const L=r[k.id];if(!L.length)return;const items=L.map(t=>({id:uid(),text:t.text,coins:t.coins,em:taskEmoji(t.text)}));
+   if(PASTE.mode==='replace'){k.tasks=items;roll(k);k.day.done=[];k.day.bonus=false;}else k.tasks=k.tasks.concat(items);n+=L.length;});
+  save();PASTE.text='';toast(`할일 ${n}개를 넣었어요`);V.p='list';render();},
+ delTask:el=>{const k=kid(el.dataset.k);k.tasks=k.tasks.filter(t=>t.id!==el.dataset.id);save();render();},
+ mvTask:el=>{const k=kid(el.dataset.k),i=+el.dataset.i;if(i<=0)return;const t=k.tasks[i];k.tasks[i]=k.tasks[i-1];k.tasks[i-1]=t;save();render();},
+ addOne:el=>{const k=kid(el.dataset.k),inp=$('#add_'+k.id);if(!inp)return;const r=parseTasks(inp.value,k.id)[k.id];if(!r.length)return;r.forEach(t=>k.tasks.push({id:uid(),text:t.text,coins:t.coins,em:taskEmoji(t.text)}));save();render();},
+ resetDay:el=>{const k=kid(el.dataset.k);confirmBox(`${esc(k.name)}의 오늘 체크를 모두 풀까요?`,'이미 받은 코인은 그대로 있어요.',()=>{k.day.done=[];k.day.bonus=false;save();render();});},
+ clearTasks:el=>{const k=kid(el.dataset.k);confirmBox(`${esc(k.name)}의 할일을 모두 지울까요?`,'코인과 산 물건은 그대로 있어요.',()=>{k.tasks=[];save();render();});},
+ adj:el=>{const k=kid(el.dataset.k),a=+el.dataset.a;addCoins(k,a,a>0?'부모님이 줬어요':'부모님이 뺐어요');save();render();},
+ color:el=>{const k=kid(el.dataset.k);k.color=el.dataset.c;save();render();},
+ addKid:()=>{const used=S.kids.map(k=>k.color);const c=COLORS.find(x=>!used.includes(x))||COLORS[0];S.kids.push(freshKid('새 아이',c,'mon'));save();render();toast('이름을 바꿔 주세요');},
+ delKid:el=>{const k=kid(el.dataset.k);confirmBox(`${esc(k.name)}${josa(k.name,'을','를')} 지울까요?`,'이 아이의 할일, 코인, 산 물건이 모두 지워져요.',()=>{S.kids=S.kids.filter(x=>x.id!==k.id);save();render();});},
+ sound:()=>{S.set.sound=!S.set.sound;save();render();},
+ newPin:()=>setPin(()=>render()),
+ backup:async()=>{const t='KIDCOIN:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(t);toast('백업 글을 복사했어요. 메모에 붙여 두세요');}catch(e){modal(`<h2>백업 글</h2><p>아래 글을 전부 복사해 두세요.</p><textarea style="min-height:140px">${esc(t)}</textarea><div class="btns"><button class="btn" data-m="x">닫기</button></div>`,m=>{if(m==='x')closeModal();});}},
+ restore:()=>{modal(`<h2>백업 불러오기</h2><p>복사해 둔 백업 글을 붙여넣으세요. 지금 기록은 백업 내용으로 바뀌어요.</p><textarea id="rs" style="min-height:140px"></textarea><div class="btns"><button class="btn" data-m="x">닫기</button><button class="btn pri" data-m="ok" style="--kc:#ff9a3c">불러오기</button></div>`,
+  m=>{if(m==='x')closeModal();if(m==='ok'){try{const raw=$('#rs').value.trim().replace(/^KIDCOIN:/,'');const s=JSON.parse(decodeURIComponent(escape(atob(raw))));if(!s.kids)throw 0;S=s.v===2?fix(s):migrateV1(s);save();closeModal();render();toast('불러왔어요');}catch(e){toast('백업 글이 맞는지 확인해 주세요');}}});},
+ wipe:()=>confirmBox('정말 모두 지울까요?','코인, 할일, 산 물건, 비밀번호가 모두 처음으로 돌아가요. 되돌릴 수 없어요.',()=>{S=fresh();save();go({s:'home'});})
+};
+
+app.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el||!app.contains(el))return;const f=ACT[el.dataset.act];if(f)f(el,e);});
+app.addEventListener('input',e=>{if(e.target.id==='pasteBox')updatePreview();});
+app.addEventListener('change',e=>{const el=e.target,c=el.dataset.chg;if(!c)return;
+ if(c==='coins'){const k=kid(el.dataset.k),t=k&&k.tasks.find(x=>x.id===el.dataset.id);if(t){t.coins=Math.max(0,Math.min(999,parseInt(el.value,10)||0));save();}}
+ if(c==='name'){const k=kid(el.dataset.k),v=el.value.trim().slice(0,8);if(k&&v){k.name=v;save();}}
+ if(c==='col'){const k=kid(el.dataset.k);if(k){k.col=el.value==='robot'?'robot':'mon';save();render();}}
+ if(c==='def'||c==='bonus'){S.set[c]=Math.max(0,Math.min(999,parseInt(el.value,10)||0));save();}
+});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id&&e.target.id.startsWith('add_'))ACT.addOne({dataset:{k:e.target.id.slice(4)}});});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.querySelector('.ov')&&V.s!=='parent')render();});
+window.addEventListener('storage',e=>{if(e.key===KEY){S=load();render();}});
+let lastLand=window.matchMedia?matchMedia('(min-aspect-ratio:1/1)').matches:false;
+window.addEventListener('resize',()=>{if(!window.matchMedia)return;const l=matchMedia('(min-aspect-ratio:1/1)').matches;if(l!==lastLand){lastLand=l;if(V.s==='kid'&&V.t==='room')render();}});
+setInterval(()=>{const before=S.kids.map(k=>k.day.date).join();S.kids.forEach(roll);if(S.kids.map(k=>k.day.date).join()!==before){save();if(!document.querySelector('.ov')&&V.s!=='parent')render();}},60000);
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+window.__kc={pixelize,rebuildCust,parseTasks,get S(){return S;},MONS,ROBOTS,POKES,TOBOTS,CHARS,ITEMS,THEMES,ACT,charById,charURL,avatarURL,charCard,lvOf,upCost,statsFor,get B(){return B;},get V(){return V;},go,render,shopView,battleView};
+})();
+</script>
+</body>
+</html>
