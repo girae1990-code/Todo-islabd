@@ -468,6 +468,11 @@ function harbor(k){
  s+=seq(7,i=>R(407,260+i*7,33,7,'#694352')+R(408,260+i*7,31,5,'#cf855e')+R(410,260+i*7,26,1,'#ffc583'));
  s+='<ellipse cx="240" cy="180" rx="29" ry="13" fill="#755164"/><ellipse cx="240" cy="177" rx="28" ry="12" fill="#ffdda0"/><ellipse cx="240" cy="176" rx="23" ry="9" fill="#58bfda"/>'+R(236,158,8,19,'#ece2bc')+R(228,157,24,5,'#ffda93')+R(230,156,20,3,'#73dced')+R(238,148,4,9,'#bdfdff');
  s+=[[138,106],[338,106],[138,151],[338,151],[207,183],[273,183],[403,275],[442,275]].map(a=>light(...a)).join('');
+ const flowers=(x,y)=>seq(11,i=>{const u=x+i*4,v=y+rng(6);return R(u,v,5,6,'#1c5a4e')+R(u+1,v-2,3,5,'#73b94e')+R(u+1,v-3,2,2,'#c8df72')+(i%3?'':R(u,v-5,4,4,i%2?'#ff8b82':'#fff5b0'))});
+ s+=flowers(21,183)+flowers(410,184)+flowers(100,124)+flowers(294,124)+flowers(194,246)+flowers(58,237);
+ s+=seq(2,i=>{const x=i?358:83;return R(x,178,32,3,'#472f42')+R(x,171,32,5,'#9b4d43')+R(x,171,32,2,'#ffd088')+R(x+3,176,3,9,'#58384b')+R(x+26,176,3,9,'#58384b')+R(x-1,178,34,2,'#ffc985')});
+ s+='<g class="fishingBoat">'+R(51,296,38,4,'#452e45')+R(55,300,30,4,'#d77b48')+R(59,304,22,2,'#382b4c')+R(69,276,2,20,'#603348')+seq(8,i=>R(68-2*i,279+2*i,1+2*i,2,'#fff4bb')+R(72,280+i*2,2+i,2,'#ff806d'))+'</g>';
+ s+='<g class="mist">'+seq(12,i=>R(221+rng(38),156+rng(17),2,2,'#e7ffff'))+'</g>';
  return '<svg class="bay" viewBox="0 0 480 320" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true">'+s+'</svg>';
 }
 function boatSVG(){
@@ -875,9 +880,9 @@ function roomView(k){
  const hint=ro?('놀러 온 섬에서는 물건을 옮길 수 없어요. 친구를 톡 누르면 인사해요!'+(hasRobot?'<br>로봇을 톡 누르면 변신하는 걸 구경할 수 있어요!':''))
    :(empty?'상점에서 물건을 사면 내 섬에 생겨요! (친구는 야생·또봇센터에서)':'끌어서 옮겨 보세요. 아래 가방 칸으로 끌어 놓으면 가방에 넣어요.'+(hasPoke?'<br>포켓몬을 톡 누르면 섬일을 마치고 코인을 가져와요! (1분마다, 하루 15번)':'')+(hasRobot?'<br>로봇을 톡 누르면 탈것으로 변신해요!':''));
  ROOMSIG=(V.visit||'')+'|'+rk.room.placed.filter(p=>p.t==='char').map(p=>p.u+(canWork(rk,p)?'1':'0')).join(',');
- const kw=wildOf(k),wildHTML=(!host&&kw)?`<button class="findStar" data-wild="1" aria-label="반짝이는 곳을 눌러 친구 만나기" style="left:${kw.x}%;top:${kw.y}%"><svg viewBox="0 0 80 80" aria-hidden="true"><defs><path id="glint" d="M0-22 Q3-4 17 0 Q3 4 0 22 Q-3 4-17 0 Q-3-4 0-22Z"/></defs><g fill="#fff9ad" stroke="#f69718" stroke-width="2"><use href="#glint" x="40" y="40"/><use href="#glint" transform="translate(62 19) scale(.52)"/><use href="#glint" transform="translate(15 51) scale(.44)"/><use href="#glint" transform="translate(56 62) scale(.32)"/></g><use href="#glint" transform="translate(40 40) scale(.65)" fill="white"/></svg></button>`:'';
+ const kw=wildOf(k),wildHTML=(!host&&kw)?`<button class="findStar" data-wild="1" aria-label="반짝이는 곳을 눌러 친구 만나기" style="left:${Math.max(13,Math.min(85,kw.x))}%;top:${Math.max(71,Math.min(79,kw.y))}%"><svg class="wildGrass" viewBox="0 0 80 80" aria-hidden="true"><ellipse cx="40" cy="69" rx="37" ry="7" fill="#214337" opacity=".6"/><g class="leaf0" transform="translate(0,0) scale(1,1)"><path d="M40 71H12V65H7V56H3V49H12L18 55V39L30 51L33 43L42 61Z" fill="#1c594c" stroke="#193e3c" stroke-width="2"/><path d="M38 66L22 48V58L9 54L18 66Z" fill="#68b848"/><path d="M30 68L15 57L24 69Z" fill="#bce85c"/></g><g class="leaf1" transform="translate(80,0) scale(-1,1)"><path d="M40 71H12V65H7V56H3V49H12L18 55V39L30 51L33 43L42 61Z" fill="#1c594c" stroke="#193e3c" stroke-width="2"/><path d="M38 66L22 48V58L9 54L18 66Z" fill="#68b848"/><path d="M30 68L15 57L24 69Z" fill="#bce85c"/></g></svg><svg class="wildLight" viewBox="0 0 80 80" aria-hidden="true"><defs><path id="glint" d="M0-22 Q3-4 17 0 Q3 4 0 22 Q-3 4-17 0 Q-3-4 0-22Z"/></defs><g fill="#fff9ad" stroke="#f69718" stroke-width="2"><use href="#glint" x="40" y="40"/><use href="#glint" transform="translate(62 19) scale(.52)"/><use href="#glint" transform="translate(15 51) scale(.44)"/><use href="#glint" transform="translate(56 62) scale(.32)"/></g><use href="#glint" transform="translate(40 40) scale(.65)" fill="white"/></svg></button>`:'';
  return `${harborStyle()}<div class="bayLayout"><div class="scene${ro?'':' vv'}" id="scene" style="${bg?`background-image:url(${bg})`:''}">${ro?'':islandVillageHTML(k)}${placed}${wildHTML}${ro?'':'<div class="bin" id="bin">🎒 여기에 놓으면 가방에 넣어요</div>'}</div>
-  <aside class="baySide">${banner}${visitChips(k)}
+  <aside class="baySide">${banner}<div class="harborSign"><b>${esc(rk.name)}의 섬</b><small>✦ 반짝이는 풀숲을 찾아봐요</small></div>${visitChips(k)}
   <p class="roomhint">${hint}</p>${gift}
   ${bag.length?`<div class="sectitle">🎒 가방 (눌러서 섬에 꺼내기)</div><div class="bag">${bag.join('')}</div>`:''}</aside></div>`;
 }
@@ -886,7 +891,7 @@ function bindRoom(){
  const host=(V.visit&&V.visit!==V.k)?kid(V.visit):null;
  const k=host||kid(V.k);if(!k)return;
  const scene=$('#scene'),bin=$('#bin');if(!scene)return;
- scene.querySelectorAll('[data-wild]').forEach(el=>{el.addEventListener('click',ev=>{ev.stopPropagation();islandWild(k);});});
+ scene.querySelectorAll('[data-wild]').forEach(el=>{el.addEventListener('click',ev=>{ev.stopPropagation();if(el.disabled)return;el.disabled=true;el.classList.add("found");const w=k.wild;setTimeout(()=>{if(el.isConnected&&w===k.wild&&V.k===k.id){islandWild(k);el.disabled=false;el.classList.remove("found");}},matchMedia("(prefers-reduced-motion:reduce)").matches?0:420);});});
  if(!host){maybeWild(k,0.7);wildClear();WILD_T=setInterval(()=>{if(V.s==='kid'&&V.t==='room'&&!V.visit){const kk=kid(V.k);if(!kk||kk.wild)return;maybeWild(kk,0.55);}},32000);}
  scene.querySelectorAll('.placed').forEach(el=>{
   el.addEventListener('pointerdown',ev=>{
@@ -956,8 +961,13 @@ function shopState(k,id){
 
 function harborStyle(){return `<style>
 #scene .findStar{position:absolute;transform:translate(-50%,-60%);width:clamp(58px,8vw,90px);aspect-ratio:1;z-index:1250;touch-action:manipulation;border-radius:50%;background:radial-gradient(#fffdbdce,#ffcc4855 45%,transparent 70%)}
-.findStar svg{display:block;width:100%;filter:drop-shadow(0 0 5px #fff69a)}
-@media(prefers-reduced-motion:no-preference){.findStar svg{animation:starBeat 1.65s ease-in-out infinite}.findStar g use:nth-child(even){animation:starWink 1.1s ease-in-out infinite alternate}@keyframes starBeat{0%,100%{transform:scale(.78) rotate(-8deg)}50%{transform:scale(1.12) rotate(7deg);filter:drop-shadow(0 0 10px #ffe45e)}}@keyframes starWink{to{opacity:.18}}}
+.findStar .wildGrass{position:absolute;inset:0;width:100%;overflow:visible}
+.findStar .wildLight{position:relative;top:-12%;display:block;width:100%;filter:drop-shadow(0 0 5px #fff69a)}
+@media(prefers-reduced-motion:no-preference){.findStar .wildLight{animation:starBeat 1.65s ease-in-out infinite}.fishingBoat{animation:boatRock 5s ease-in-out infinite alternate}.mist{animation:waterDrop 1.1s linear infinite}
+@keyframes boatRock{to{transform:translate(16px,-3px)}}@keyframes waterDrop{from{transform:translateY(-4px)}to{transform:translateY(5px);opacity:.2}}
+.findStar .wildGrass g{transition:translate .38s}.findStar.found .leaf0{translate:-12px 2px}.findStar.found .leaf1{translate:12px 2px}
+.findStar.found .wildLight{animation:flashUp .42s ease-out forwards}@keyframes flashUp{to{transform:translateY(-24%) scale(1.45);opacity:0}}
+.findStar g use:nth-child(even){animation:starWink 1.1s ease-in-out infinite alternate}@keyframes starBeat{0%,100%{transform:scale(.78) rotate(-8deg)}50%{transform:scale(1.12) rotate(7deg);filter:drop-shadow(0 0 10px #ffe45e)}}@keyframes starWink{to{opacity:.18}}}
 .kidWorld .bld:not(.boat) .bart{aspect-ratio:56/40;filter:drop-shadow(0 3px 0 #22304c44)}
 .kidWorld .bld.lock .bart{filter:saturate(.7)}
 .kidWorld .bld .btag{background:#fff2cb;color:#392543;border:2px solid #402847;border-radius:7px;font-size:11px;padding:1px 6px;box-shadow:0 2px #402847}
@@ -979,6 +989,7 @@ function harborStyle(){return `<style>
 .market details{padding:10px 0;font-size:14px;line-height:1.6}
 .market summary{cursor:pointer;font-weight:bold}
 .market h2{font-size:20px;margin:8px 0 16px}
+.harborSign{display:grid;gap:7px;background:#31365f;color:#ffe394;border-radius:13px;padding:14px 8px;text-align:center;margin:10px 0}.harborSign small{color:#fff5d9;font-size:12px}
 .baySide .visitrow{flex-wrap:wrap;overflow:visible}
 @media(min-width:740px) and (orientation:landscape){
  #app:has(.bayLayout),#app:has(.market),#app:has(.atHome){max-width:1450px;padding:10px 12px 16px}
