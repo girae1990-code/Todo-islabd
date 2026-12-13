@@ -148,6 +148,21 @@ img.pix{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .fighter .hpbar{height:12px;background:#e6dcc8;border:2px solid #cdbf9f;border-radius:8px;overflow:hidden;margin-top:6px}
 .fighter .hpbar>i{display:block;height:100%;transition:width .35s}
 .fighter.hit{animation:hit .42s}
+.modewrap{display:flex;gap:8px;margin-bottom:8px}
+.modewrap .chip{flex:1}
+.pkgoal{position:relative;height:min(40vh,270px);min-height:200px;background:linear-gradient(#8fd3ff 0,#8fd3ff 38%,#6fbf4a 38%,#6fbf4a 100%);border:4px solid var(--ink);border-radius:12px;overflow:hidden}
+.pkframe{position:absolute;left:12%;right:12%;top:14%;height:52%;border:6px solid #fff;border-bottom:0;border-radius:6px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 12px,rgba(255,255,255,0) 12px 24px)}
+.pkkeeper,.pkball{position:absolute;transform:translate(-50%,-50%);transition:left .55s cubic-bezier(.3,.9,.4,1),top .55s cubic-bezier(.3,.9,.4,1),transform .55s;z-index:3}
+.pkkeeper img{width:min(20vw,62px);height:auto}
+.pkball img{width:min(11vw,34px);height:auto}
+.pkkick{position:absolute;left:50%;top:96%;transform:translate(-50%,-50%);z-index:4}
+.pkkick img{width:min(22vw,74px);height:auto}
+.pkscore{text-align:center;font-size:16px;font-weight:800;margin:2px 0 8px}
+.pkmsg{background:#fffdf3;border:4px solid var(--ink);border-radius:12px;padding:10px 14px;margin-top:8px;text-align:center;font-size:15px;font-weight:800;min-height:54px;display:flex;align-items:center;justify-content:center}
+.pkdirs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.pkdirs button{background:#fffdf3;border:3px solid var(--ink);border-radius:12px;padding:8px 2px;font-size:20px;box-shadow:0 3px 0 rgba(91,70,54,.25);display:flex;flex-direction:column;align-items:center;gap:2px}
+.pkdirs small{font-size:9px;font-weight:700;color:var(--soft);white-space:nowrap}
+.pkdirs button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(91,70,54,.25)}
 .btlfield{position:relative;height:min(44vh,330px);min-height:240px;background:linear-gradient(#a9dcff 0%,#c8ecff 50%,#d8f0b4 50%,#bfe49a 100%);border:4px solid var(--ink);border-radius:12px;overflow:hidden}
 .btlfield::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;background:rgba(91,70,54,.14)}
 .binfo{position:absolute;background:#fffdf3;border:3px solid var(--ink);border-radius:10px;padding:6px 9px;min-width:148px;box-shadow:3px 3px 0 rgba(91,70,54,.22);z-index:4}
@@ -256,6 +271,7 @@ img.pix{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .battlelimit small{font-size:11.5px;font-weight:700;opacity:.8}
 .battlelimit b{font-size:19px}
 .battlelimit.off{background:#fff1f1;border-color:#f3b9b9;color:#a63d3d}
+.pkscore small{font-size:12px;font-weight:700;color:var(--soft)}
 .battlelock{background:#fff;border:3px dashed #c9d6f0;border-radius:18px;padding:16px 14px;text-align:center;font-size:14.5px;font-weight:700;color:#41597f;line-height:1.6;margin-bottom:12px}
 .battlelock .e{font-size:34px;margin-bottom:4px}
 .battlelock small{font-size:12px;font-weight:600;color:var(--soft)}
@@ -1037,8 +1053,34 @@ function skillName(ch){
  return SKILL_NAME[ch.id]||'초강력 필살기';
 }
 function fighterFor(k,ch,lv){const s=statsFor(ch,lv);return {id:ch.id,name:cname(k,ch),lv,hp:s.hp,max:s.hp,atk:s.atk,gauge:0,guard:false};}
+let PK=null;
+function pkReset(k){const pool=POKES.filter(p=>!p.evoOnly);PK={k:k.id,shots:0,goals:0,keeper:pool[Math.floor(Math.random()*pool.length)].id,ballZone:-1,keeperZone:-1,phase:'aim',msg:'⚽ 어디로 찰까요?',over:false,win:false,prize:''};}
+const PK_ZONES=[[18,26],[50,22],[82,26],[22,60],[78,60]];
+const PK_DIRS=[['↖️','왼쪽 위'],['⬆️','가운데 위'],['↗️','오른쪽 위'],['⬅️','왼쪽'],['➡️','오른쪽']];
+function pkView(k){
+ if(!PK||PK.k!==k.id)pkReset(k);
+ const kicker=(k.partner&&charById(k.partner))||k.chars.map(charById).filter(Boolean)[0]||null;
+ const keeper=charById(PK.keeper)||POKES[0];
+ const ksrc=kicker?charURL(kicker):eggURL(k.color);
+ const bs=PK.ballZone>=0?PK_ZONES[PK.ballZone]:[50,92];
+ const ks=PK.keeperZone>=0?PK_ZONES[PK.keeperZone]:[50,58];
+ const score=`⚽ ${PK.goals}골 · ${PK.shots}/5번 ${PK.over?(PK.win?'승리! 🎉':'아쉬워요'):''}<br><small>🎟️ 남은 게임권 ${battleLeft(k)}장</small>`;
+ const msg=PK.over?(PK.win?`🎉 ${PK.goals}골! 승리했어요! ${PK.prize||''}`:`아쉬워요! ${PK.goals}골이에요. 3골 이상이면 이겨요`):(PK.phase==='fly'?'⚽ 슈웃!':PK.msg);
+ const btns=PK.over?`<div class="btns"><button class="btn pri" data-act="pkAgain">⚽ 한 번 더!</button><button class="btn" data-act="pkQuit">배틀로 돌아가기</button></div>`
+  :`<div class="pkdirs">${PK_DIRS.map((d,i)=>`<button data-act="pkShoot" data-d="${i}">${d[0]}<small>${d[1]}</small></button>`).join('')}</div>`;
+ return `<div class="pk"><div class="pkscore">${score}</div>
+  <div class="pkgoal">
+   <div class="pkframe"></div>
+   <div class="pkkeeper" style="left:${ks[0]}%;top:${ks[1]}%">${img(charURL(keeper),'',keeper.name)}</div>
+   <div class="pkball" style="left:${bs[0]}%;top:${bs[1]}%">${img(charURL(kicker),'','공 차는 친구')}</div>
+   <div class="pkkick">${img(ksrc,'','키커')}</div>
+  </div>
+  <div class="pkmsg">${esc(msg)}</div>${btns}
+  <p class="roomhint">1세트(5번 차기)에 게임권 1장을 써요. 3골을 넣으면 이기고 코인도 받아요 (하루 3번까지).</p></div>`;
+}
 function battleView(k){
- if(!k.chars.length){B=newB(k.id);return `<div class="empty"><div class="e">⚔️</div>아직 배틀할 친구가 없어요<div class="s">상점에서 포켓몬이나 또봇을 먼저 데려오면 배틀할 수 있어요!</div><div class="btns"><button class="btn pri" data-act="tab" data-t="shop">🛍️ 상점 가기</button></div></div>`;}
+ if(V.pk)return pkView(k);
+ if(!k.chars.length){B=newB(k.id);return `<div class="empty"><div class="e">⚔️</div>아직 배틀할 친구가 없어요<div class="s">상점에서 포켓몬이나 또봇을 먼저 데려오면 배틀할 수 있어요!</div><div class="btns"><button class="btn pri" data-act="tab" data-t="shop">🛍️ 상점 가기</button></div><div class="modewrap" style="margin-top:12px"><button class="chip" data-act="pkOpen" ${battleLeft(k)<=0?'disabled':''}>⚽ 승부차기 (친구 없이도 OK)</button></div></div>`;}
  if(B.k!==k.id)B=newB(k.id);
  if(!B.pick||!k.chars.includes(B.pick))B.pick=(k.partner&&k.chars.includes(k.partner))?k.partner:k.chars[0];
  if(B.stage==='fight'&&B.me&&B.foe)return battleArena(k);
@@ -1051,7 +1093,7 @@ function battleSetup(k){
  const pch=charById(B.pick),ps=pch?statsFor(pch,lvOf(k,B.pick)):null;
  const others=S.kids.filter(o=>o.id!==k.id&&o.chars.length>0).map(o=>{const fid=(o.partner&&o.chars.includes(o.partner))?o.partner:o.chars[0];const ch=charById(fid);if(!ch)return '';
   return `<button class="bsel" data-act="battleStart" data-mode="pvp" data-k="${o.id}" ${locked?'disabled':''}><span class="em">🤝</span><span class="t"><b>${esc(o.name)}와 대결</b><small>${esc(cname(o,ch))} Lv.${lvOf(o,ch.id)} · 한 기기에서 둘이 번갈아 눌러요</small></span><span>⚔️</span></button>`;}).join('');
- return `<div class="battlelimit ${locked?'off':''}">⚔️ 오늘 남은 배틀: <b>${left}판</b> <small>할일 1개 끝낼 때마다 +1판!</small></div>`+(locked?`<div class="battlelock"><div class="e">🌙</div>오늘 할일을 끝내면 배틀할 수 있어요!<br><small>할일 1개 = 배틀 1판</small><button class="btn pri" data-act="tab" data-t="todo">📋 할일 하러 가기</button></div>`:'')+`<div class="bpanel"><div class="brow"><div><b style="font-size:17px">누구와 싸울까요?</b><div class="sub">내 출전 친구를 먼저 골라요</div></div>${ps?`<div class="sub">❤️ ${ps.hp} · ⚔️ ${ps.atk}</div>`:''}</div>
+ return `<div class="modewrap"><button class="chip on" data-act="pkQuit">⚔️ 턴제 배틀</button><button class="chip" data-act="pkOpen" ${locked?'disabled':''}>⚽ 승부차기</button></div><div class="battlelimit ${locked?'off':''}">🎟️ 오늘 남은 게임권: <b>${left}장</b> <small>할일 1개 끝낼 때마다 +1장! (배틀·승부차기)</small></div>`+(locked?`<div class="battlelock"><div class="e">🌙</div>할일을 1개 끝낼 때마다 게임권 1장이 생겨요!<br><small>할일 1개 = 게임권 1장 · 승부차기도 같아요</small><button class="btn pri" data-act="tab" data-t="todo">📋 할일 하러 가기</button></div>`:'')+`<div class="bpanel"><div class="brow"><div><b style="font-size:17px">누구와 싸울까요?</b><div class="sub">내 출전 친구를 먼저 골라요</div></div>${ps?`<div class="sub">❤️ ${ps.hp} · ⚔️ ${ps.atk}</div>`:''}</div>
    <div class="chips" style="margin:10px 0 0">${mine}</div></div>
   <div class="sectitle">🌿 야생 배틀</div>
   <button class="bsel" data-act="battleStart" data-mode="wild" ${locked?'disabled':''}><span class="em">🌿</span><span class="t"><b>야생 친구와 대결</b><small>이기면 코인! 오늘 ${wins}/3번 받았어요</small></span><span>⚔️</span></button>
@@ -1388,7 +1430,7 @@ const ACT={
  place:el=>{const k=kid(V.k),t=el.dataset.t,id=el.dataset.id;const pp={u:uid(),t,id,x:50,y:70};k.room.placed.push(pp);if(t==='char'){const ch=charById(id);if(ch)startJob(k,pp,ch,true);}save();render();},
  battlePick:el=>{B.pick=el.dataset.id;B.stage='setup';render();},
  battleStart:el=>{const k=kid(V.k);if(!k.chars.length)return;
-  if(battleLeft(k)<=0){toast('오늘 할일을 끝내면 배틀할 수 있어요! (할일 1개 = 배틀 1판)');return;}
+  if(battleLeft(k)<=0){toast('할일을 1개 끝낼 때마다 게임권 1장이 생겨요!');return;}
   if(!B.pick||!k.chars.includes(B.pick))B.pick=(k.partner&&k.chars.includes(k.partner))?k.partner:k.chars[0];
   const my=charById(B.pick);if(!my)return;
   const mode=el.dataset.mode,myLv=lvOf(k,B.pick);
@@ -1405,6 +1447,29 @@ const ACT={
   if(mode==='wild'){const hpr=.80+Math.random()*.15,atkr=.80+Math.random()*.15;
    B.foe.max=Math.max(12,Math.round(B.me.max*hpr));B.foe.hp=B.foe.max;B.foe.atk=Math.max(2,Math.round(B.me.atk*atkr));}
   k.day.battles=(k.day.battles||0)+1;save();render();},
+ pkOpen:()=>{const k=kid(V.k);if(battleLeft(k)<=0){toast('할일을 1개 끝낼 때마다 게임권 1장이 생겨요!');return;}k.day.battles=(k.day.battles||0)+1;save();V.pk=true;pkReset(k);render();},
+ pkQuit:()=>{V.pk=false;PK=null;render();},
+ pkAgain:()=>{const k=kid(V.k);if(battleLeft(k)<=0){toast('오늘 게임권을 다 썼어요! 할일을 끝내면 1장 더 생겨요');return;}k.day.battles=(k.day.battles||0)+1;save();pkReset(k);render();},
+ pkShoot:el=>{
+  const k=kid(V.k);if(!PK||PK.k!==k.id||PK.over||PK.phase!=='aim')return;
+  const dir=+el.dataset.d,kz=Math.floor(Math.random()*5);
+  PK.phase='fly';PK.ballZone=dir;PK.keeperZone=kz;
+  const b=document.querySelector('.pkball'),g=document.querySelector('.pkkeeper');
+  if(b){b.style.left=PK_ZONES[dir][0]+'%';b.style.top=PK_ZONES[dir][1]+'%';}
+  if(g){g.style.left=PK_ZONES[kz][0]+'%';g.style.top=PK_ZONES[kz][1]+'%';g.style.transform='translate(-50%,-50%) rotate('+(kz<3?-18:18)+'deg)';}
+  ding('atk');
+  setTimeout(()=>{
+   const goal=dir!==kz;
+   PK.shots++;if(goal)PK.goals++;
+   PK.msg=goal?'⚽ 골인!':'🧤 선방! 키퍼가 막았어요';
+   if(goal){ding('win');const sc=document.querySelector('.pkscore');if(sc)floatAt(sc,'⚽ 골!');}else ding('hit');
+   if(PK.shots>=5){
+    PK.over=true;PK.win=PK.goals>=3;
+    if(PK.win){const w2=k.day.battleWins||0;if(w2<3){const rw=5+Math.floor(Math.random()*6);k.day.battleWins=w2+1;addCoins(k,rw,'승부차기 승리');PK.prize='🪙 +'+rw;}else PK.prize='(오늘 게임 코인은 다 받았어요 · 연습 경기)';save();ding('win');confetti(['⚽','✨','🎉']);}else ding('lose');
+   }else PK.phase='aim';
+   render();
+  },1000);
+ },
  battleAct:el=>battleAct(el.dataset.a),
  battleQuit:()=>{B=newB(V.k);render();},
  ptab:el=>{V.p=el.dataset.p;render();},
