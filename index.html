@@ -593,6 +593,35 @@ textarea:focus,input:focus,select:focus{outline:none;border-color:#ffb86b}
 .vill .vlock{position:absolute;right:5px;top:4px;font-size:12px}
 @keyframes villglow{0%,100%{box-shadow:0 4px 0 rgba(0,0,0,.09),0 0 0 3px #ffe9bf inset}50%{box-shadow:0 4px 0 rgba(0,0,0,.09),0 0 0 3px #ffd98f inset,0 0 16px rgba(255,196,92,.55)}}
 @keyframes twinkle{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+/* ---------- 내 섬 마을 핵심 시설 카드 (상점·포켓몬센터·또봇센터) ---------- */
+.facilgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.facil{position:relative;min-width:0;background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:var(--sh);padding:12px 5px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;overflow:hidden;transition:transform .12s}
+.facil:active{transform:translateY(2px)}
+.facil .fem{font-size:33px;line-height:1.05;filter:drop-shadow(0 2px 2px rgba(0,0,0,.16))}
+.facil .fnm{font-size:12.5px;font-weight:900;color:var(--ink);line-height:1.2;word-break:keep-all;text-align:center}
+.facil .fsub{font-size:10.5px;font-weight:700;color:var(--soft);line-height:1.3;text-align:center;word-break:keep-all}
+.facil.f-shop{background:linear-gradient(180deg,#fffdf2,#ffeec8);border-color:#ffcf7d}
+.facil.f-center{background:linear-gradient(180deg,#fff5f7,#ffdfe6);border-color:#ffb3c1}
+.facil.f-tobot{background:linear-gradient(180deg,#f2f9ff,#dceeff);border-color:#9ccdf3}
+/* ---------- 🤖 또봇센터 ---------- */
+.tbc{margin:2px 0 6px}
+.tbchead{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#eaf5ff,#d6ebff);border:3px solid #9ccdf3;border-radius:18px;padding:10px 11px;margin-bottom:10px;box-shadow:var(--sh)}
+.tbchead .tbh-em{font-size:30px;line-height:1}
+.tbchead .tbh-tx{flex:1;min-width:0}
+.tbchead .tbh-tx b{display:block;font-size:16.5px;color:#14567f;line-height:1.3}
+.tbchead .tbh-tx small{display:block;font-size:12px;color:#5b7c93;font-weight:700;line-height:1.4;margin-top:2px}
+.tbcbox{background:linear-gradient(135deg,#f4fbff,#e4f2ff);border:3px solid #b6dcf7;border-radius:16px;padding:10px;margin-bottom:12px}
+.tbcbox.ok{background:linear-gradient(135deg,#f7fff4,#eafbe6);border-color:#b8e3b0}
+.tbclab{font-size:13px;font-weight:800;color:#2b6a92;margin-bottom:8px}
+.tbcbox.ok .tbclab{color:#4b7a3c}
+.tbcparty{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.tbcchip{display:inline-flex;align-items:center;gap:4px;background:#fff;border:2px solid #d5e9f7;border-radius:11px;padding:3px 6px 3px 4px;font-size:11px;font-weight:800;color:#2b6a92;max-width:100%}
+.tbcchip img{width:20px;height:20px;object-fit:contain;image-rendering:pixelated}
+.tbcchip b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px}
+.tbcchip .hpmini{display:inline-block;width:30px;height:6px;background:#e3eaf0;border-radius:4px;overflow:hidden}
+.tbcchip .hpmini i{display:block;height:100%;background:#4ec26a}
+.tbcnote{margin-top:4px;font-size:11.5px;font-weight:700;color:#6d7f8d;line-height:1.5;background:#f4f8fb;border-radius:12px;padding:8px 10px}
+.su-note{margin-top:7px;font-size:11.5px;color:#9a8055;font-weight:700;line-height:1.45;background:#fffaf0;border-radius:10px;padding:6px 8px}
 /* ---------- 내 섬으로 돌아가기 / 상점 레벨 ---------- */
 .backbar{position:sticky;top:0;z-index:6;padding:2px 0 8px;background:linear-gradient(180deg,var(--bg) 72%,rgba(244,238,219,0))}
 .backisland{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;background:#fffdf3;border:3px solid #d9c9a8;border-radius:14px;box-shadow:var(--sh);padding:9px 12px;font-size:14.5px;font-weight:800;color:#8a5a00}
@@ -1244,7 +1273,7 @@ const REGION_NAME={spring:'관동',cherry:'성도',summer:'호연',autumn:'신�
 /* ---------- content unlocks ---------- */
 const UNLOCKS=[
  {id:'battle',need:5,em:'⚔️',name:'체육관·배틀',desc:'코인을 모아 체육관을 열면 4대 공부 체육관(한문·영어·수학·시계)과 로켓단, 형제 대결을 즐길 수 있어요!',tab:'battle',hint:'💡 힌트: 체육관 공격 때 나오는 한자·영어 퀴즈를 맞히면 공격이 1.5배! 야생 포켓몬은 볼이 있으면 언제든 바로 배틀할 수 있어요!'},
- {id:'ball',need:5,em:'🔴',name:'몬스터볼 상점',desc:'코인을 모아서 상점을 열면 야생 포켓몬을 잡는 볼을 살 수 있어요!',tab:'toy',hint:'💡 힌트: 볼로 관동 친구 3마리를 모으고 체육관 배지 1개를 따면 성도 지방에 가까워져요!'},
+ {id:'ball',need:5,em:'🔴',name:'볼·아이템 상점',desc:'코인을 모아서 우리 섬 상점의 볼·도구 칸을 열면 야생 친구를 잡는 볼과 아이템을 살 수 있어요!',tab:'toy',hint:'💡 힌트: 볼로 관동 친구 3마리를 모으고 체육관 배지 1개를 따면 성도 지방에 가까워져요!'},
  {id:'theme',need:15,em:'🏝️',name:'다른 지방 섬 여행',desc:'또봇을 타고 새로운 지방 섬으로 이사해서 다른 친구들을 만날 수 있어요!',tab:'theme',hint:'💡 힌트: 성도 지방으로 떠나려면 관동 친구 3마리 + 배지 1개 + 또봇 1대 + 초급 면허가 필요해요!'},
  {id:'dad',need:20,em:'👨',name:'아빠 상점',desc:'아빠에게 부탁해서 내 섬에 원하는 친구를 소환할 수 있어요!',tab:'dad',hint:'💡 힌트: 아빠 소환으로 부족한 지역 친구를 불러 다음 지방 조건을 채울 수 있어요!'},
  {id:'mom',need:30,em:'🎁',name:'엄마상점',desc:'간식·TV·닌텐도 같은 진짜 보상을 코인으로 살 수 있어요!',tab:'mom',hint:'💡 힌트: 보상도 받고, 합체 또봇과 고급 면허로 더 먼 지방까지 도전해 보세요!'}
@@ -1354,14 +1383,25 @@ function load(){
  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.kids)&&s.kids.length)return fix(s);}catch(e){}
  try{const o=JSON.parse(localStorage.getItem(OLDKEY));if(o&&Array.isArray(o.kids)&&o.kids.length){const s=migrateV1(o);localStorage.setItem(KEY,JSON.stringify(s));return s;}}catch(e){}
  return fresh();}
+/* 첫 시작 선물: 친구가 한 마리도 없으면 스타터 친구 1마리 + 몬스터볼 3개 (한 번만) */
+function starterGift(k){
+ if(!k||k.starterGift)return;
+ k.starterGift=true;
+ if((k.chars||[]).length)return;
+ const sid=k.col==='robot'?'r_scoot':'p25',sc=charById(sid);
+ if(sc){k.chars.push(sid);if(!k.partner)k.partner=sid;k.gotAt=k.gotAt||{};k.gotAt[sid]=today();k.room.placed.push(Object.assign({u:uid(),t:'char',id:sid},randSpot()));}
+ k.items['toy_몬스터볼']=(k.items['toy_몬스터볼']||0)+3;
+ k.unlocks.ball=true;
+}
 function fix(s){s.set=Object.assign({pin:null,def:1,bonus:3,sound:true},s.set||{});if(s.set.def===10)s.set.def=1;if(s.set.bonus===20)s.set.bonus=3;s.log=s.log||[];s.momShop=(Array.isArray(s.momShop)&&s.momShop.length)?s.momShop:MOM_DEFAULT.map(x=>Object.assign({},x));
  s.kids.forEach(k=>{if(k.shopLv===undefined){let lv=1;Object.keys(k.items||{}).forEach(id=>{const it=itemById(id);if(it)lv=Math.max(lv,shopLvOfItem(it));});(k.chars||[]).forEach(id=>{const ch=charById(id);if(ch)lv=Math.max(lv,shopLvOfChar(ch));});k.shopLv=Math.min(SHOP_LV_MAX,Math.max(1,lv));}
   k.shopLv=Math.max(1,Math.min(SHOP_LV_MAX,parseInt(k.shopLv,10)||1));if(!Array.isArray(k.shopBuilders))k.shopBuilders=[];});s.kids.forEach(k=>{const f=freshKid(k.name||'아이',k.color||COLORS[0],k.col);for(const key in f) if(k[key]===undefined) k[key]=f[key];});rebuildCust(s);s.kids.forEach(k=>{const f=freshKid('x',COLORS[0],'mon');
   k.room=k.room&&k.room.placed?k.room:f.room;k.room.placed=k.room.placed.filter(p=>p.t==='char'?charById(p.id):itemById(p.id));if(!themeById(k.room.theme))k.room.theme='spring';
   k.chars=(k.chars||[]).filter(id=>charById(id));if(k.partner&&!charById(k.partner))k.partner=null;if(!k.themes.includes('spring'))k.themes.unshift('spring');
   k.lv=(k.lv&&typeof k.lv==='object')?k.lv:{};k.party=(k.party||[]).filter(id=>k.chars.includes(id)).slice(0,6);k.allDoneDates=k.allDoneDates||[];k.evoDone=k.evoDone||{};k.gotAt=k.gotAt||{};k.form=(k.form&&typeof k.form==='object')?k.form:{};k.bank=(k.bank&&typeof k.bank==='object')?k.bank:{coins:0,lastInterestDate:today()};k.shops=(k.shops&&typeof k.shops==='object')?k.shops:{};k.coupons=Array.isArray(k.coupons)?k.coupons:[];k.caughtBall=(k.caughtBall&&typeof k.caughtBall==='object')?k.caughtBall:{};k.balled=(k.balled&&typeof k.balled==='object')?k.balled:{};k.unlocks=Object.assign({ball:false,battle:false,biz:false,theme:false,dad:false,mom:false},k.unlocks||{});if(!k.unlocks.ball&&['toy_몬스터볼','toy_슈퍼볼','toy_하이퍼볼','toy_마스터볼'].some(id=>(k.items||{})[id]))k.unlocks.ball=true;if(!k.unlocks.biz&&(((k.shops&&Object.keys(k.shops).length)>0)||((k.bank||{}).coins||0)>0))k.unlocks.biz=true;if(!k.unlocks.theme&&(k.themes||[]).length>1)k.unlocks.theme=true;if(!k.unlocks.dad&&((k.day&&k.day.dadDone)||k.dadClear))k.unlocks.dad=true;if(!k.unlocks.mom&&(k.coupons||[]).length)k.unlocks.mom=true;k.badges=Array.isArray(k.badges)?k.badges.filter(b=>GYMS.some(g=>g.badge===b)):[];k.hpMap=(k.hpMap&&typeof k.hpMap==='object')?k.hpMap:{};k.licenses=Object.assign({mid:false,high:false,master:false},(k.licenses&&typeof k.licenses==='object')?k.licenses:{});k.chars.forEach(id=>{if(!k.gotAt[id])k.gotAt[id]=today();});if(k.day){k.day.battleWins=k.day.battleWins||0;k.day.studyWins=k.day.studyWins||0;}
+  starterGift(k);
   k.room.placed.forEach(pp=>{if(pp.t==='char'&&!pp.job){const cc=charById(pp.id);if(cc)startJob(k,pp,cc,true);}});});return s;}
-let S=load();
+let S=load();if(S&&S.kids)S.kids.forEach(starterGift);
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('저장 공간이 부족해요');}}
 function bankTick(k){
  k.bank=k.bank||{coins:0,lastInterestDate:today()};
@@ -1451,7 +1491,7 @@ function homeView(){
 
 function kidView(){
  const k=kid(V.k),t=V.t||'todo';
- const body=t==='todo'?todoView(k):(t==='shop'||t==='battle')?`<div class="backbar"><button class="backisland" data-act="backIsland">← 내 섬으로</button></div>`+(t==='shop'?shopView(k):battleView(k)):roomView(k);
+ const body=t==='todo'?todoView(k):(t==='shop'||t==='battle'||t==='tobotcenter')?`<div class="backbar"><button class="backisland" data-act="backIsland">← 내 섬으로</button></div>`+(t==='shop'?shopView(k):t==='tobotcenter'?tobotCenterView(k):battleView(k)):roomView(k);
  return `<div style="${kstyle(k)}"><div class="kidhead"><button class="icon-btn" data-act="home" aria-label="처음으로">🏠</button>
   <div class="av">${img(avatarURL(k),'',k.name)}</div><div class="nm">${esc(k.name)}</div>${coinPill(k.coins)}</div>
   ${body}
@@ -1591,25 +1631,22 @@ function shopBanner(k){
  const lv=shopLvNow(k),inf=shopUpInfo(k);
  const bs=(k.shopBuilders||[]).map(id=>charById(id)).filter(Boolean).map(ch=>cname(k,ch));
  return `<div class="shopup ${lv>=3?'max':''}"><div class="su-l"><span class="su-em">🏪</span><div><b>우리 섬 상점 Lv.${lv}${lv>=3?' <span style="font-size:13px">(최고급 백화점 ✨)</span>':''}</b>
-  <small>${lv>=3?'희귀·전설 친구, 하이퍼·마스터볼, 랜덤 뽑기까지 팔아요!':lv===2?'슈퍼볼·특별 친구·중급 물건까지 팔아요':'보통 친구·기본 물건을 팔아요 (공부 학원·센터는 언제나 열려 있어요)'}</small></div></div>
+  <small>${lv>=3?'하이퍼·마스터볼과 희귀 아이템, 멋진 건물까지 다 있어요!':lv===2?'슈퍼볼·중급 아이템·건물까지 팔아요':'몬스터볼·기본 아이템을 팔아요'}</small></div></div>
   ${inf?`<button class="su-b" data-act="shopUp">🪙 ${inf.cost}코인으로 Lv.${inf.to} ${inf.to===2?'넓히기':'백화점 만들기'}!</button>`:''}
-  ${bs.length?`<div class="su-build">🔨 ${esc(bs.join('·'))}${josa(bs[bs.length-1],'이','가')} 지어 줬어요</div>`:''}</div>`;
+  ${bs.length?`<div class="su-build">🔨 ${esc(bs.join('·'))}${josa(bs[bs.length-1],'이','가')} 지어 줬어요</div>`:''}
+  <div class="su-note">🛍️ 우리 섬 상점은 볼·아이템·섬 꾸미기를 파는 가게예요. 친구는 팔지 않아요 — 포켓몬은 야생에서 볼로 잡고, 또봇은 🤖 또봇센터에서 영입해요!</div></div>`;
 }
 function shopViewBody(k){
- let st=V.st||(k.col==='robot'?'char':'poke');
- if(st==='char'&&k.col!=='robot')st='poke';
+ let st=V.st||'toy';
+ if(st!=='theme'&&st!=='mom'&&st!=='dad'&&!CATS.some(c=>c[0]===st))st='toy';
  const isGoal=(kind,id)=>k.goal&&k.goal.kind===kind&&k.goal.id===id;
- const withCustom=(k.col==='robot')?st==='char':st==='poke';
- const tabs=(k.col==='robot'?[['char',charLabel(k)]]:[]).concat([['poke','⚡ 포켓몬'],['tobot','🤖 또봇']]).concat(CATS).concat([['theme','🏝️ 섬 바꾸기'],['mom','🎁 엄마상점'],['dad','👨 아빠']]);
+ const tabs=CATS.concat([['theme','🏝️ 섬 바꾸기'],['mom','🎁 엄마상점'],['dad','👨 아빠']]);
  const dc=dexCount(k);
  const chipsHTML=`<button class="dexbtn" data-act="dex">📖 도감 (${dc.got}/${dc.total})</button><div class="chips">${tabs.map(a=>{const g=tabGate(a[0]),lk=g&&!unlockDef(k,g);return `<button class="chip ${st===a[0]?'on':''}${lk?' locked':''}" data-act="shopTab" data-st="${a[0]}">${lk?'🔒 ':''}${a[1]}</button>`;}).join('')}</div>`;
  const gate=tabGate(st);
  if(gate&&!unlockDef(k,gate))return chipsHTML+roadHTML(k)+lockCardHTML(k,UNLOCK_BY_ID[gate]);
  let html='';
- if(st==='char') html=(withCustom?customCards(k,isGoal):'')+ROBOTS.map(ch=>charCard(k,ch,isGoal)).join('');
- else if(st==='poke') html=(withCustom?customCards(k,isGoal):'')+gachaCard(k)+POKES.filter(ch=>!ch.evoOnly||k.chars.includes(ch.id)).map(ch=>charCard(k,ch,isGoal)).join('');
- else if(st==='tobot') html=TOBOTS.filter(ch=>!ch.regionOnly||k.chars.includes(ch.id)).map(ch=>charCard(k,ch,isGoal)).join('')+'<div class="jobhint" style="grid-column:1/-1">📍 지방 한정 또봇(해양로봇·우주셔틀·황금대장 등)은 그 지방 섬에서만 야생으로 만날 수 있어요!</div>';
- else if(st==='theme') html=themeTabHTML(k,isGoal);
+ if(st==='theme') html=themeTabHTML(k,isGoal);
  else if(st==='mom') html=null;
  else html=(st==='house'?'<div class="jobhint">🏪 가게·건물을 섬에 놓으면 포켓몬이 그 건물에서 일하고 코인을 더 벌어와요!</div>':'')+ITEMS.filter(i=>i.cat===st).map(it=>{const c=ownedCount(k,it.id),tr=tierOf(it.price),needLv=shopLvOfItem(it),lvLock=needLv>shopLvNow(k);
   return `<button class="item${lvLock?' lvlock':''}" data-act="${lvLock?'shopLock':'buy'}" data-kind="item" data-id="${it.id}"${lvLock?` data-lv="${needLv}"`:''}><span class="tier ${tr[0]}">${tr[1]}</span>${it.shop?'<span class="shopbadge">일자리</span>':''}${c?`<span class="cnt">${c}개</span>`:isGoal('item',it.id)?'<span class="goalmark">🎯</span>':''}<div class="art">${img(itemURL(it,22),'',it.name)}</div><div class="nm">${it.name}</div>${lvLock?`<span class="price lvreq">🔒 상점 Lv.${needLv} 필요</span>`:priceTag(k,it.price)}</button>`;}).join('');
@@ -1679,10 +1716,10 @@ function shopUpgradeModal(k,pick,needLv){
  const head=(needLv&&needLv>lv)?`<div class="qneed" style="margin:0 0 10px">이 물건은 <b>상점 Lv.${needLv}</b>부터 살 수 있어요!</div>`:'';
  if(!own.length){
   modal(`<div class="bigart" style="font-size:52px">🔨</div><h2>상점을 넓히려면 친구가 필요해요!</h2>${head}
-   <p>상점을 넓히려면 <b>코인 + 수리해 줄 친구</b>가 필요해요.<br>먼저 상점에서 포켓몬이나 또봇을 한 마리 데려와요!</p>
-   <button class="btn pri" data-m="shop" style="width:100%">🛍️ 친구 데려오러 가기</button>
+   <p>상점을 넓히려면 <b>코인 + 수리해 줄 친구</b>가 필요해요.<br>포켓몬은 야생에서 볼로 잡고, 또봇은 🤖 또봇센터에서 영입해요!</p>
+   <button class="btn pri" data-m="tbc" style="width:100%">🤖 또봇센터 가 보기</button>
    <div class="btns"><button class="btn" data-m="x">닫기</button></div>`,
-   m=>{if(m==='x'){closeModal();return;}if(m==='shop'){closeModal();go({s:'kid',k:k.id,t:'shop',st:k.col==='robot'?'char':'poke'});}});
+   m=>{if(m==='x'){closeModal();return;}if(m==='tbc'){closeModal();go({s:'kid',k:k.id,t:'tobotcenter'});}});
   return;
  }
  modal(`<div class="bigart" style="font-size:52px">🔨</div><h2>🏪 상점 Lv.${inf.from} → Lv.${inf.to}</h2>${head}
@@ -1708,8 +1745,34 @@ function doShopRepair(k,inf,sel){
   k.shopBuilders=(k.shopBuilders||[]).concat(sel).slice(-6);
   save();closeModal();render();
   ding('win');confetti(['🔨','✨','🏪','⭐','🎉']);
-  modal(`<div class="bigart" style="font-size:56px">🏪✨</div><h2>🎉 수리 완료!</h2><p>우리 섬 상점이 <b>Lv.${inf.to}</b>로 커졌어요!<br>${esc(names.join('·'))}${josa(names[names.length-1],'이','가')} 멋지게 고쳐 줬어요.</p>${inf.to===2?'<div class="unlockhint">💡 이제 슈퍼볼·특별 친구·중급 물건을 살 수 있어요!</div>':'<div class="unlockhint">💡 이제 하이퍼·마스터볼, 희귀·전설 친구, 랜덤 뽑기까지 팔아요!</div>'}<div class="btns"><button class="btn pri" data-m="x">좋아요!</button></div>`,m=>{if(m==='x')closeModal();});
+  modal(`<div class="bigart" style="font-size:56px">🏪✨</div><h2>🎉 수리 완료!</h2><p>우리 섬 상점이 <b>Lv.${inf.to}</b>로 커졌어요!<br>${esc(names.join('·'))}${josa(names[names.length-1],'이','가')} 멋지게 고쳐 줬어요.</p>${inf.to===2?'<div class="unlockhint">💡 이제 슈퍼볼·중급 아이템·건물을 살 수 있어요!</div>':'<div class="unlockhint">💡 이제 하이퍼·마스터볼과 희귀 아이템, 멋진 건물까지 다 있어요!</div>'}<div class="btns"><button class="btn pri" data-m="x">좋아요!</button></div>`,m=>{if(m==='x')closeModal();});
  },1900);
+}
+/* ---------- 🤖 또봇센터 (정비 · 영입 · 합체) ---------- */
+function tobotCenterView(k){
+ const isGoal=(kind,id)=>k.goal&&k.goal.kind===kind&&k.goal.id===id;
+ const hurt=Object.keys(k.hpMap||{}).length;
+ const myTobots=k.chars.map(id=>charById(id)).filter(c=>c&&(c.type==='tobot'||c.type==='robot'));
+ const single=TOBOTS.filter(ch=>!ch.need&&(!ch.regionOnly||k.chars.includes(ch.id)));
+ const fusion=TOBOTS.filter(ch=>ch.need);
+ const hpPill=c=>{const h=hpOf(k,c.id);const p=h===null?1:Math.max(0,Math.min(1,h/maxHpOf(k,c.id)));return `<span class="hpmini"><i style="width:${Math.round(p*100)}%"></i></span>`;};
+ return `<div class="tbc">
+  <div class="tbchead"><span class="tbh-em">🤖</span><div class="tbh-tx"><b>🔧 또봇센터</b><small>또봇은 여기서! 정비 · 영입 · 합체</small></div></div>
+  <div class="tbcbox ${hurt?'hurt':'ok'}">
+   <div class="tbclab">${hurt?`🔧 지친 또봇 ${hurt}마리를 고쳐요`:'💛 지금은 모두 건강해요!'}</div>
+   ${myTobots.length?`<div class="tbcparty">${myTobots.slice(0,8).map(c=>`<span class="tbcchip">${img(charURL(c))}<b>${esc(cname(k,c))}</b>${hpPill(c)}</span>`).join('')}</div>`:''}
+   <button class="btn pri" data-act="tbcHeal" style="width:100%" ${k.coins>=1?'':'disabled'}>🪙 1코인으로 전원 100% 정비!</button>
+   ${k.coins<1?'<div class="qneed">할일이나 공부 퀴즈로 1코인을 벌어 오세요!</div>':''}
+  </div>
+  <div class="sectitle">🤖 또봇 영입 · 큐브로 만나기</div>
+  <div class="grid">${single.map(ch=>charCard(k,ch,isGoal)).join('')}</div>
+  <div class="jobhint" style="margin:0 0 12px">📍 지방 한정 또봇(해양로봇·우주셔틀·황금대장 등)은 그 지방 섬에서만 만날 수 있어요!</div>
+  <div class="sectitle">⚡ 인티그레이션 (합체)</div>
+  <div class="grid">${fusion.map(ch=>charCard(k,ch,isGoal)).join('')}</div>
+  <div class="jobhint" style="margin:0 0 12px">합체는 <b>가족 미션</b>을 완료하면 돼요. X·Y·Z를 모아 타이탄·트라이탄·기가세븐까지!</div>
+  ${isRobotKid(k)?`<div class="sectitle">🚗 변신로봇 영입</div><div class="grid">${ROBOTS.map(ch=>charCard(k,ch,isGoal)).join('')}</div>`:''}
+  <div class="tbcnote">💡 배틀에서 또봇을 톡 누르면 ⚡트랜스포메이션 / 🤖로봇 모드로 바뀌어요.</div>
+ </div>`;
 }
 /* ---------- pokemon / tobot center ---------- */
 function centerName(k){return isRobotKid(k)?'또봇 센터':'포켓몬 센터';}
@@ -1786,12 +1849,12 @@ function regionLockModal(k,id){
  const needLic=(id==='cherry'||id==='autumn'||id==='night')&&!((k.licenses||{})[licId]);
  modal(`<div class="bigart" style="font-size:52px">${th.rem||'🏝️'}</div><h2>${esc(th.region)} · ${esc(th.name)}</h2>
   <p>${reqs.map(r=>`${r.ok?'✅':'⬜'} ${esc(r.txt)}`).join('<br>')}</p>
-  ${ride?'':'<div class="qneed">🚗 다른 지방으로 멀리 가려면 타고 갈 또봇이 필요해요! 상점(🤖 또봇)에서 또봇을 데려오세요!</div>'}
+  ${ride?'':'<div class="qneed">🚗 다른 지방으로 멀리 가려면 타고 갈 또봇이 필요해요! 🤖 또봇센터에서 또봇을 영입하세요!</div>'}
   ${needLic?`<button class="btn pri" data-m="lic" style="width:100%">🎓 ${LICENSE_BY_ID[licId].cost}코인으로 면허 시험 보기!</button>`:''}
-  <div class="btns">${ride?'':'<button class="btn" data-m="tobot">🤖 또봇 보러가기</button>'}<button class="btn" data-m="x">닫기</button></div>`,
+  <div class="btns">${ride?'':'<button class="btn" data-m="tobot">🤖 또봇센터 가기</button>'}<button class="btn" data-m="x">닫기</button></div>`,
   m=>{if(m==='x'){closeModal();return;}
    if(m==='lic'){closeModal();licenseModal(k,licId);return;}
-   if(m==='tobot'){closeModal();V.st='tobot';render();return;}});
+   if(m==='tobot'){closeModal();go({s:'kid',k:k.id,t:'tobotcenter'});return;}});
 }
 function travelTo(k,id){
  const th=themeById(id);if(!th)return;
@@ -1819,7 +1882,7 @@ function dexModal(k){
  modal(`<h2>📖 ${robot?'또봇':'포켓몬'} 도감</h2>
   <div class="dexbar"><div class="bar"><i style="width:${pct}%"></i></div><div class="dexnum">도감 완성도: ${got} / ${all.length} (${pct}%)</div></div>
   <div class="dexgrid">${all.map(c=>{const o=k.chars.includes(c.id),tb=tierBadge(c),reg=rm[c.id];
-   return `<div class="dexitem ${o?'':'sil'}"><div class="dexart ${o?'':'silart'}">${img(charURL(c),'','')}</div><b>${o?esc(c.name):'???'}</b>${o&&k.caughtBall[c.id]?`<span class="dexball">${ballEmoji(k,k.caughtBall[c.id])}</span>`:''}<span class="dt ${tb[0]}">${tb[1]}</span><small>${reg?'📍 '+REGION_NAME[reg]+'에서만':(robot?'상점·합체':'상점')}</small>${typeBadgeHTML(typeOf(c))}</div>`;}).join('')}</div>
+   return `<div class="dexitem ${o?'':'sil'}"><div class="dexart ${o?'':'silart'}">${img(charURL(c),'','')}</div><b>${o?esc(c.name):'???'}</b>${o&&k.caughtBall[c.id]?`<span class="dexball">${ballEmoji(k,k.caughtBall[c.id])}</span>`:''}<span class="dt ${tb[0]}">${tb[1]}</span><small>${reg?'📍 '+REGION_NAME[reg]+'에서만':(robot?'또봇센터·합체':'야생·센터')}</small>${typeBadgeHTML(typeOf(c))}</div>`;}).join('')}</div>
   <div class="btns"><button class="btn" data-m="x">닫기</button></div>`,
   m=>{if(m==='x')closeModal();});
 }
@@ -1942,7 +2005,7 @@ function wildEncounterModal(k){
  const robot=isRobotKid(k),nm=ch.name,balls=ballTotal(k),opened=unlockDef(k,'ball');
  if(balls<=0){
   modal(`<div class="bigart" style="font-size:52px">${robot?'🧊':'🔴'}</div><h2>${robot?'큐브':'몬스터볼'}이 하나도 없어요!</h2>
-   <p>⚡ 앗! 야생의 <b>${esc(nm)}</b>${josa(nm,'이','가')} 나타났지만, ${robot?'큐브':'몬스터볼'}이 없어서 잡을 수 없어요.<br>${opened?`잡으려면 먼저 ${robot?'큐브':'몬스터볼'} 상점에서 볼을 사 와야 해요!`:'잡으려면 먼저 몬스터볼 상점을 열어야 해요!'}</p>
+   <p>⚡ 앗! 야생의 <b>${esc(nm)}</b>${josa(nm,'이','가')} 나타났지만, ${robot?'큐브':'몬스터볼'}이 없어서 잡을 수 없어요.<br>${opened?`잡으려면 먼저 🛍️ 우리 섬 상점에서 ${robot?'큐브':'볼'}을 사 와야 해요!`:'잡으려면 먼저 🛍️ 우리 섬 상점(볼·도구)에서 볼을 사 와요!'}</p>
    <button class="btn pri" data-m="shop" style="width:100%">🛍️ ${robot?'큐브':'몬스터볼'} 사러 가기</button>
    <div class="btns"><button class="btn" data-m="x">그냥 두기</button></div>`,
    m=>{if(m==='x'){closeModal();return;}
@@ -1959,7 +2022,7 @@ function startWildBattle(k){
  if(!WILD||WILD.k!==k.id)return;
  const ch=charById(WILD.id);if(!ch)return;
  if(ballTotal(k)<=0){wildEncounterModal(k);return;}
- if(!partyOf(k).length){toast('배틀할 친구가 없어요. 상점에서 친구를 먼저 데려와요!');return;}
+ if(!partyOf(k).length){toast('배틀할 친구가 없어요. 포켓몬은 야생에서 볼로 잡아요!');return;}
  if(partyFainted(k)){tiredModal(k);return;}
  const ok=startBattle(k,'wild',null,ch.id,true);
  if(ok==='tired'){tiredModal(k);return;}
@@ -1970,14 +2033,17 @@ function startWildBattle(k){
 function islandWild(k){wildEncounterModal(k);}
 function villageHTML(k){
  const robot=isRobotKid(k),dc=dexCount(k);
+ const facil=[
+  {f:'shop',em:'🛍️',nm:'우리 섬 상점',sub:'볼·아이템·꾸미기',cls:'f-shop'},
+  {f:'center',em:'🏥',nm:'포켓몬 센터',sub:'1코인 전원 치료',cls:'f-center'},
+  {f:'tobot',em:'🤖',nm:'또봇센터',sub:'정비·영입·합체',cls:'f-tobot'}
+ ];
  const shops=[
-  {f:'ball',em:'🔴',nm:'몬스터볼 상점',sub:robot?'큐브 사기':'볼 사기',un:'ball'},
-  {f:'center',em:robot?'🔧':'🏥',nm:robot?'또봇 센터':'포켓몬 센터',sub:'1코인 전원 치료'},
-  {f:'shop',em:'🛍️',nm:'친구 상점',sub:'포켓몬·또봇 사기'},
   {f:'theme',em:'🏝️',nm:'지방 여행',sub:'새 섬으로',un:'theme'},
   {f:'dad',em:'👨',nm:'아빠 상점',sub:'친구 소환',un:'dad'},
   {f:'mom',em:'🎁',nm:'엄마상점',sub:'진짜 보상',un:'mom'},
-  {f:'dex',em:'📖',nm:'도감',sub:`${dc.got}/${dc.total} 모음`}
+  {f:'dex',em:'📖',nm:'도감',sub:`${dc.got}/${dc.total} 모음`},
+  {f:'custom',em:'🎨',nm:'그림 친구',sub:'사진으로 만들기'}
  ];
  const plays=[
   {f:'battle',em:'⚔️',nm:'체육관·배틀',sub:'관장·로켓단·형제',un:'battle'},
@@ -1987,8 +2053,11 @@ function villageHTML(k){
   return `<button class="vill ${on?'on':'lock'}" data-act="village" data-f="${a.f}" aria-label="${esc(a.nm)}">
    <span class="vem">${a.em}</span><span class="vnm">${esc(a.nm)}</span>
    <span class="vsub">${on?esc(a.sub):`🔒 ${u.need}코인`}</span>${on?'<span class="vspark">✨</span>':'<span class="vlock">🔒</span>'}</button>`;};
+ const fcard=a=>`<button class="facil ${a.cls}" data-act="village" data-f="${a.f}" aria-label="${esc(a.nm)}">
+   <span class="fem">${a.em}</span><span class="fnm">${esc(a.nm)}</span><span class="fsub">${esc(a.sub)}</span></button>`;
  return `<div class="village">
   <div class="villhead">🏘️ 우리 섬 마을 거리 <span>${unlockedCount(k)}/${UNLOCKS.length} 열림</span></div>
+  <div class="facilgrid">${facil.map(fcard).join('')}</div>
   <div class="villgrid">${shops.map(card).join('')}</div>
   <div class="villhead">🎮 놀이·공부 거리 <span>게임권은 할일로!</span></div>
   <div class="villgrid">${plays.map(card).join('')}</div>
@@ -2018,7 +2087,7 @@ function roomView(k){
  const banner=ro?`<div class="visitbar"><span>⛵ <b>${esc(host.name)}의 섬</b>에 놀러 왔어요!</span><button class="btn mini" data-act="visit" data-id="">내 섬으로 🏝️</button></div>`:`<div class="regionbar">${th.rem||''} ${esc(th.region||'')} · ${esc(th.name)}</div>`;
  const gift=ro?`<div class="giftbox">${giftDone(k,host)?'<span class="giftdone">✅ 오늘은 인사 선물을 줬어요</span>':'<button class="btn gift" data-act="visitGift">🎁 인사 선물 주기 <small>둘 다 🪙 +1</small></button>'}</div>`:'';
  const hint=ro?('놀러 온 섬에서는 물건을 옮길 수 없어요. 친구를 톡 누르면 인사해요!'+(hasRobot?'<br>로봇을 톡 누르면 변신하는 걸 구경할 수 있어요!':''))
-   :(empty?'상점에서 친구와 물건을 사면 내 섬에 생겨요!':'끌어서 옮겨 보세요. 아래 가방 칸으로 끌어 놓으면 가방에 넣어요.'+(hasPoke?'<br>포켓몬을 톡 누르면 섬일을 마치고 코인을 가져와요! (1분마다, 하루 15번)':'')+(hasRobot?'<br>로봇을 톡 누르면 탈것으로 변신해요!':''));
+   :(empty?'상점에서 물건을 사면 내 섬에 생겨요! (친구는 야생·또봇센터에서)':'끌어서 옮겨 보세요. 아래 가방 칸으로 끌어 놓으면 가방에 넣어요.'+(hasPoke?'<br>포켓몬을 톡 누르면 섬일을 마치고 코인을 가져와요! (1분마다, 하루 15번)':'')+(hasRobot?'<br>로봇을 톡 누르면 탈것으로 변신해요!':''));
  ROOMSIG=(V.visit||'')+'|'+rk.room.placed.filter(p=>p.t==='char').map(p=>p.u+(canWork(rk,p)?'1':'0')).join(',');
  const wildHTML=(!host&&WILD&&WILD.k===k.id&&charById(WILD.id))?`<div class="placed wild ${WILD.legend?'legend':''}" data-wild="1" style="left:${WILD.x}%;top:${WILD.y}%;z-index:900"><span class="cw">${img(charURL(charById(WILD.id)))}</span><span class="wildbadge">${WILD.legend?'🌟 전설 출현!':'❗ 야생!'}</span></div>`:'';
  return `${banner}<div class="scene" id="scene" style="${bg?`background-image:url(${bg})`:''}">${placed}${wildHTML}${ro?'':'<div class="bin" id="bin">🎒 여기에 놓으면 가방에 넣어요</div>'}</div>
@@ -2228,15 +2297,15 @@ function gameMenu(k){
  roll(k);
  const locked=battleLeft(k)<=0,noChar=!k.chars.length,gm=V.gm||'battle';
  return `<div class="gmenu">
-  <button class="gtile ${gm==='battle'?'on':''}" data-act="gmode" data-g="battle" ${noChar?'disabled':''}><span class="e">⚔️</span><b>포켓몬 배틀</b><small>${noChar?'친구를 먼저 데려와요':'야생·악당과 대결'}</small></button>
-  <button class="gtile ${gm==='pvp'?'on':''}" data-act="gmode" data-g="pvp" ${noChar?'disabled':''}><span class="e">👥</span><b>형제 대결</b><small>${noChar?'친구를 먼저 데려와요':'한 기기에서 둘이'}</small></button>
+  <button class="gtile ${gm==='battle'?'on':''}" data-act="gmode" data-g="battle" ${noChar?'disabled':''}><span class="e">⚔️</span><b>포켓몬 배틀</b><small>${noChar?'친구를 먼저 잡아요':'야생·악당과 대결'}</small></button>
+  <button class="gtile ${gm==='pvp'?'on':''}" data-act="gmode" data-g="pvp" ${noChar?'disabled':''}><span class="e">👥</span><b>형제 대결</b><small>${noChar?'친구를 먼저 잡아요':'한 기기에서 둘이'}</small></button>
  </div>`;
 }
 function battleView(k){
  if(V.study)return studyView(k);
  if(V.studyMenu)return studySection(k)+'<p class="roomhint">공부 퀴즈를 골라 보세요! 3문제 이상 맞히면 코인을 벌어요.</p>';
  if(V.pk)return pkView(k);
- if(!k.chars.length){B=newB(k.id);return badgeBarHTML(k)+centerBarHTML(k)+`<div class="empty"><div class="e">⚔️</div>아직 배틀할 친구가 없어요<div class="s">상점에서 포켓몬이나 또봇을 먼저 데려오면 배틀할 수 있어요!</div><div class="btns"><button class="btn pri" data-act="tab" data-t="shop">🛍️ 상점 가기</button></div></div>`+gameMenu(k)+studySection(k);}
+ if(!k.chars.length){B=newB(k.id);return badgeBarHTML(k)+centerBarHTML(k)+`<div class="empty"><div class="e">⚔️</div>아직 배틀할 친구가 없어요<div class="s">포켓몬은 야생에서 볼로 잡고, 또봇은 🤖 또봇센터에서 영입하면 배틀할 수 있어요!</div><div class="btns"><button class="btn pri" data-act="tab" data-t="room">🏝️ 내 섬에서 잡기·영입하기</button></div></div>`+gameMenu(k)+studySection(k);}
  if(B.k!==k.id){bClear();B=newB(k.id);}
  if(B.stage==='fight'&&B.me&&B.foe)return battleArena(k);
  return battleSetup(k);
@@ -2277,7 +2346,7 @@ function battleSetup(k){
  const limit=`<div class="battlelimit ${locked?'off':''}">🎟️ 오늘 남은 게임권: <b>${left}장</b> <small>할일 1개 끝낼 때마다 +1장! (배틀·승부차기)</small></div>`;
  const lock=`<div class="battlelock"><div class="e">🌙</div>할일을 1개 끝낼 때마다 게임권 1장이 생겨요!<br><small>할일 1개 = 게임권 1장 · 승부차기도 같아요</small><button class="btn pri" data-act="tab" data-t="todo">📋 할일 하러 가기</button></div>`;
  let body;
- if(gm==='pvp'){body=partyPicker(k)+(others?`<div class="sectitle">👥 형제·친구와 대결</div>${others}`:`<div class="empty" style="padding:18px 14px"><div class="e">👥</div>아직 함께 싸울 형제가 없어요<div class="s">형제가 상점에서 친구를 데려오면 여기에 나와요.</div></div>`);}
+ if(gm==='pvp'){body=partyPicker(k)+(others?`<div class="sectitle">👥 형제·친구와 대결</div>${others}`:`<div class="empty" style="padding:18px 14px"><div class="e">👥</div>아직 함께 싸울 형제가 없어요<div class="s">형제가 친구를 잡거나 영입하면 여기에 나와요.</div></div>`);}
  else{body=partyPicker(k)+centerBarHTML(k)+(locked?lock:`<div class="sectitle">⚔️ 상대 고르기</div>${foes}<div class="sectitle">🏅 체육관 도전 · 배지 ${badgeN}/${BADGES.length}</div>${gymRows}<p class="roomhint">이기면 코인! 오늘 배틀 코인 ${wins}/3번 받았어요 · 체육관을 이기면 배지를 받아요!</p>`);}
  return badgeBarHTML(k)+gameMenu(k)+limit+body+studySection(k);
 }
@@ -2363,7 +2432,7 @@ function throwBall(itemId){
  if(!B||B.stage!=='fight'||B.end||B.busy)return;
  if(B.mode!=='wild'){closeModal();toast('트레이너의 포켓몬은 잡을 수 없어요!');return;}
  const k=kid(V.k);
- if(ballCount(k,itemId)<=0){toast('그 볼이 없어요. 상점에서 사 와요!');return;}
+ if(ballCount(k,itemId)<=0){toast('그 볼이 없어요. 🛍️ 우리 섬 상점에서 사 와요!');return;}
  k.items[itemId]=ballCount(k,itemId)-1;if(k.items[itemId]<=0)delete k.items[itemId];
  closeModal();
  B.busy=true;
@@ -3114,7 +3183,7 @@ const ACT={
   travelTo(k,id);},
  place:el=>{const k=kid(V.k),t=el.dataset.t,id=el.dataset.id;const pp={u:uid(),t,id,x:50,y:70};k.room.placed.push(pp);if(t==='char'){const ch=charById(id);if(ch)startJob(k,pp,ch,true);}save();render();},
  partyPick:el=>{const k=kid(V.k),id=el.dataset.id;let p=partyOf(k);if(!p.includes(id)){if(p.length>=6){toast('파티는 6마리까지예요');return;}k.party=p.concat(id);}else{if(p.length<=1){toast('한 마리는 꼭 있어야 해요');return;}k.party=p.filter(x=>x!==id);}save();render();},
- battleStart:el=>{const k=kid(V.k);if(!k.chars.length){toast('상점에서 친구를 먼저 데려와요!');return;}
+ battleStart:el=>{const k=kid(V.k);if(!k.chars.length){toast('포켓몬은 야생에서 볼로 잡고, 또봇은 🤖 또봇센터에서 영입해요!');return;}
   if(battleLeft(k)<=0){toast('할일을 1개 끝낼 때마다 게임권 1장이 생겨요!');return;}
   const mode=el.dataset.mode||'wild';
   if(mode==='pvp'){const fk=kid(el.dataset.k);if(!fk||!partyOf(fk).length){toast('그 형제는 아직 친구가 없어요');return;}}
@@ -3162,7 +3231,9 @@ const ACT={
   const gate={ball:'ball',theme:'theme',dad:'dad',mom:'mom',battle:'battle'}[f];
   if(gate&&!unlockDef(k,gate)){lockModal(k,UNLOCK_BY_ID[gate]);return;}
   if(f==='ball')go({s:'kid',k:k.id,t:'shop',st:'toy'});
-  else if(f==='shop')go({s:'kid',k:k.id,t:'shop',st:k.col==='robot'?'char':'poke'});
+  else if(f==='shop')go({s:'kid',k:k.id,t:'shop',st:'toy'});
+  else if(f==='tobot')go({s:'kid',k:k.id,t:'tobotcenter'});
+  else if(f==='custom')ACT.addCustom();
   else if(f==='theme')go({s:'kid',k:k.id,t:'shop',st:'theme'});
   else if(f==='dad')go({s:'kid',k:k.id,t:'shop',st:'dad'});
   else if(f==='mom')go({s:'kid',k:k.id,t:'shop',st:'mom'});
@@ -3176,6 +3247,10 @@ const ACT={
  unlock:el=>{const k=kid(V.k);doUnlock(k,el.dataset.id);},
  unlockAll:el=>{const k=kid(el.dataset.k);unlockAllFor(k);render();toast('🔓 '+k.name+'의 컨텐츠를 모두 열어 줬어요');},
  center:()=>{const k=kid(V.k);roll(k);centerModal(k);},
+ tbcHeal:()=>{const k=kid(V.k);if(!k)return;
+  if(k.coins<1){toast('코인이 1개 필요해요. 할일이나 공부 퀴즈로 벌어 와요!');return;}
+  addCoins(k,-1,'또봇센터 정비');k.hpMap={};save();ding('heal');confetti(['✨','🔧','💛','⭐']);render();
+  toast('🔧 또봇센터 정비 완료! 모든 또봇이 100% 풀파워가 됐어요!');},
  sgOpen:el=>{const k=kid(V.k);V.t='battle';V.pk=false;V.study=true;V.studyMenu=false;sgStart(k,el.dataset.k2||'hanja');render();},
  sgAns:el=>sgAns(+el.dataset.i),
  sgAgain:el=>{const k=kid(V.k);sgStart(k,el.dataset.k2||(SG&&SG.kind)||'hanja');V.study=true;render();},
@@ -3255,7 +3330,7 @@ setInterval(()=>{if(!$('#scene')||document.querySelector('.ov')||document.queryS
 setInterval(()=>{const before=S.kids.map(k=>k.day.date).join();S.kids.forEach(roll);if(S.kids.map(k=>k.day.date).join()!==before){save();if(!document.querySelector('.ov')&&V.s!=='parent')render();}},60000);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
-window.__kc={pixelize,rebuildCust,parseTasks,get S(){return S;},SG_KINDS,shopLvNow,shopLvOfItem,shopLvOfChar,shopUpInfo,shopBanner,shopViewBody,villageHTML,SHOP_LV_COST,clockQ,clockSVG,mathQ,TYPES,typeOf,typeMult,TYPE_BY_ID,UNLOCKS,GYMS,BADGES,LICENSES,UNLOCK_BY_ID,unlockDef,regionReqs,regionOpen,travelTo,startWildBattle,setWild:(k,id)=>{WILD={k:k.id,id,fails:0,x:50,y:64};},getWild:()=>WILD,doHeal,hpOf,saveBattleHp,maybeWild,TRAINER_REF:GYMS,MONS,ROBOTS,POKES,TOBOTS,CHARS,ITEMS,THEMES,ACT,charById,charURL,avatarURL,charCard,lvOf,upCost,statsFor,get B(){return B;},get V(){return V;},go,render,save,kid,shopView,battleView,startBattle,battleCmd,partyOf,openSwitch,TRAINERS,evoQuestState,combineQuestState,EVO_QUESTS,COMBINE_QUESTS,doEvolve,FORMS,formOf,formDef,statsFor,battleFormSet,bankOf,shopState,shopRevenue,shopModal,tapPlaced,battleBag,throwBall,catchChance,catchInto,islandWild,maybeWild,welcomeQuiz,dittoCheck,THEME_SPAWNS,dexModal,dexCount,ballEmoji,dadQuiz,dadView,get WILD(){return WILD;},get SG(){return SG;},get SGT(){return SGT;},sgStart,sgAns,sgFinish,sgMake,HANJA,ENG,studyLeft,studySection};
+window.__kc={pixelize,rebuildCust,parseTasks,get S(){return S;},SG_KINDS,shopLvNow,shopLvOfItem,shopLvOfChar,shopUpInfo,shopBanner,shopViewBody,tobotCenterView,villageHTML,SHOP_LV_COST,clockQ,clockSVG,mathQ,TYPES,typeOf,typeMult,TYPE_BY_ID,UNLOCKS,GYMS,BADGES,LICENSES,UNLOCK_BY_ID,unlockDef,regionReqs,regionOpen,travelTo,startWildBattle,setWild:(k,id)=>{WILD={k:k.id,id,fails:0,x:50,y:64};},getWild:()=>WILD,doHeal,hpOf,saveBattleHp,maybeWild,TRAINER_REF:GYMS,MONS,ROBOTS,POKES,TOBOTS,CHARS,ITEMS,THEMES,ACT,charById,charURL,avatarURL,charCard,lvOf,upCost,statsFor,get B(){return B;},get V(){return V;},go,render,save,kid,shopView,battleView,startBattle,battleCmd,partyOf,openSwitch,TRAINERS,evoQuestState,combineQuestState,EVO_QUESTS,COMBINE_QUESTS,doEvolve,FORMS,formOf,formDef,statsFor,battleFormSet,bankOf,shopState,shopRevenue,shopModal,tapPlaced,battleBag,throwBall,catchChance,catchInto,islandWild,maybeWild,welcomeQuiz,dittoCheck,THEME_SPAWNS,dexModal,dexCount,ballEmoji,dadQuiz,dadView,get WILD(){return WILD;},get SG(){return SG;},get SGT(){return SGT;},sgStart,sgAns,sgFinish,sgMake,HANJA,ENG,studyLeft,studySection};
 })();
 </script>
 </body>
