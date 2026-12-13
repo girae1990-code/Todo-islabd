@@ -200,6 +200,20 @@ img.pix{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .btn.gift{background:#ffe9f2;border-color:#ff9fc6;color:#a8467a;font-size:14px}
 .btn.gift small{display:block;font-size:11px;font-weight:700;opacity:.75}
 .giftdone{font-size:13px;color:#2f9e5d;font-weight:700}
+.item.gacha{background:linear-gradient(180deg,#fff3c4,#ffe3ee);border-color:#f0a92c}
+.item.gacha .art{background:#fff8e1}
+.item.gacha .art img{animation:ballwiggle 2.6s ease-in-out infinite}
+@keyframes ballwiggle{0%,58%,100%{transform:rotate(0)}66%{transform:rotate(-11deg)}74%{transform:rotate(10deg)}82%{transform:rotate(-6deg)}90%{transform:rotate(4deg)}}
+.gacharate{font-size:12px;color:var(--soft);background:#fff8e6;border-radius:10px;padding:6px 8px;margin:2px 0 10px}
+.battlelimit{background:#eef4ff;border:3px solid #b9cdf5;color:#2b4c8c;border-radius:16px;padding:10px 14px;font-size:15px;font-weight:800;text-align:center;margin-bottom:10px;line-height:1.5}
+.battlelimit small{font-size:11.5px;font-weight:700;opacity:.8}
+.battlelimit b{font-size:19px}
+.battlelimit.off{background:#fff1f1;border-color:#f3b9b9;color:#a63d3d}
+.battlelock{background:#fff;border:3px dashed #c9d6f0;border-radius:18px;padding:16px 14px;text-align:center;font-size:14.5px;font-weight:700;color:#41597f;line-height:1.6;margin-bottom:12px}
+.battlelock .e{font-size:34px;margin-bottom:4px}
+.battlelock small{font-size:12px;font-weight:600;color:var(--soft)}
+.battlelock .btn{margin-top:10px;width:100%;max-width:240px}
+.bsel[disabled]{opacity:.5;filter:grayscale(.5)}
 .ov{position:fixed;inset:0;background:rgba(70,55,40,.45);z-index:2000;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
 @media (min-width:640px){.ov{align-items:center}}
 @keyframes fade{from{opacity:0}}
@@ -595,6 +609,11 @@ function assignJob(k,p,ch){
 function startJob(k,p,ch,first){const j=assignJob(k,p,ch);p.jobAt=Date.now()-(first?(JOB_COOL-JOB_FIRST):0);return j;}
 function jobReady(p){return !!p.jobAt&&Date.now()-(p.jobAt||0)>=JOB_COOL;}
 function canWork(k,p){return p.t==='char'&&jobReady(p)&&(k.day.islandJobs||0)<JOB_MAXDAY;}
+const GACHA_COST=5;
+function battleLeft(k){return Math.max(0,doneCount(k)-(k.day.battles||0));}
+function gachaCard(k){
+ return `<button class="item gacha" data-act="gacha"><span class="tier t2">뽑기</span><div class="art">${img(ballURL('normal'),'','랜덤 포켓몬')}</div><div class="nm">랜덤 포켓몬 뽑기</div><div class="ds">보통 60% · 특별 25% · 희귀 10% · 전설 5%</div>${priceTag(k,GACHA_COST)}</button>`;
+}
 function jobReward(job,lv){let a=1;if(Math.random()<0.55)a++;if(job&&job.shop)a+=1+(Math.random()<0.4?1:0);if(lv>=6&&Math.random()<0.35)a++;return Math.max(1,a);}
 function collectJob(k,p,ch,el){
  const job=jobByKey(p.job),a=jobReward(job,lvOf(k,ch.id));
@@ -610,7 +629,7 @@ function giftDone(me,host){return ((me.day.visitGifts||{})[host.id])===today();}
 function guestHTML(me,host){
  if(!host)return '';
  const pch=me.partner&&charById(me.partner);if(!pch)return '';
- return `<div class="placed char guest" data-u="guest_${me.id}" style="left:78%;top:91%;z-index:980">${img(charURL(pch))}<span class="lvmini">방문 중 ⛵</span><span class="job hello">안녕! 💛</span></div>`;
+ return `<div class="placed char guest" data-u="guest_${me.id}" style="left:72%;top:86%;z-index:980">${img(charURL(pch))}<span class="lvmini">방문 중 ⛵</span><span class="job hello">안녕! 💛</span></div>`;
 }
 function visitChips(k){
  const others=S.kids.filter(o=>o.id!==k.id);if(!others.length)return '';
@@ -692,7 +711,7 @@ function taskEmoji(t){for(const [re,e] of EMOJI) if(re.test(t)) return e; return
 function taskImg(t){return img(emojiURL(t.em||taskEmoji(t.text),22),'',t.text);}
 
 /* ---------- state ---------- */
-function freshKid(name,color,col){return {id:uid(),name,color,col:col||'mon',coins:10,total:10,tasks:[],day:{date:today(),done:[],bonus:false,battleWins:0},chars:[],partner:null,items:{},themes:['spring'],room:{theme:'spring',placed:[]},streak:0,lastAll:null,goal:null,nick:{},custom:[],lv:{}};}
+function freshKid(name,color,col){return {id:uid(),name,color,col:col||'mon',coins:10,total:10,tasks:[],day:{date:today(),done:[],bonus:false,battleWins:0,battles:0,islandJobs:0},chars:[],partner:null,items:{},themes:['spring'],room:{theme:'spring',placed:[]},streak:0,lastAll:null,goal:null,nick:{},custom:[],lv:{}};}
 function fresh(){return {v:2,kids:DEFAULT_KIDS.map(a=>freshKid(a[0],a[1],a[2])),set:{pin:null,def:10,bonus:20,sound:true},log:[]};}
 function migrateV1(o){
  const s=fresh();s.set=Object.assign(s.set,o.set||{});s.log=o.log||[];
@@ -711,7 +730,7 @@ function fix(s){s.set=Object.assign({pin:null,def:10,bonus:20,sound:true},s.set|
   k.room.placed.forEach(pp=>{if(pp.t==='char'&&!pp.job){const cc=charById(pp.id);if(cc)startJob(k,pp,cc,true);}});});return s;}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('저장 공간이 부족해요');}}
-function roll(k){if(k.day.date!==today()) k.day={date:today(),done:[],bonus:false};}
+function roll(k){if(k.day.date!==today()) k.day={date:today(),done:[],bonus:false,battles:0};}
 function kid(id){return S.kids.find(k=>k.id===id);}
 function streakOf(k){return (k.lastAll===today()||k.lastAll===yesterday())?k.streak:0;}
 function addLog(k,a,m){S.log.unshift({t:Date.now(),k:k.id,a,m});if(S.log.length>300)S.log.length=300;}
@@ -813,7 +832,7 @@ function shopView(k){
  const withCustom=(k.col==='robot')?st==='char':st==='poke';
  let html='';
  if(st==='char') html=(withCustom?customCards(k,isGoal):'')+ROBOTS.map(ch=>charCard(k,ch,isGoal)).join('');
- else if(st==='poke') html=(withCustom?customCards(k,isGoal):'')+POKES.filter(ch=>!ch.evoOnly||k.chars.includes(ch.id)).map(ch=>charCard(k,ch,isGoal)).join('');
+ else if(st==='poke') html=(withCustom?customCards(k,isGoal):'')+gachaCard(k)+POKES.filter(ch=>!ch.evoOnly||k.chars.includes(ch.id)).map(ch=>charCard(k,ch,isGoal)).join('');
  else if(st==='tobot') html=TOBOTS.map(ch=>charCard(k,ch,isGoal)).join('');
  else if(st==='theme') html=THEMES.map(th=>{const own=k.themes.includes(th.id),on=k.room.theme===th.id;
   return `<button class="item" data-act="${own?'useTheme':'buy'}" data-kind="theme" data-id="${th.id}">${isGoal('theme',th.id)?'<span class="goalmark">🎯</span>':''}<div class="themeprev">${img(islandURL(th,40,30),'',th.name)}</div><div class="nm">${th.name}</div>${own?`<span class="owned">${on?'지금 여기 살아요':'이 섬으로 가기'}</span>`:priceTag(k,th.price)}</button>`;}).join('');
@@ -843,7 +862,7 @@ function roomView(k){
  const bg=land?islandURL(th,112,70):islandURL(th,64,80);
  const hasRobot=rk.chars.some(id=>{const c=charById(id)||{};return c.type==='robot'||c.type==='tobot';});
  const hasPoke=rk.chars.some(id=>(charById(id)||{}).type==='poke');
- const banner=ro?`<div class="visitbar">⛵ <b>${esc(host.name)}의 섬</b>에 놀러 왔어요!<button class="btn mini" data-act="visit" data-id="">내 섬으로 🏝️</button></div>`:'';
+ const banner=ro?`<div class="visitbar"><span>⛵ <b>${esc(host.name)}의 섬</b>에 놀러 왔어요!</span><button class="btn mini" data-act="visit" data-id="">내 섬으로 🏝️</button></div>`:'';
  const gift=ro?`<div class="giftbox">${giftDone(k,host)?'<span class="giftdone">✅ 오늘은 인사 선물을 줬어요</span>':'<button class="btn gift" data-act="visitGift">🎁 인사 선물 주기 <small>둘 다 🪙 +1</small></button>'}</div>`:'';
  const hint=ro?('놀러 온 섬에서는 물건을 옮길 수 없어요. 친구를 톡 누르면 인사해요!'+(hasRobot?'<br>로봇을 톡 누르면 변신하는 걸 구경할 수 있어요!':''))
    :(empty?'상점에서 친구와 물건을 사면 내 섬에 생겨요!':'끌어서 옮겨 보세요. 아래 가방 칸으로 끌어 놓으면 가방에 넣어요.'+(hasPoke?'<br>포켓몬을 톡 누르면 섬일을 마치고 코인을 가져와요! (1분마다, 하루 15번)':'')+(hasRobot?'<br>로봇을 톡 누르면 탈것으로 변신해요!':''));
@@ -905,14 +924,15 @@ function battleView(k){
 }
 function battleSetup(k){
  const wins=k.day.battleWins||0;
+ const left=battleLeft(k),locked=left<=0;
  const mine=k.chars.map(id=>{const ch=charById(id);if(!ch)return '';return `<button class="chip ${B.pick===id?'on':''}" data-act="battlePick" data-id="${id}">${esc(cname(k,ch))} Lv.${lvOf(k,id)}</button>`;}).join('');
  const pch=charById(B.pick),ps=pch?statsFor(pch,lvOf(k,B.pick)):null;
  const others=S.kids.filter(o=>o.id!==k.id&&o.chars.length>0).map(o=>{const fid=(o.partner&&o.chars.includes(o.partner))?o.partner:o.chars[0];const ch=charById(fid);if(!ch)return '';
-  return `<button class="bsel" data-act="battleStart" data-mode="pvp" data-k="${o.id}"><span class="em">🤝</span><span class="t"><b>${esc(o.name)}와 대결</b><small>${esc(cname(o,ch))} Lv.${lvOf(o,ch.id)} · 한 기기에서 둘이 번갈아 눌러요</small></span><span>⚔️</span></button>`;}).join('');
- return `<div class="bpanel"><div class="brow"><div><b style="font-size:17px">누구와 싸울까요?</b><div class="sub">내 출전 친구를 먼저 골라요</div></div>${ps?`<div class="sub">❤️ ${ps.hp} · ⚔️ ${ps.atk}</div>`:''}</div>
+  return `<button class="bsel" data-act="battleStart" data-mode="pvp" data-k="${o.id}" ${locked?'disabled':''}><span class="em">🤝</span><span class="t"><b>${esc(o.name)}와 대결</b><small>${esc(cname(o,ch))} Lv.${lvOf(o,ch.id)} · 한 기기에서 둘이 번갈아 눌러요</small></span><span>⚔️</span></button>`;}).join('');
+ return `<div class="battlelimit ${locked?'off':''}">⚔️ 오늘 남은 배틀: <b>${left}판</b> <small>할일 1개 끝낼 때마다 +1판!</small></div>`+(locked?`<div class="battlelock"><div class="e">🌙</div>오늘 할일을 끝내면 배틀할 수 있어요!<br><small>할일 1개 = 배틀 1판</small><button class="btn pri" data-act="tab" data-t="todo">📋 할일 하러 가기</button></div>`:'')+`<div class="bpanel"><div class="brow"><div><b style="font-size:17px">누구와 싸울까요?</b><div class="sub">내 출전 친구를 먼저 골라요</div></div>${ps?`<div class="sub">❤️ ${ps.hp} · ⚔️ ${ps.atk}</div>`:''}</div>
    <div class="chips" style="margin:10px 0 0">${mine}</div></div>
   <div class="sectitle">🌿 야생 배틀</div>
-  <button class="bsel" data-act="battleStart" data-mode="wild"><span class="em">🌿</span><span class="t"><b>야생 친구와 대결</b><small>이기면 코인! 오늘 ${wins}/3번 받았어요</small></span><span>⚔️</span></button>
+  <button class="bsel" data-act="battleStart" data-mode="wild" ${locked?'disabled':''}><span class="em">🌿</span><span class="t"><b>야생 친구와 대결</b><small>이기면 코인! 오늘 ${wins}/3번 받았어요</small></span><span>⚔️</span></button>
   ${others?`<div class="sectitle">🤝 친구와 대결 (2인용)</div>${others}`:''}
   <p class="roomhint">상점에서 친구를 눌러 💪 강화하면 더 강해져요!</p>`;
 }
@@ -1087,6 +1107,35 @@ const ACT={
  openParent:()=>enterParent(),
  tab:el=>go({s:'kid',k:V.k,t:el.dataset.t,st:V.st}),
  shopTab:el=>{V.st=el.dataset.st;render();},
+ gacha:()=>{
+  const k=kid(V.k);roll(k);
+  if(k.coins<GACHA_COST){toast('코인이 '+GACHA_COST+'개 필요해요. 할일을 해서 모아 봐요!');return;}
+  const pool=POKES.filter(p=>!p.evoOnly);
+  const r=Math.random();
+  const tier=r<0.05?'t4':r<0.15?'t3':r<0.40?'t2':'t1';
+  let cand=pool.filter(p=>tierOf(p.price)[0]===tier);if(!cand.length)cand=pool;
+  const ch=cand[Math.floor(Math.random()*cand.length)],tr=tierOf(ch.price);
+  addCoins(k,-GACHA_COST,'뽑기: 랜덤 포켓몬');
+  const own=k.chars.includes(ch.id);
+  let title,sub;
+  if(own){
+   const lv=lvOf(k,ch.id);
+   if(lv<10){k.lv=k.lv||{};k.lv[ch.id]=lv+1;title=`이미 있는 ${ch.name}${josa(ch.name,'이','가')} 나왔어요!`;sub=`같은 친구가 또 나와서 Lv.${lv+1}로 강해졌어요 💪`;}
+   else{addCoins(k,3,'뽑기 최대 레벨 페이백');title=`이미 최고 레벨 ${ch.name}${josa(ch.name,'이','가')} 나왔어요`;sub='더 강해질 수 없어서 🪙 3개를 돌려받았어요';}
+  }else{
+   k.chars.push(ch.id);if(!k.partner)k.partner=ch.id;
+   const pp=Object.assign({u:uid(),t:'char',id:ch.id},randSpot());k.room.placed.push(pp);startJob(k,pp,ch,true);
+   title=tr[0]==='t4'?`🎉 전설의 포켓몬 ${ch.name}${josa(ch.name,'이','가')} 나왔어요!`:`🎉 ${tr[1]} 포켓몬 ${ch.name}${josa(ch.name,'이','가')} 나왔어요!`;
+   sub=ch.desc;
+  }
+  save();
+  if(!own&&(tr[0]==='t4'||tr[0]==='t3')){confetti(['⭐','✨','🎉','💫','🏆']);ding('big');}
+  else{confetti(['✨','🔴','💛']);ding('buy');}
+  render();
+  const again=k.coins>=GACHA_COST;
+  modal(`<div class="bigart">${img(charURL(ch),'pokeart')}</div><h2>${esc(title)}</h2><p>${esc(sub)}</p><div class="gacharate">보통 60% · 특별 25% · 희귀 10% · 전설 5%</div><div class="btns">${again?`<button class="btn" data-m="again">🪙 ${GACHA_COST} 한 번 더</button>`:''}<button class="btn pri" data-m="room">내 섬 보기</button></div>`,
+   m=>{if(m==='again'){closeModal();ACT.gacha();}if(m==='room')go({s:'kid',k:k.id,t:'room'});});
+ },
  visit:el=>{const id=el.dataset.id||'';V.visit=id||null;render();if(id&&kid(id)){toast(`⛵ ${kid(id).name}의 섬에 놀러 왔어요!`);ding('trans');}},
  visitGift:()=>{const k=kid(V.k),host=V.visit?kid(V.visit):null;if(!host||host.id===k.id)return;
   roll(k);roll(host);
@@ -1194,6 +1243,7 @@ const ACT={
  place:el=>{const k=kid(V.k),t=el.dataset.t,id=el.dataset.id;const pp={u:uid(),t,id,x:50,y:70};k.room.placed.push(pp);if(t==='char'){const ch=charById(id);if(ch)startJob(k,pp,ch,true);}save();render();},
  battlePick:el=>{B.pick=el.dataset.id;B.stage='setup';render();},
  battleStart:el=>{const k=kid(V.k);if(!k.chars.length)return;
+  if(battleLeft(k)<=0){toast('오늘 할일을 끝내면 배틀할 수 있어요! (할일 1개 = 배틀 1판)');return;}
   if(!B.pick||!k.chars.includes(B.pick))B.pick=(k.partner&&k.chars.includes(k.partner))?k.partner:k.chars[0];
   const my=charById(B.pick);if(!my)return;
   const mode=el.dataset.mode,myLv=lvOf(k,B.pick);
@@ -1209,7 +1259,7 @@ const ACT={
   B.foe=fighterFor(foeKid||{nick:{}},foeCh,foeLv);
   if(mode==='wild'){const hpr=.72+Math.random()*.2,atkr=.7+Math.random()*.2;
    B.foe.max=Math.max(14,Math.round(B.me.max*hpr));B.foe.hp=B.foe.max;B.foe.atk=Math.max(2,Math.round(B.me.atk*atkr));}
-  render();},
+  k.day.battles=(k.day.battles||0)+1;save();render();},
  battleAct:el=>battleAct(el.dataset.a),
  battleQuit:()=>{B=newB(V.k);render();},
  ptab:el=>{V.p=el.dataset.p;render();},
