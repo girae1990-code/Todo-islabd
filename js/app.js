@@ -515,7 +515,7 @@ const ACT={
     return;}
    recalcStreak(k);
    const wch=(!k.wild&&(k.day.wildSpawns||0)<ECON.wildPerDay)?taskWild(k):null;
-   if(wch){k.day.wildSpawns=(k.day.wildSpawns||0)+1;toast('❗ 앗! 야생 '+wch.name+josa(wch.name,'이','가')+' 섬에 나타났어요! 내 섬에서 만나 보세요!');ding('gacha');}
+   if(wch){k.day.wildSpawns=(k.day.wildSpawns||0)+1;toast('✨ 내 섬에서 반짝이는 곳을 찾아봐요!');ding('gacha');}
   }else{
    k.day.done.splice(i,1);
    const got=k.day.paid[id]||0,back=Math.min(got,Math.max(0,k.coins));
@@ -640,7 +640,7 @@ const ACT={
   if(!k.dadClear||k.dadClear.date!==today()||k.dadClear.id!==V.dadPick){toast('먼저 퀴즈를 다 풀어 주세요!');return;}
   parentConfirm(()=>{const ch=charById(V.dadPick);setWild(k,{id:ch.id,fails:0,legend:charTier(ch)>=4,x:50,y:64});
    k.day.dadDone=true;save();closeModal();go({s:'kid',k:k.id,t:'room'});ding('win');confetti(['👨','🌟','✨','⭐']);
-   setTimeout(()=>{modal(`<div class="bigart">${img(charURL(ch),'pokeart')}</div><h2>👨 아빠의 특별 소환!</h2><p>내 섬에 <b>${esc(ch.name)}</b>${josa(ch.name,'이','가')} 나타났어요!<br>볼(큐브)을 던져 잡아 보세요!</p><div class="btns"><button class="btn pri" data-m="x">좋아요</button></div>`,m=>{if(m==='x')closeModal();});},600);});},
+   setTimeout(()=>{modal(`<div class="bigart">✨</div><h2>아빠의 깜짝 선물!</h2><p>섬에서 반짝이는 빛을 눌러 봐요.</p><div class="btns"><button class="btn pri" data-m="x">좋아요</button></div>`,m=>{if(m==='x')closeModal();});},600);});},
  momBuy:el=>{const k=kid(V.k),it=(S.momShop||[]).find(x=>x.id===el.dataset.id);if(!it)return;
   if(k.coins<it.price){toast('코인이 '+(it.price-k.coins)+'개 더 필요해요');return;}
   addCoins(k,-it.price,'엄마상점: '+it.name,'쿠폰');
