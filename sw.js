@@ -1,4 +1,4 @@
-const C='kidcoin-v7';
+const C='kidcoin-v8';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./index.html','./manifest.json','./icon-192.png'])));});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==C&&k.indexOf('kidcoin-')===0).map(k=>caches.delete(k)));}catch(err){}await self.clients.claim();})());});
 self.addEventListener('message',e=>{if(e.data==='skipWaiting')self.skipWaiting();});
